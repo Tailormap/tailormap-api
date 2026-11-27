@@ -81,6 +81,7 @@ import org.tailormap.api.persistence.json.GeoServiceLayerSettings;
 import org.tailormap.api.persistence.json.GeoServiceProtocol;
 import org.tailormap.api.persistence.json.ServiceAuthentication;
 import org.tailormap.api.security.AuthorisationService;
+import org.tailormap.api.viewer.model.Service.ServerTypeEnum;
 
 /**
  * Proxy controller for OGC WMS, WMTS, and 3D Tiles services. Does not attempt to hide the original service URL. Mostly
@@ -114,8 +115,14 @@ public class GeoServiceProxyController {
   /** Parameters (case-insensitive) which name the layer(s) to request from a WMS or WMTS. */
   private static final List<String> LAYER_PARAMS = List.of("LAYERS", "QUERY_LAYERS", "LAYER");
 
-  /** Parameters (case-insensitive) with an SLD, which can name any layer of a WMS. */
-  private static final List<String> SLD_PARAMS = List.of("SLD", "SLD_BODY", "SLD_URL");
+  /**
+   * Parameters (case-insensitive) which are not allowed. An SLD (or a GeoServer style in another format) can name any
+   * layer of a WMS, and an OGC filter can use functions which query other layers (such as GeoServer's querySingle()).
+   * These would bypass the layer name checks, and the proxied service checks the access rights of the credentials of
+   * the service, not those of the Tailormap user. The viewer doesn't use these parameters.
+   */
+  private static final List<String> FORBIDDEN_PARAMS =
+      List.of("SLD", "SLD_BODY", "SLD_URL", "STYLE_BODY", "STYLE_URL", "FILTER");
 
   /** Allowed WMS operations (lowercase) and the layer parameters each requires. */
   private static final Map<String, Set<String>> WMS_REQUEST_LAYER_PARAMS = Map.of(
@@ -134,8 +141,13 @@ public class GeoServiceProxyController {
   private static final List<String> LEGEND_FORBIDDEN_PARAMS =
       List.of("LAYER", "LAYERS", "QUERY_LAYERS", "SLD", "SLD_BODY", "SLD_URL");
 
-  /** Parameters from a request to the legend proxy which are not copied to the legend URL. */
-  private static final Set<String> LEGEND_IGNORED_PARAMS = Set.of("SERVICE", "REQUEST");
+  /**
+   * Parameters (uppercase) from a request to the legend proxy which are copied to the legend URL: the parameters the
+   * viewer adds to enhance the legend image. Other parameters are ignored, so a request can't change parameters of
+   * the legend URL such as MapServer's MAP parameter to access other layers with the credentials of the service.
+   */
+  private static final Set<String> LEGEND_ALLOWED_PARAMS =
+      Set.of("STYLE", "SCALE", "LANGUAGE", "LEGEND_OPTIONS", "MAP_RESOLUTION");
 
   public GeoServiceProxyController(
       AuthorisationService authorisationService,
@@ -296,12 +308,18 @@ public class GeoServiceProxyController {
       checkLayerName(service, layer, protocol, value);
     }
 
-    // An SLD can reference any layer of the service, so it would bypass the layer name checks above
-    for (String sldParam : SLD_PARAMS) {
-      if (hasParam(params, sldParam)) {
+    for (String forbiddenParam : FORBIDDEN_PARAMS) {
+      if (hasParam(params, forbiddenParam)) {
         throw new ResponseStatusException(
-            HttpStatus.BAD_REQUEST, sldParam + " parameter not allowed for proxied services");
+            HttpStatus.BAD_REQUEST, forbiddenParam + " parameter not allowed for proxied services");
       }
+    }
+
+    // The viewer only sends a CQL_FILTER to GeoServer. Other servers may support CQL_FILTER with other functions,
+    // so don't allow it for them.
+    if (hasParam(params, "CQL_FILTER") && service.getResolvedServerType() != ServerTypeEnum.GEOSERVER) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "CQL_FILTER parameter only allowed for GeoServer");
     }
   }
 
@@ -425,10 +443,10 @@ public class GeoServiceProxyController {
   }
 
   /**
-   * Adds the parameters from the incoming request to a GetLegendGraphic URL to allow for vendor-specific parameters
-   * to enhance the legend image, such as font antialiasing, hi-DPI, label margins, and so on. Parameters which would
-   * change the layer of the legend are rejected by {@link #checkLegendRequestParams(Map)}. The SERVICE and REQUEST
-   * parameters of the legend URL are kept.
+   * Adds the allowed parameters ({@link #LEGEND_ALLOWED_PARAMS}) from the incoming request to a GetLegendGraphic URL,
+   * for the style and scale of the legend and vendor-specific parameters to enhance the legend image. Other
+   * parameters are ignored. Parameters which would change the layer of the legend are rejected earlier by
+   * {@link #checkLegendRequestParams(Map)}.
    */
   static URI addLegendRequestParams(URI legendURI, @Nullable Map<String, String[]> requestParams) {
     UriComponentsBuilder uriComponentsBuilder = UriComponentsBuilder.fromUri(legendURI);
@@ -436,7 +454,7 @@ public class GeoServiceProxyController {
         new LinkedMultiValueMap<>(uriComponentsBuilder.build(true).getQueryParams());
     if (requestParams != null) {
       requestParams.forEach((key, values) -> {
-        if (values.length == 0 || LEGEND_IGNORED_PARAMS.contains(key.toUpperCase(Locale.ROOT))) {
+        if (values.length == 0 || !LEGEND_ALLOWED_PARAMS.contains(key.toUpperCase(Locale.ROOT))) {
           return;
         }
         // Replace the parameter case-insensitively, so it is not sent twice with different values
@@ -472,14 +490,17 @@ public class GeoServiceProxyController {
     // Start with all the parameters from the request
     final MultiValueMap<String, String> params = new LinkedMultiValueMap<>(requestParams);
 
-    // Add original service URL parameters if they are not required OGC params (case-insensitive). These take
-    // precedence over the request parameters (case-insensitive), so a request can't change parameters such as
-    // MapServer's MAP parameter to access other layers with the credentials of the service.
+    // Never use the MapServer or QGIS Server MAP parameter from the request, also when the service URL has none
+    // because the server gets it from an environment variable (MS_MAPFILE or QGIS_PROJECT_FILE)
+    params.keySet().removeIf("MAP"::equalsIgnoreCase);
+
+    // Add original service URL parameters if they are not required OGC params and not already set by the request
+    // (case-insensitive)
     final List<String> ogcParams = List.of("SERVICE", "REQUEST", "VERSION");
     for (Map.Entry<String, List<String>> serviceParam : originalServiceParams.entrySet()) {
       String key = serviceParam.getKey();
-      if (!ogcParams.contains(key.toUpperCase(Locale.ROOT))) {
-        params.keySet().removeIf(key::equalsIgnoreCase);
+      if (!ogcParams.contains(key.toUpperCase(Locale.ROOT))
+          && params.keySet().stream().noneMatch(key::equalsIgnoreCase)) {
         params.put(key, serviceParam.getValue());
       }
     }

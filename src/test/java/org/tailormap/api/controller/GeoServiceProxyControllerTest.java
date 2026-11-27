@@ -232,11 +232,43 @@ class GeoServiceProxyControllerTest {
 
   @Test
   void wms_sld_params_denied() {
-    for (String sldParam : new String[] {"SLD", "SLD_BODY", "SLD_URL"}) {
+    // Including GeoServer's STYLE_BODY and STYLE_URL, which are like SLD_BODY and SLD_URL for other style formats
+    for (String sldParam : new String[] {"SLD", "SLD_BODY", "SLD_URL", "STYLE_BODY", "STYLE_URL"}) {
       Map<String, String[]> params = viewerGetMap(LAYER_NAME);
       params.put(sldParam.toLowerCase(Locale.ROOT), new String[] {"<StyledLayerDescriptor/>"});
       assertDenied(GeoServiceProtocol.WMS, params, sldParam + " parameter not allowed for proxied services");
     }
+  }
+
+  @Test
+  void wms_filter_denied() {
+    // An OGC filter can use functions which query other layers of the service (such as GeoServer's querySingle()),
+    // and is not used by the viewer
+    Map<String, String[]> params = viewerGetMap(LAYER_NAME);
+    params.put("filter", new String[] {"<Filter/>"});
+    assertDenied(GeoServiceProtocol.WMS, params, "FILTER parameter not allowed for proxied services");
+  }
+
+  @Test
+  void wms_cql_filter_only_for_geoserver() {
+    // The viewer only sends CQL_FILTER to GeoServer
+    Map<String, String[]> params = viewerGetMap(LAYER_NAME);
+    params.put("CQL_FILTER", new String[] {"class = 'boomteelt'"});
+    assertAllowed(GeoServiceProtocol.WMS, params);
+
+    GeoService mapServer = new GeoService().setUrl("https://example.com/cgi-bin/mapserv?map=/maps/public.map");
+    assertThrows(
+        ResponseStatusException.class,
+        () -> controller.checkOgcRequestParams(mapServer, layer, GeoServiceProtocol.WMS, params));
+
+    GeoService generic = new GeoService()
+        .setUrl("https://example.com/geoserver/wms")
+        .setSettings(new GeoServiceSettings().serverType(GeoServiceSettings.ServerTypeEnum.GENERIC));
+    ResponseStatusException e = assertThrows(
+        ResponseStatusException.class,
+        () -> controller.checkOgcRequestParams(generic, layer, GeoServiceProtocol.WMS, params));
+    assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
+    assertEquals("CQL_FILTER parameter only allowed for GeoServer", e.getReason());
   }
 
   @Test
@@ -448,6 +480,64 @@ class GeoServiceProxyControllerTest {
   }
 
   @Test
+  void add_legend_request_params_from_viewer() {
+    // All parameters the viewer adds to a proxied legend URL, with case-insensitive parameter names
+    URI legendURI = URI.create("https://example.com/geoserver/wms?service=WMS&request=GetLegendGraphic"
+        + "&format=image%2Fpng&layer=postgis%3Abegroeidterreindeel&style=green");
+    URI result = GeoServiceProxyController.addLegendRequestParams(
+        legendURI,
+        params(
+            "STYLE",
+            "purple_polygon",
+            "SCALE",
+            "1000",
+            "language",
+            "nl",
+            "LEGEND_OPTIONS",
+            "fontAntiAliasing:true;dpi:180",
+            "MAP_RESOLUTION",
+            "144"));
+    assertEquals(
+        URI.create("https://example.com/geoserver/wms?service=WMS&request=GetLegendGraphic&format=image%2Fpng"
+            + "&layer=postgis%3Abegroeidterreindeel&STYLE=purple_polygon&SCALE=1000&language=nl"
+            + "&LEGEND_OPTIONS=fontAntiAliasing%3Atrue%3Bdpi%3A180&MAP_RESOLUTION=144"),
+        result);
+  }
+
+  @Test
+  void add_legend_request_params_map_not_overridden() {
+    // A request can't change the MapServer (or QGIS Server) MAP parameter of the legend URL from the capabilities
+    // to get a legend from another map file with the credentials of the service
+    URI legendURI = URI.create("https://example.com/cgi-bin/mapserv?map=/maps/public.map&SERVICE=WMS"
+        + "&REQUEST=GetLegendGraphic&FORMAT=image%2Fpng&LAYER=roads");
+    URI result = GeoServiceProxyController.addLegendRequestParams(
+        legendURI, params("MAP", "/maps/secret.map", "MAP_RESOLUTION", "144"));
+    assertEquals(
+        URI.create("https://example.com/cgi-bin/mapserv?map=/maps/public.map&SERVICE=WMS"
+            + "&REQUEST=GetLegendGraphic&FORMAT=image%2Fpng&LAYER=roads&MAP_RESOLUTION=144"),
+        result);
+
+    // Also not added when the legend URL doesn't have it
+    legendURI = URI.create(
+        "https://example.com/wms?SERVICE=WMS&REQUEST=GetLegendGraphic&FORMAT=image%2Fpng&LAYER=roads");
+    assertEquals(
+        legendURI,
+        GeoServiceProxyController.addLegendRequestParams(legendURI, params("map", "/maps/secret.map")));
+  }
+
+  @Test
+  void add_legend_request_params_unknown_params_ignored() {
+    URI legendURI = URI.create(
+        "https://example.com/geoserver/wms?service=WMS&request=GetLegendGraphic&format=image%2Fpng&layer=roads");
+    URI result = GeoServiceProxyController.addLegendRequestParams(
+        legendURI, params("SCALE", "1000", "CACHE", "1764255600000", "FOO", "bar", "format", "image/svg"));
+    assertEquals(
+        URI.create("https://example.com/geoserver/wms?service=WMS&request=GetLegendGraphic&format=image%2Fpng"
+            + "&layer=roads&SCALE=1000"),
+        result);
+  }
+
+  @Test
   void build_ogc_proxy_request_params() {
     String originalUrl = "https://service/path1?param=abc";
     String requestUrl = "https://api/path2?request=GetMap&other=value";
@@ -457,11 +547,11 @@ class GeoServiceProxyControllerTest {
         getProxyUrl(originalUrl, requestUrl),
         "bad proxy params");
 
-    // Service URL parameters can't be overridden by the request, except the OGC parameters
+    // Request parameters take precedence over service URL parameters (case-insensitive), except MAP
     originalUrl = "https://service/path1?param=abc&REQUEST=GetCapabilities&original=value";
     requestUrl = "https://api/path2?request=GetMap&PARAM=xyz";
     assertEquals(
-        UriComponentsBuilder.fromUriString("https://service/path1?request=GetMap&param=abc&original=value")
+        UriComponentsBuilder.fromUriString("https://service/path1?request=GetMap&PARAM=xyz&original=value")
             .build(),
         getProxyUrl(originalUrl, requestUrl),
         "bad proxy params");
@@ -471,6 +561,16 @@ class GeoServiceProxyControllerTest {
     assertEquals(
         UriComponentsBuilder.fromUriString(
                 "https://service/cgi-bin/mapserv?REQUEST=GetMap&map=/maps/public.map")
+            .build(),
+        getProxyUrl(originalUrl, requestUrl),
+        "bad proxy params");
+
+    // The MAP parameter from the request is never used, also when the service URL has none (MapServer with the
+    // MS_MAPFILE environment variable, or QGIS Server with QGIS_PROJECT_FILE)
+    originalUrl = "https://service/cgi-bin/mapserv";
+    requestUrl = "https://api/path2?REQUEST=GetMap&map=/maps/secret.map&LAYERS=roads";
+    assertEquals(
+        UriComponentsBuilder.fromUriString("https://service/cgi-bin/mapserv?REQUEST=GetMap&LAYERS=roads")
             .build(),
         getProxyUrl(originalUrl, requestUrl),
         "bad proxy params");

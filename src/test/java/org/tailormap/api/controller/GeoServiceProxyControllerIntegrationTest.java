@@ -519,6 +519,23 @@ class GeoServiceProxyControllerIntegrationTest {
 
   @Test
   @WithMockUser(username = "user")
+  void proxied_legend_with_viewer_and_unknown_params() throws Exception {
+    // Parameters the viewer adds are passed on, other parameters (such as MAP) are ignored instead of denied
+    final String path = apiBasePath + begroeidterreindeelLegendUrl;
+    mockMvc.perform(get(path)
+            .param("SCALE", "693745.6953993673")
+            .param("LANGUAGE", "nl")
+            .param("LEGEND_OPTIONS", "fontAntiAliasing:true;dpi:180")
+            .param("MAP", "/maps/secret.map")
+            .param("CACHE", "1764255600000")
+            .with(setServletPath(path))
+            .accept(MediaType.IMAGE_PNG))
+        .andExpect(status().isOk())
+        .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
+  }
+
+  @Test
+  @WithMockUser(username = "user")
   void obk_wmts_get_tile_conditional() throws Exception {
     final String path = apiBasePath + obkUrl;
 
