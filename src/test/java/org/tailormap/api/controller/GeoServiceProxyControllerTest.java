@@ -37,6 +37,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.persistence.GeoService;
 import org.tailormap.api.persistence.json.GeoServiceLayer;
+import org.tailormap.api.persistence.json.GeoServiceLayerSettings;
 import org.tailormap.api.persistence.json.GeoServiceProtocol;
 import org.tailormap.api.persistence.json.GeoServiceSettings;
 import org.tailormap.api.persistence.json.ServiceAuthentication;
@@ -316,6 +317,32 @@ class GeoServiceProxyControllerTest {
         GeoServiceProtocol.WMTS,
         viewerGetTile("other_layer"),
         "Requested layer name does not match expected layer");
+  }
+
+  @Test
+  void wmts_get_tile_hidpi_substitute_layer_allowed() {
+    GeoService hiDpiService = new GeoService()
+        .setUrl("https://www.openbasiskaart.nl/mapcache/wmts")
+        .setSettings(new GeoServiceSettings()
+            .layerSettings(
+                Map.of(LAYER_NAME, new GeoServiceLayerSettings().hiDpiSubstituteLayer("osm-hq"))));
+
+    // As requested by the viewer on a hi-DPI screen
+    assertDoesNotThrow(() -> controller.checkOgcRequestParams(
+        hiDpiService, layer, GeoServiceProtocol.WMTS, viewerGetTile("osm-hq")));
+
+    ResponseStatusException e = assertThrows(
+        ResponseStatusException.class,
+        () -> controller.checkOgcRequestParams(
+            hiDpiService, layer, GeoServiceProtocol.WMTS, viewerGetTile("other_layer")));
+    assertEquals("Requested layer name does not match expected layer", e.getReason());
+
+    // WMS layers don't have a hi-DPI substitute layer
+    e = assertThrows(
+        ResponseStatusException.class,
+        () -> controller.checkOgcRequestParams(
+            hiDpiService, layer, GeoServiceProtocol.WMS, viewerGetMap("osm-hq")));
+    assertEquals("Requested layer name does not match expected layer", e.getReason());
   }
 
   @Test

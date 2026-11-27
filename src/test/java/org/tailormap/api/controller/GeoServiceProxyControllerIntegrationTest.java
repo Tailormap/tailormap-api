@@ -415,6 +415,27 @@ class GeoServiceProxyControllerIntegrationTest {
 
   @Test
   @WithMockUser(username = "user")
+  void obk_wmts_get_tile_hidpi_substitute_layer() throws Exception {
+    // As requested by the viewer on a hi-DPI screen, for a layer with hiDpiSubstituteLayer "osm-hq"
+    final String path = apiBasePath + obkUrl;
+    mockMvc.perform(get(path)
+            .param("layer", "osm-hq")
+            .param("style", "default")
+            .param("tilematrixset", "rd-hq")
+            .param("Service", "WMTS")
+            .param("Request", "GetTile")
+            .param("Version", "1.0.0")
+            .param("Format", "image/png")
+            .param("TileMatrix", "5")
+            .param("TileCol", "10")
+            .param("TileRow", "16")
+            .with(setServletPath(path)))
+        .andExpect(status().isOk())
+        .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
+  }
+
+  @Test
+  @WithMockUser(username = "user")
   void wmts_get_tile_other_layer_denied() throws Exception {
     final String path = apiBasePath + obkUrl;
     mockMvc.perform(get(path)

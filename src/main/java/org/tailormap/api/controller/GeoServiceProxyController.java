@@ -77,6 +77,7 @@ import org.tailormap.api.persistence.Application;
 import org.tailormap.api.persistence.GeoService;
 import org.tailormap.api.persistence.helper.GeoServiceHelper;
 import org.tailormap.api.persistence.json.GeoServiceLayer;
+import org.tailormap.api.persistence.json.GeoServiceLayerSettings;
 import org.tailormap.api.persistence.json.GeoServiceProtocol;
 import org.tailormap.api.persistence.json.ServiceAuthentication;
 import org.tailormap.api.security.AuthorisationService;
@@ -292,7 +293,7 @@ public class GeoServiceProxyController {
         throw new ResponseStatusException(
             HttpStatus.BAD_REQUEST, "Multiple layers in " + layerParam + " parameter not supported");
       }
-      checkLayerName(service, layer, value);
+      checkLayerName(service, layer, protocol, value);
     }
 
     // An SLD can reference any layer of the service, so it would bypass the layer name checks above
@@ -317,9 +318,19 @@ public class GeoServiceProxyController {
     }
   }
 
-  private void checkLayerName(GeoService service, GeoServiceLayer layer, String layerNameParamValue) {
+  private void checkLayerName(
+      GeoService service, GeoServiceLayer layer, GeoServiceProtocol protocol, String layerNameParamValue) {
     if (layer.getName().equals(layerNameParamValue)) {
       return;
+    }
+
+    // On hi-DPI screens the viewer requests the configured substitute layer instead of the WMTS layer. WMS layers
+    // don't have a substitute layer, so only allow it for WMTS.
+    if (GeoServiceProtocol.WMTS.equals(protocol)) {
+      GeoServiceLayerSettings layerSettings = service.getLayerSettings(layer.getName());
+      if (layerSettings != null && layerNameParamValue.equals(layerSettings.getHiDpiSubstituteLayer())) {
+        return;
+      }
     }
 
     // check if layer matches any passthrough pattern, if not throw bad request
