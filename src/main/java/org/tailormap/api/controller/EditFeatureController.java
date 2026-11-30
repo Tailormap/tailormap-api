@@ -16,6 +16,7 @@ import java.io.Serializable;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.geotools.api.data.FeatureStore;
 import org.geotools.api.data.SimpleFeatureSource;
 import org.geotools.api.data.SimpleFeatureStore;
@@ -149,7 +150,7 @@ public class EditFeatureController implements Constants {
 
         transaction.commit();
         // find the created feature to return
-        newFeature = getFeature(fs, ff.id(newFids.getFirst()), application, tmFeatureType);
+        newFeature = getFeature(fs, ff.id(newFids.getFirst()), application, tmFeatureType, appLayerSettings);
         if (newFeature == null) {
           throw new ResponseStatusException(
               HttpStatus.INTERNAL_SERVER_ERROR,
@@ -234,7 +235,7 @@ public class EditFeatureController implements Constants {
           filter);
       transaction.commit();
       // find the updated feature to return
-      patchedFeature = getFeature(fs, filter, application, tmFeatureType);
+      patchedFeature = getFeature(fs, filter, application, tmFeatureType, appLayerSettings);
       if (patchedFeature == null) {
         throw new ResponseStatusException(
             HttpStatus.INTERNAL_SERVER_ERROR,
@@ -301,9 +302,15 @@ public class EditFeatureController implements Constants {
     return new ResponseEntity<>(HttpStatus.NO_CONTENT);
   }
 
+  /** Get a feature to return in the response, with only the attributes that are not hidden. */
   private static Feature getFeature(
-      SimpleFeatureSource fs, Filter filter, Application application, TMFeatureType tmFeatureType)
+      SimpleFeatureSource fs,
+      Filter filter,
+      Application application,
+      TMFeatureType tmFeatureType,
+      AppLayerSettings appLayerSettings)
       throws IOException, FactoryException {
+    Set<String> nonHiddenAttributeNames = getNonHiddenAttributeNames(tmFeatureType, appLayerSettings);
     Feature modelFeature = null;
     try (SimpleFeatureIterator feats = fs.getFeatures(filter).features()) {
       if (feats.hasNext()) {
@@ -316,6 +323,9 @@ public class EditFeatureController implements Constants {
                 TransformationUtil.getTransformationToApplication(application, fs)))
             .fid(simpleFeature.getID());
         for (AttributeDescriptor att : simpleFeature.getFeatureType().getAttributeDescriptors()) {
+          if (!nonHiddenAttributeNames.contains(att.getLocalName())) {
+            continue;
+          }
           Object value = simpleFeature.getAttribute(att.getName());
           if (value instanceof Geometry geometry) {
             geometry = GeometryProcessor.transformGeometry(
