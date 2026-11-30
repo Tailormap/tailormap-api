@@ -298,7 +298,7 @@ public class FeaturesController implements Constants {
       // count can be -1 if too costly or unknown, eg. some WFS, or a WFS which counts slowly
       int featureCount;
       if (null != filterECQL) {
-        Filter filter = parseFilter(filterECQL, application, fs);
+        Filter filter = parseFilter(filterECQL, application, fs, tmft, appLayerSettings);
         q.setFilter(filter);
         featureCount = WFSHitsCountUtil.getCount(fs, q, wfsHitsTimeout, wfsSlowHitsTtl);
       } else {
@@ -348,9 +348,14 @@ public class FeaturesController implements Constants {
    *
    * @throws ResponseStatusException with status 400 if the filter is invalid
    */
-  private static Filter parseFilter(String filterECQL, Application application, SimpleFeatureSource fs) {
+  private static Filter parseFilter(
+      String filterECQL,
+      Application application,
+      SimpleFeatureSource fs,
+      TMFeatureType tmFeatureType,
+      AppLayerSettings appLayerSettings) {
     try {
-      return FilterUtil.parseFilter(filterECQL, application, fs);
+      return FilterUtil.parseFilter(filterECQL, application, fs, tmFeatureType, appLayerSettings);
     } catch (CQLException | FactoryException | UnsupportedOperationException e) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Could not parse requested filter: " + e.getMessage(), e);
@@ -464,7 +469,7 @@ public class FeaturesController implements Constants {
 
       Filter finalFilter = spatialFilter;
       if (null != filterECQL) {
-        Filter filter = parseFilter(filterECQL, application, fs);
+        Filter filter = parseFilter(filterECQL, application, fs, tmFeatureType, appLayerSettings);
         finalFilter = ff.and(spatialFilter, filter);
       }
       Query q = new Query(fs.getName().toString());

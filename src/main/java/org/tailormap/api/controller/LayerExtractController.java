@@ -227,14 +227,15 @@ public class LayerExtractController {
     try {
       if (!StringUtils.isBlank(filter)) {
         simpleFeatureSource = featureSourceFactoryHelper.openGeoToolsFeatureSource(sourceFT);
-        parsedECQL = FilterUtil.parseFilter(filter, application, simpleFeatureSource);
+        parsedECQL =
+            FilterUtil.parseFilter(filter, application, simpleFeatureSource, sourceFT, appLayerSettings);
       }
     } catch (CQLException | FactoryException | UnsupportedOperationException e) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Could not parse requested filter: " + e.getMessage(), e);
     } catch (IOException e) {
-      throw new ResponseStatusException(
-          HttpStatus.INTERNAL_SERVER_ERROR, "Failed to connect to datasource: " + e.getMessage(), e);
+      logger.error("Failed to connect to datasource of feature type {}", sourceFT.getName(), e);
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to connect to datasource", e);
     } finally {
       if (simpleFeatureSource != null) {
         try {

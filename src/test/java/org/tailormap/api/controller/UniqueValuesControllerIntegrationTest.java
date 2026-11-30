@@ -38,6 +38,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junitpioneer.jupiter.Issue;
 import org.junitpioneer.jupiter.RetryingTest;
 import org.junitpioneer.jupiter.Stopwatch;
@@ -99,20 +100,24 @@ class UniqueValuesControllerIntegrationTest {
     assertTrue(uniqueValues.containsAll(Set.of(expected)), "not all values are present");
   }
 
-  /** An error reading the values should be reported, not result in an empty list of values. */
-  @Test
-  void error_getting_unique_values_should_be_reported() throws Exception {
+  /** A filter must not use hidden attributes, otherwise their values can be found by filtering (HTM-2413). */
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        // hidden in the feature type settings
+        "terminationdate is null",
+        // hidden in the app layer settings
+        "begroeidterreindeeloptalud = true",
+        "does_not_exist IN ('1000')"
+      })
+  void hidden_or_unknown_attribute_in_filter_is_rejected(String filter) throws Exception {
     final String url = apiBasePath + begroeidterreindeelPostgisUrl;
     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
             .with(setServletPath(url))
-            .param("filter", "does_not_exist IN ('1000')"))
-        .andExpect(status().isInternalServerError())
+            .param("filter", filter))
+        .andExpect(status().isBadRequest())
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-        .andExpect(
-            jsonPath("$.message")
-                .value(
-                    containsString(
-                        "Error getting unique values for attribute \"bronhouder\" of feature type \"begroeidterreindeel\"")));
+        .andExpect(jsonPath("$.message").value(containsString("Filter uses an unavailable attribute")));
   }
 
   @Test
