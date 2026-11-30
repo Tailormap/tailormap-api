@@ -7,6 +7,7 @@ package org.tailormap.api.controller;
 
 import static org.hamcrest.Matchers.both;
 import static org.hamcrest.Matchers.closeTo;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.lessThanOrEqualTo;
@@ -34,6 +35,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junitpioneer.jupiter.Stopwatch;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -234,6 +236,27 @@ class LayerBoundsControllerIntegrationTest {
             .with(setServletPath(appLayerUrl)))
         .andExpect(status().isBadRequest())
         .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+  }
+
+  /** A filter must not use hidden attributes, otherwise their values can be found from the bounds (HTM-2413). */
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        // hidden in the feature type settings
+        "terminationdate is null",
+        // hidden in the app layer settings
+        "begroeidterreindeeloptalud = true",
+        "does_not_exist = 1"
+      })
+  void hidden_or_unknown_attribute_in_filter_produces_bad_request(String filter) throws Exception {
+    String appLayerUrl = apiBasePath + begroeidterreindeelUrlPostgis;
+    mockMvc.perform(get(appLayerUrl)
+            .param("filter", filter)
+            .accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(appLayerUrl)))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(jsonPath("$.message").value(containsString("Filter uses an unavailable attribute")));
   }
 
   @Test

@@ -7,6 +7,7 @@ package org.tailormap.api.persistence.helper;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import org.geotools.api.data.Query;
@@ -26,14 +27,23 @@ import org.tailormap.api.geotools.FilterUtil;
 import org.tailormap.api.geotools.featuresources.FeatureSourceFactoryHelper;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.persistence.TMFeatureType;
+import org.tailormap.api.persistence.json.AppLayerSettings;
 import org.tailormap.api.viewer.model.UniqueValuesResponse;
 
 public class UniqueValuesHelper {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
+  /**
+   * Get the unique values of an attribute.
+   *
+   * @param application the application for a viewer request, or {@code null} for admin usage
+   * @param appLayerSettings the app layer settings for a viewer request, used to check the filter only uses
+   *     attributes that are not hidden; ignored for admin usage
+   */
   public static UniqueValuesResponse getUniqueValues(
       @Nullable Application application,
+      @Nullable AppLayerSettings appLayerSettings,
       TMFeatureType tmft,
       String attributeName,
       String filter,
@@ -46,7 +56,7 @@ public class UniqueValuesHelper {
       Filter existingFilter = null;
       fs = featureSourceFactoryHelper.openGeoToolsFeatureSource(tmft);
       if (null != filter) {
-        existingFilter = parseFilter(filter, application, fs);
+        existingFilter = parseFilter(filter, application, appLayerSettings, tmft, fs);
       }
       logger.trace("existingFilter: {}", existingFilter);
 
@@ -118,13 +128,23 @@ public class UniqueValuesHelper {
    *
    * @throws ResponseStatusException with status 400 if the filter is invalid
    */
-  private static Filter parseFilter(String filter, Application application, SimpleFeatureSource fs) {
+  private static Filter parseFilter(
+      String filter,
+      @Nullable Application application,
+      @Nullable AppLayerSettings appLayerSettings,
+      TMFeatureType tmft,
+      SimpleFeatureSource fs) {
     try {
       if (application == null) {
         // Admin usage does not have application context
         return FilterUtil.parseFilter(filter);
       } else {
-        return FilterUtil.parseFilter(filter, application, fs);
+        return FilterUtil.parseFilter(
+            filter,
+            application,
+            fs,
+            tmft,
+            Objects.requireNonNull(appLayerSettings, "appLayerSettings is required for viewer requests"));
       }
     } catch (CQLException | FactoryException | UnsupportedOperationException e) {
       logger.error("Could not parse requested filter", e);

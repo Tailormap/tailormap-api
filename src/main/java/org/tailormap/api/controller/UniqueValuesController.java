@@ -88,7 +88,14 @@ public class UniqueValuesController {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Attribute does not exist");
     }
     UniqueValuesResponse uniqueValuesResponse = UniqueValuesHelper.getUniqueValues(
-        app, tmft, attributeName, filter, ff, featureSourceFactoryHelper, useGeotoolsUniqueFunction);
+        app,
+        appLayerSettings,
+        tmft,
+        attributeName,
+        filter,
+        ff,
+        featureSourceFactoryHelper,
+        useGeotoolsUniqueFunction);
     return ResponseEntity.status(HttpStatus.OK).body(uniqueValuesResponse);
   }
 }

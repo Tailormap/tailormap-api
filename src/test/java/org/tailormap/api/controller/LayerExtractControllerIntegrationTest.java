@@ -260,8 +260,16 @@ class LayerExtractControllerIntegrationTest extends SseParsingUtils {
             containsString("Requested sortBy attribute is not available")));
   }
 
-  @Test
-  void invalid_filter_should_fail_on_extract() throws Exception {
+  /**
+   * A filter must not use hidden attributes, otherwise their values can be found by filtering (HTM-2413). Hidden in
+   * the feature type settings (terminationdate), in the app layer settings (begroeidterreindeeloptalud) or not an
+   * attribute of the feature type.
+   */
+  @ParameterizedTest
+  @ValueSource(
+      strings = {"terminationdate is null", "begroeidterreindeeloptalud = true", "does_not_exist IN ('1000')"})
+  void hidden_or_unknown_attribute_in_filter_should_return_bad_request_on_extract_request(String filter)
+      throws Exception {
     final String extractUrl = apiBasePath + layerBegroeidTerreindeelPostgis + extractPath + sseClientId;
     mockMvc.perform(post(extractUrl)
             .accept(MediaType.APPLICATION_JSON)
@@ -269,22 +277,14 @@ class LayerExtractControllerIntegrationTest extends SseParsingUtils {
             .with(csrf())
             .param("attributes", "")
             .param("outputFormat", "csv")
-            .param("filter", "does_not_exist IN ('1000')")
+            .param("filter", filter)
             .acceptCharset(StandardCharsets.UTF_8)
             .characterEncoding(StandardCharsets.UTF_8)
             .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-        .andExpect(status().isAccepted())
+        .andExpect(status().isBadRequest())
         .andExpect(result -> assertThat(
-            result.getResponse().getContentAsString(), containsString("Extract request accepted")));
-
-    Awaitility.await().atMost(30, SECONDS).untilAsserted(() -> {
-      assertThat(
-          sseResult.getResponse().getContentAsString(),
-          containsString("An error occurred during extract creation"));
-      assertThat(
-          sseResult.getResponse().getContentAsString(),
-          containsString("Property 'does_not_exist' could not be found in begroeidterreindeel"));
-    });
+            result.getResponse().getContentAsString(),
+            containsString("Filter uses an unavailable attribute")));
   }
 
   /**

@@ -161,7 +161,8 @@ class FeaturesControllerIntegrationTest {
         arguments(waterdeelUrlOracle, "RELATIEVEHOOGTELIGGING not between -2 and 0", 0),
         arguments(wegdeelUrlSqlserver, "relatievehoogteligging not between -2 and 0", 152),
         // null value
-        arguments(begroeidterreindeelUrlPostgis, "terminationdate is null", begroeidterreindeelTotalCount),
+        // terminationdate is hidden for begroeidterreindeel, see
+        // hidden_or_unknown_attribute_in_filter_is_rejected()
         arguments(waterdeelUrlOracle, "TERMINATIONDATE is null", waterdeelTotalCount),
         arguments(wegdeelUrlSqlserver, "terminationdate is null", wegdeelTotalCount),
         // not null value
@@ -290,14 +291,67 @@ class FeaturesControllerIntegrationTest {
     final String url = apiBasePath + begroeidterreindeelUrlPostgis;
     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
             .with(setServletPath(url))
-            .param("filter", "does_not_exist IN ('1000')")
+            // relatievehoogteligging is an integer column, the database gives an error for this filter. An
+            // unknown
+            // attribute is rejected before reading features.
+            .param("filter", "relatievehoogteligging = 'not a number'")
             .param("page", "1"))
         .andExpect(status().isInternalServerError())
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
         .andExpect(jsonPath("$.code").value(500))
         .andExpect(jsonPath("$.message")
-            .value(containsString("Error reading features of feature type \"begroeidterreindeel\"")))
-        .andExpect(jsonPath("$.message").value(containsString("does_not_exist")));
+            .value(containsString("Error reading features of feature type \"begroeidterreindeel\"")));
+  }
+
+  static Stream<Arguments> hiddenOrUnknownAttributeFilters() {
+    return Stream.of(
+        // hidden in the feature type settings
+        arguments(begroeidterreindeelUrlPostgis, "terminationdate is null"),
+        arguments(begroeidterreindeelUrlPostgis, "geom_kruinlijn is not null"),
+        arguments(provinciesWfs, "ligtInLandCode = 'NL'"),
+        // hidden in the app layer settings
+        arguments(begroeidterreindeelUrlPostgis, "begroeidterreindeeloptalud = true"),
+        // hidden only in the app layer settings, the feature type has no hidden attributes
+        arguments(wegdeelUrlSqlserver, "eindregistratie is null"),
+        // hidden attribute in a nested expression
+        arguments(begroeidterreindeelUrlPostgis, "class = 'x' OR strLength(terminationdate) > 0"),
+        // not an attribute of the feature type
+        arguments(begroeidterreindeelUrlPostgis, "does_not_exist IN ('1000')"));
+  }
+
+  /** A filter must not use hidden attributes, otherwise their values can be found by filtering (HTM-2413). */
+  @ParameterizedTest
+  @MethodSource("hiddenOrUnknownAttributeFilters")
+  @WithMockUser(
+      username = "tm-admin",
+      authorities = {"admin"})
+  void hidden_or_unknown_attribute_in_filter_is_rejected(String appLayerUrl, String filterECQL) throws Exception {
+    final String url = apiBasePath + appLayerUrl;
+    mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(url))
+            .param("filter", filterECQL)
+            .param("page", "1"))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(jsonPath("$.message").value(containsString("Filter uses an unavailable attribute")));
+  }
+
+  /** Same check for the filter of a feature info (x/y) request. */
+  @Test
+  @WithMockUser(
+      username = "tm-admin",
+      authorities = {"admin"})
+  void hidden_attribute_in_filter_with_xy_is_rejected() throws Exception {
+    final String url = apiBasePath + begroeidterreindeelUrlPostgis;
+    mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(url))
+            .param("x", "131034")
+            .param("y", "458806")
+            .param("distance", "10")
+            .param("filter", "terminationdate is null"))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(jsonPath("$.message").value(containsString("Filter uses an unavailable attribute")));
   }
 
   private static ResultMatcher[] provinciesWFSResultMatchers() {
