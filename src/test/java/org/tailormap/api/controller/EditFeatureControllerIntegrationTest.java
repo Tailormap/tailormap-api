@@ -326,7 +326,11 @@ class EditFeatureControllerIntegrationTest {
         .andExpect(jsonPath("$.geometry").value(StaticTestData.get("begroeidterreindeel__geom_edit")))
         .andExpect(jsonPath("$.attributes.inonderzoek").value(true))
         .andExpect(jsonPath("$.attributes.geom").value(StaticTestData.get("begroeidterreindeel__geom_edit")))
-        .andExpect(jsonPath("$.attributes.geom_kruinlijn").isEmpty())
+        // hidden in the feature type settings (HTM-2439)
+        .andExpect(jsonPath("$.attributes.geom_kruinlijn").doesNotHaveJsonPath())
+        .andExpect(jsonPath("$.attributes.terminationdate").doesNotHaveJsonPath())
+        // hidden in the app layer settings
+        .andExpect(jsonPath("$.attributes.begroeidterreindeeloptalud").doesNotHaveJsonPath())
         .andExpect(jsonPath("$.attributes.class").value("weggemaaid grasland"))
         // a date column is serialized as a date without a time (HTM-2287)
         .andExpect(jsonPath("$.attributes.creationdate").value("2020-12-23"))
@@ -551,7 +555,11 @@ class EditFeatureControllerIntegrationTest {
         .andExpect(jsonPath("$.geometry").value(StaticTestData.get("begroeidterreindeel__geom_edit")))
         .andExpect(jsonPath("$.attributes.inonderzoek").value(true))
         .andExpect(jsonPath("$.attributes.geom").value(StaticTestData.get("begroeidterreindeel__geom_edit")))
-        .andExpect(jsonPath("$.attributes.geom_kruinlijn").isEmpty())
+        // hidden in the feature type settings (HTM-2439)
+        .andExpect(jsonPath("$.attributes.geom_kruinlijn").doesNotHaveJsonPath())
+        .andExpect(jsonPath("$.attributes.terminationdate").doesNotHaveJsonPath())
+        // hidden in the app layer settings
+        .andExpect(jsonPath("$.attributes.begroeidterreindeeloptalud").doesNotHaveJsonPath())
         .andExpect(jsonPath("$.attributes.class").value("weggemaaid grasland"))
         // the attachment is added in
         // org.tailormap.api.controller.AttachmentsControllerIntegrationTest#addAttachment()
