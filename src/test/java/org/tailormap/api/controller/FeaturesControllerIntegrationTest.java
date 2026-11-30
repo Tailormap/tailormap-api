@@ -292,8 +292,7 @@ class FeaturesControllerIntegrationTest {
     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
             .with(setServletPath(url))
             // relatievehoogteligging is an integer column, the database gives an error for this filter. An
-            // unknown
-            // attribute is rejected before reading features.
+            // unknown attribute is rejected before reading features.
             .param("filter", "relatievehoogteligging = 'not a number'")
             .param("page", "1"))
         .andExpect(status().isInternalServerError())
