@@ -10,10 +10,10 @@ import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.NOT_MODIFIED;
 import static org.tailormap.api.service.UploadsService.createUploadResponseEntity;
+import static org.tailormap.api.service.UploadsService.uploadResponseBuilder;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.UUID;
-import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -76,13 +76,7 @@ public class UploadsController {
     }
     return uploadRepository
         .findFirstWithContentByCategoryOrderByLastModifiedDesc(category)
-        .map(upload -> ResponseEntity.ok()
-            .header("Content-Type", upload.getMimeType())
-            .header(UploadsService.DESCRIPTION_HEADER_NAME, upload.getDescription())
-            .lastModified(upload.getLastModified().toInstant())
-            .contentLength(upload.getContentLength())
-            .cacheControl(CacheControl.noCache().cachePublic())
-            .body(upload.getContent()))
+        .map(upload -> uploadResponseBuilder(upload).body(upload.getContent()))
         .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
   }
 }

@@ -62,6 +62,8 @@ class UploadsControllerIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(content().contentType("image/svg+xml"))
         .andExpect(header().longValue("content-length", logo.getContentLength()))
+        .andExpect(header().string("Content-Security-Policy", "sandbox"))
+        .andExpect(header().string("X-Content-Type-Options", "nosniff"))
         .andReturn();
   }
 
@@ -113,6 +115,8 @@ class UploadsControllerIntegrationTest {
     mockMvc.perform(get(apiBasePath + "/uploads/%s/latest".formatted(UploadCategory.DRAWING_STYLE_IMAGE)))
         .andExpect(status().isOk())
         .andExpect(content().contentType("image/svg+xml"))
+        .andExpect(header().string("Content-Security-Policy", "sandbox"))
+        .andExpect(header().string("X-Content-Type-Options", "nosniff"))
         .andExpect(content()
             .bytes(new ClassPathResource("test/ISO_7010_E003_-_First_aid_sign.svg")
                 .getContentAsByteArray()));

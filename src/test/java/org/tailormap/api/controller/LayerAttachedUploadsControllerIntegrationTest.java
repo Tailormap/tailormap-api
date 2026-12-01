@@ -87,6 +87,8 @@ class LayerAttachedUploadsControllerIntegrationTest {
         .andExpect(header().exists("Last-Modified"))
         .andExpect(header().string(DESCRIPTION_HEADER_NAME, uploadedLogo.getDescription()))
         .andExpect(header().string(CONTENT_DISPOSITION, "inline; filename=\"pdok_logo.png\""))
+        .andExpect(header().string("Content-Security-Policy", "sandbox"))
+        .andExpect(header().string("X-Content-Type-Options", "nosniff"))
         .andExpect(content().bytes(new ClassPathResource("test/pdok_logo.png").getContentAsByteArray()));
   }
 

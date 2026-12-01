@@ -7,6 +7,7 @@ package org.tailormap.api.service;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.http.HttpHeaders.CONTENT_DISPOSITION;
+import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.temporal.ChronoField;
@@ -171,19 +172,39 @@ public class UploadsService {
     });
   }
 
-  public static ResponseEntity<byte[]> createUploadResponseEntity(Upload upload) {
+  /**
+   * Creates a response builder for serving an upload, with the upload's content type, description, last modified
+   * time, content length and cache control headers.
+   *
+   * <p>Uploads are served inline with the MIME type given when uploading, so an uploaded HTML or SVG file could run
+   * script on the Tailormap origin when opened directly, using the session of whoever opens it. Only admins can
+   * upload, but there is a single admin role. {@code Content-Security-Policy: sandbox} forces an opaque origin and
+   * disables scripts, {@code X-Content-Type-Options: nosniff} disables MIME sniffing. Images loaded with
+   * {@code <img>} and JSON loaded with fetch are not affected, browsers ignore CSP on subresources. See HTM-2451 and
+   * HTM-2438 for attachments.
+   *
+   * @param upload the upload to serve
+   * @return the response builder, call {@code body(upload.getContent())} to finish it
+   */
+  public static ResponseEntity.BodyBuilder uploadResponseBuilder(Upload upload) {
     return ResponseEntity.ok()
-        .header("Content-Type", upload.getMimeType())
-        .header(UploadsService.DESCRIPTION_HEADER_NAME, upload.getDescription())
+        .header(CONTENT_TYPE, upload.getMimeType())
+        .header(DESCRIPTION_HEADER_NAME, upload.getDescription())
+        .header("Content-Security-Policy", "sandbox")
+        .header("X-Content-Type-Options", "nosniff")
+        .lastModified(upload.getLastModified().toInstant())
+        .contentLength(upload.getContentLength())
+        .cacheControl(CacheControl.noCache().cachePublic());
+  }
+
+  public static ResponseEntity<byte[]> createUploadResponseEntity(Upload upload) {
+    return uploadResponseBuilder(upload)
         .header(
             CONTENT_DISPOSITION,
             ContentDisposition.inline()
                 .filename(upload.getFilename())
                 .build()
                 .toString())
-        .lastModified(upload.getLastModified().toInstant())
-        .contentLength(upload.getContentLength())
-        .cacheControl(CacheControl.noCache().cachePublic())
         .body(upload.getContent());
   }
 }
