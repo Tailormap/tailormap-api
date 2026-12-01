@@ -58,6 +58,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.HeaderElement;
 import org.apache.hc.core5.http.message.BasicHeaderValueParser;
 import org.apache.hc.core5.http.message.ParserCursor;
+import org.geotools.filter.text.cql2.CQLException;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,6 +71,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.validation.annotation.Validated;
@@ -81,13 +84,18 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.UriUtils;
 import org.tailormap.api.annotation.AppRestController;
+import org.tailormap.api.geotools.FilterUtil;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.persistence.GeoService;
+import org.tailormap.api.persistence.TMFeatureType;
 import org.tailormap.api.persistence.helper.GeoServiceHelper;
+import org.tailormap.api.persistence.json.AppLayerSettings;
+import org.tailormap.api.persistence.json.AppTreeLayerNode;
 import org.tailormap.api.persistence.json.GeoServiceLayer;
 import org.tailormap.api.persistence.json.GeoServiceLayerSettings;
 import org.tailormap.api.persistence.json.GeoServiceProtocol;
 import org.tailormap.api.persistence.json.ServiceAuthentication;
+import org.tailormap.api.repository.FeatureSourceRepository;
 import org.tailormap.api.security.AuthorisationService;
 import org.tailormap.api.viewer.model.Service.ServerTypeEnum;
 
@@ -109,6 +117,8 @@ public class GeoServiceProxyController {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private final AuthorisationService authorisationService;
+  private final FeatureSourceRepository featureSourceRepository;
+  private final TransactionTemplate transactionTemplate;
   private final HttpClient httpClient;
   private final Duration requestTimeout;
 
@@ -164,9 +174,14 @@ public class GeoServiceProxyController {
 
   public GeoServiceProxyController(
       AuthorisationService authorisationService,
+      FeatureSourceRepository featureSourceRepository,
+      PlatformTransactionManager transactionManager,
       @Value("${tailormap-api.proxy.connect-timeout:10s}") Duration connectTimeout,
       @Value("${tailormap-api.proxy.request-timeout:60s}") Duration requestTimeout) {
     this.authorisationService = authorisationService;
+    this.featureSourceRepository = featureSourceRepository;
+    this.transactionTemplate = new TransactionTemplate(transactionManager);
+    this.transactionTemplate.setReadOnly(true);
     this.requestTimeout = requestTimeout;
 
     final HttpClient.Builder builder = HttpClient.newBuilder()
@@ -180,11 +195,12 @@ public class GeoServiceProxyController {
       path = "/tiles3d/**")
   public ResponseEntity<?> proxy3dtiles(
       @ModelAttribute Application application,
+      @ModelAttribute AppTreeLayerNode appTreeLayerNode,
       @ModelAttribute GeoService service,
       @ModelAttribute GeoServiceLayer layer,
       HttpServletRequest request) {
 
-    checkRequestValidity(application, service, layer, GeoServiceProtocol.TILES3D, request);
+    checkRequestValidity(application, appTreeLayerNode, service, layer, GeoServiceProtocol.TILES3D, request);
 
     final URI uri;
     try {
@@ -201,12 +217,13 @@ public class GeoServiceProxyController {
   @Timed(value = "proxy", description = "Proxy OGC service calls")
   public ResponseEntity<?> proxy(
       @ModelAttribute Application application,
+      @ModelAttribute AppTreeLayerNode appTreeLayerNode,
       @ModelAttribute GeoService service,
       @ModelAttribute GeoServiceLayer layer,
       @PathVariable("protocol") GeoServiceProtocol protocol,
       HttpServletRequest request) {
 
-    checkRequestValidity(application, service, layer, protocol, request);
+    checkRequestValidity(application, appTreeLayerNode, service, layer, protocol, request);
 
     return switch (protocol) {
       case WMS, WMTS -> {
@@ -242,6 +259,7 @@ public class GeoServiceProxyController {
 
   private void checkRequestValidity(
       Application application,
+      AppTreeLayerNode appTreeLayerNode,
       GeoService service,
       GeoServiceLayer layer,
       GeoServiceProtocol protocol,
@@ -277,6 +295,62 @@ public class GeoServiceProxyController {
           service.getId(),
           service.getUrl());
       throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+
+    if (GeoServiceProtocol.WMS.equals(protocol) || GeoServiceProtocol.WMTS.equals(protocol)) {
+      findFeatureTypeAndCheckRequestParams(
+          application, appTreeLayerNode, service, layer, request.getParameterMap());
+    }
+  }
+
+  /**
+   * Looks up the feature type of the app layer for {@link #checkFeatureTypeRequestParams(TMFeatureType,
+   * AppLayerSettings, Map)}, only for requests that need it so not for every map image or tile. The lookup uses a
+   * short transaction, which is finished before proxying so no database connection is held while waiting for the
+   * proxied service (HTM-2418).
+   */
+  private void findFeatureTypeAndCheckRequestParams(
+      Application application,
+      AppTreeLayerNode appTreeLayerNode,
+      GeoService service,
+      GeoServiceLayer layer,
+      Map<String, String[]> params) {
+    if (!"getfeatureinfo".equalsIgnoreCase(getSingleParam(params, "REQUEST")) && !hasParam(params, "CQL_FILTER")) {
+      return;
+    }
+    final AppLayerSettings appLayerSettings = application.getAppLayerSettings(appTreeLayerNode);
+    transactionTemplate.executeWithoutResult(status -> checkFeatureTypeRequestParams(
+        service.findFeatureTypeForLayer(layer, featureSourceRepository), appLayerSettings, params));
+  }
+
+  /**
+   * Checks the parameters of a WMS or WMTS request for an app layer with a feature type. Access to the attributes of
+   * the features is restricted by Tailormap (attributes can be hidden in the feature type or app layer settings), so
+   * for such a layer the viewer gets features through the Tailormap API and not with a GetFeatureInfo request to the
+   * proxied service, which would return all attributes. A GetFeatureInfo request is denied, whether or not attributes
+   * are hidden, so a response never needs to be filtered.
+   *
+   * <p>A CQL_FILTER (which is already checked to be a valid ECQL filter by {@link #checkOgcRequestParams}) may only
+   * use attributes available in the viewer, otherwise a filter could be used to find out the values of hidden
+   * attributes by whether features are drawn. Without a feature type Tailormap does not restrict attribute access,
+   * the viewer uses GetFeatureInfo which returns all attributes.
+   */
+  static void checkFeatureTypeRequestParams(
+      @Nullable TMFeatureType featureType, AppLayerSettings appLayerSettings, Map<String, String[]> params) {
+    if (featureType == null) {
+      return;
+    }
+    if ("getfeatureinfo".equalsIgnoreCase(getSingleParam(params, "REQUEST"))) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "GetFeatureInfo not allowed for proxied layer with a feature type");
+    }
+    String filter = getSingleParam(params, "CQL_FILTER");
+    if (filter != null) {
+      try {
+        FilterUtil.parseFilter(filter, featureType, appLayerSettings);
+      } catch (CQLException e) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CQL_FILTER parameter is invalid");
+      }
     }
   }
 
@@ -330,9 +404,22 @@ public class GeoServiceProxyController {
 
     // The viewer only sends a CQL_FILTER to GeoServer. Other servers may support CQL_FILTER with other functions,
     // so don't allow it for them.
-    if (hasParam(params, "CQL_FILTER") && service.getResolvedServerType() != ServerTypeEnum.GEOSERVER) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "CQL_FILTER parameter only allowed for GeoServer");
+    if (hasParam(params, "CQL_FILTER")) {
+      if (service.getResolvedServerType() != ServerTypeEnum.GEOSERVER) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST, "CQL_FILTER parameter only allowed for GeoServer");
+      }
+      try {
+        // Throws CQLException on invalid filter. GeoTools does not have the functions querySingle() and
+        // queryCollection() GeoServer has, so this will throw if those are used. More specific checks or
+        // allowlist for functions not needed.
+        // We don't want to allow these functions as they may allow access to other feature types that the
+        // service account Tailormap uses has access to, but the Tailormap user may not.
+        String filter = getSingleParam(params, "CQL_FILTER");
+        FilterUtil.parseFilter(filter);
+      } catch (CQLException e) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CQL_FILTER parameter is invalid");
+      }
     }
   }
 

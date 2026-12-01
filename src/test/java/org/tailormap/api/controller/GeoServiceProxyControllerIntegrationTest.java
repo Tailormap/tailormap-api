@@ -315,6 +315,31 @@ class GeoServiceProxyControllerIntegrationTest {
   }
 
   @Test
+  @Issue("https://b3partners.atlassian.net/browse/HTM-2437")
+  void pdok_wms_get_feature_info_denied_for_layer_with_feature_type() throws Exception {
+    // The viewer uses the features API for a layer with a feature type, a GetFeatureInfo through the proxy would
+    // return all attributes
+    final String path = apiBasePath + pdokWmsGemeentegebiedUrl;
+    mockMvc.perform(get(path)
+            .param("REQUEST", "GetFeatureInfo")
+            .param("SERVICE", "WMS")
+            .param("VERSION", "1.3.0")
+            .param("LAYERS", "Gemeentegebied")
+            .param("QUERY_LAYERS", "Gemeentegebied")
+            .param("INFO_FORMAT", "application/json")
+            .param("WIDTH", "256")
+            .param("HEIGHT", "256")
+            .param("I", "128")
+            .param("J", "128")
+            .param("CRS", "EPSG:28992")
+            .param("BBOX", "130574.85495843932,457818.25613033347,133951.6192003861,459037.5418133715")
+            .with(setServletPath(path)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message")
+            .value("GetFeatureInfo not allowed for proxied layer with a feature type"));
+  }
+
+  @Test
   void pdok_wms_get_legend_graphic() throws Exception {
     final String path = apiBasePath + pdokWmsGemeentegebiedUrl;
     mockMvc.perform(get(path)
@@ -469,6 +494,28 @@ class GeoServiceProxyControllerIntegrationTest {
             .with(setServletPath(path)))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.message").value("Missing LAYERS parameter"));
+  }
+
+  @Test
+  @Issue("https://b3partners.atlassian.net/browse/HTM-2437")
+  void wms_cql_filter_query_single_denied() throws Exception {
+    // GeoServer's querySingle() can read other layers with the credentials of the service
+    final String path = apiBasePath + begroeidterreindeelUrl;
+    mockMvc.perform(get(path)
+            .param("REQUEST", "GetMap")
+            .param("SERVICE", "WMS")
+            .param("VERSION", "1.3.0")
+            .param("FORMAT", "image/png")
+            .param("LAYERS", "postgis:begroeidterreindeel")
+            .param("STYLES", "")
+            .param("WIDTH", "256")
+            .param("HEIGHT", "256")
+            .param("CRS", "EPSG:28992")
+            .param("BBOX", "130574.85495843932,457818.25613033347,133951.6192003861,459037.5418133715")
+            .param("CQL_FILTER", "querySingle('postgis:other_layer', 'secret', 'INCLUDE') = 'x'")
+            .with(setServletPath(path)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message").value("CQL_FILTER parameter is invalid"));
   }
 
   @Test

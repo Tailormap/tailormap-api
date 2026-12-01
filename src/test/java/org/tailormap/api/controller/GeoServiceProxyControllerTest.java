@@ -37,17 +37,24 @@ import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.persistence.GeoService;
+import org.tailormap.api.persistence.TMFeatureType;
+import org.tailormap.api.persistence.json.AppLayerSettings;
+import org.tailormap.api.persistence.json.FeatureTypeSettings;
 import org.tailormap.api.persistence.json.GeoServiceLayer;
 import org.tailormap.api.persistence.json.GeoServiceLayerSettings;
 import org.tailormap.api.persistence.json.GeoServiceProtocol;
 import org.tailormap.api.persistence.json.GeoServiceSettings;
 import org.tailormap.api.persistence.json.ServiceAuthentication;
+import org.tailormap.api.persistence.json.TMAttributeDescriptor;
+import org.tailormap.api.persistence.json.TMAttributeType;
+import org.tailormap.api.repository.FeatureSourceRepository;
 import org.tailormap.api.security.AuthorisationService;
 
 class GeoServiceProxyControllerTest {
@@ -61,7 +68,7 @@ class GeoServiceProxyControllerTest {
 
   @BeforeEach
   void setUp() {
-    controller = new GeoServiceProxyController(null, Duration.ofSeconds(10), Duration.ofSeconds(60));
+    controller = new GeoServiceProxyController(null, null, null, Duration.ofSeconds(10), Duration.ofSeconds(60));
   }
 
   private static Map<String, String[]> params(String... keyValues) {
@@ -276,6 +283,118 @@ class GeoServiceProxyControllerTest {
         () -> controller.checkOgcRequestParams(generic, layer, GeoServiceProtocol.WMS, params));
     assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
     assertEquals("CQL_FILTER parameter only allowed for GeoServer", e.getReason());
+  }
+
+  @Test
+  void wms_cql_filter_functions_querying_other_layers_denied() {
+    // GeoServer's querySingle() and queryCollection() can read other layers of the service with the credentials of
+    // the service. GeoTools doesn't know these functions, so the filter is invalid.
+    for (String filter : List.of(
+        "querySingle('postgis:other_layer', 'secret', 'INCLUDE') = 'x'",
+        "class = 'boomteelt' AND queryCollection('postgis:other_layer', 'secret', 'INCLUDE') IS NOT NULL",
+        "QUERYSINGLE('postgis:other_layer', 'secret', 'INCLUDE') = 'x'")) {
+      Map<String, String[]> params = viewerGetMap(LAYER_NAME);
+      params.put("CQL_FILTER", new String[] {filter});
+      assertDenied(GeoServiceProtocol.WMS, params, "CQL_FILTER parameter is invalid");
+    }
+
+    Map<String, String[]> params = viewerGetMap(LAYER_NAME);
+    params.put("CQL_FILTER", new String[] {"class = "});
+    assertDenied(GeoServiceProtocol.WMS, params, "CQL_FILTER parameter is invalid");
+  }
+
+  @Test
+  void wms_multiple_cql_filters_denied() {
+    // Only the checked filter may be sent, the proxied service may use another one (parameter names are
+    // case-insensitive)
+    Map<String, String[]> params = viewerGetMap(LAYER_NAME);
+    params.put("CQL_FILTER", new String[] {"class = 'boomteelt'"});
+    params.put("cql_filter", new String[] {"querySingle('postgis:other_layer', 'secret', 'INCLUDE') = 'x'"});
+    assertDenied(GeoServiceProtocol.WMS, params, "Multiple CQL_FILTER parameters not supported");
+
+    params.remove("cql_filter");
+    params.put("CQL_FILTER", new String[] {"class = 'boomteelt'", "class = 'other'"});
+    assertDenied(GeoServiceProtocol.WMS, params, "Multiple CQL_FILTER parameters not supported");
+
+    params.remove("CQL_FILTER");
+    params.put("cql_filter", new String[] {"class = 'boomteelt'"});
+    assertAllowed(GeoServiceProtocol.WMS, params);
+  }
+
+  private static TMFeatureType featureTypeWithHiddenAttribute() {
+    return new TMFeatureType()
+        .setName(LAYER_NAME)
+        .setDefaultGeometryAttribute("geom")
+        .setAttributes(List.of(
+            new TMAttributeDescriptor().name("class").type(TMAttributeType.STRING),
+            new TMAttributeDescriptor().name("secret").type(TMAttributeType.STRING),
+            new TMAttributeDescriptor().name("geom").type(TMAttributeType.GEOMETRY)))
+        .setSettings(new FeatureTypeSettings().addHideAttributesItem("secret"));
+  }
+
+  private static void assertFeatureTypeParamsDenied(
+      TMFeatureType featureType, Map<String, String[]> params, String expectedMessage) {
+    ResponseStatusException e = assertThrows(
+        ResponseStatusException.class,
+        () -> GeoServiceProxyController.checkFeatureTypeRequestParams(
+            featureType, new AppLayerSettings(), params));
+    assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
+    assertEquals(expectedMessage, e.getReason());
+  }
+
+  @Test
+  void get_feature_info_denied_for_layer_with_feature_type() {
+    // The viewer uses the features API for a layer with a feature type, which restricts attribute access
+    Map<String, String[]> params = viewerGetMap(LAYER_NAME);
+    params.put("REQUEST", new String[] {"GetFeatureInfo"});
+    params.put("QUERY_LAYERS", new String[] {LAYER_NAME});
+    // Also without hidden attributes
+    assertFeatureTypeParamsDenied(
+        new TMFeatureType().setName(LAYER_NAME),
+        params,
+        "GetFeatureInfo not allowed for proxied layer with a feature type");
+
+    Map<String, String[]> wmtsParams = viewerGetTile(LAYER_NAME);
+    wmtsParams.put("Request", new String[] {"GetFeatureInfo"});
+    assertFeatureTypeParamsDenied(
+        featureTypeWithHiddenAttribute(),
+        wmtsParams,
+        "GetFeatureInfo not allowed for proxied layer with a feature type");
+
+    // Without a feature type the viewer uses GetFeatureInfo
+    assertDoesNotThrow(
+        () -> GeoServiceProxyController.checkFeatureTypeRequestParams(null, new AppLayerSettings(), params));
+  }
+
+  @Test
+  void cql_filter_attributes_checked_for_layer_with_feature_type() {
+    Map<String, String[]> params = viewerGetMap(LAYER_NAME);
+    for (String filter :
+        List.of("class = 'boomteelt'", "INTERSECTS(geom, SRID=28992;POINT(100000 400000))", "IN ('x.1')")) {
+      params.put("CQL_FILTER", new String[] {filter});
+      assertDoesNotThrow(() -> GeoServiceProxyController.checkFeatureTypeRequestParams(
+          featureTypeWithHiddenAttribute(), new AppLayerSettings(), params));
+    }
+
+    for (String filter : List.of("secret = 'x'", "does_not_exist = 1", "class = 'boomteelt' OR secret LIKE 'a%'")) {
+      params.put("CQL_FILTER", new String[] {filter});
+      assertFeatureTypeParamsDenied(featureTypeWithHiddenAttribute(), params, "CQL_FILTER parameter is invalid");
+    }
+
+    // Hidden in the app layer settings
+    params.put("CQL_FILTER", new String[] {"class = 'boomteelt'"});
+    ResponseStatusException e = assertThrows(
+        ResponseStatusException.class,
+        () -> GeoServiceProxyController.checkFeatureTypeRequestParams(
+            featureTypeWithHiddenAttribute(),
+            new AppLayerSettings().hideAttributes(List.of("class")),
+            params));
+    assertEquals("CQL_FILTER parameter is invalid", e.getReason());
+
+    // Without a feature type Tailormap does not restrict attributes
+    params.put("CQL_FILTER", new String[] {"secret = 'x'"});
+    assertDoesNotThrow(
+        () -> GeoServiceProxyController.checkFeatureTypeRequestParams(null, new AppLayerSettings(), params));
   }
 
   @Test
@@ -602,7 +721,12 @@ class GeoServiceProxyControllerTest {
   private static final String PROXIED_LAYER_NAME = "layer";
 
   private static GeoServiceProxyController controller(Duration requestTimeout) {
-    return new GeoServiceProxyController(mock(AuthorisationService.class), Duration.ofSeconds(5), requestTimeout);
+    return new GeoServiceProxyController(
+        mock(AuthorisationService.class),
+        mock(FeatureSourceRepository.class),
+        mock(PlatformTransactionManager.class),
+        Duration.ofSeconds(5),
+        requestTimeout);
   }
 
   private static GeoService wmsService(String url) {
@@ -636,7 +760,7 @@ class GeoServiceProxyControllerTest {
       MockHttpServletRequest request) {
     return assertThrows(
         ResponseStatusException.class,
-        () -> controller.proxy(new Application(), service, layer(), protocol, request));
+        () -> controller.proxy(new Application(), null, service, layer(), protocol, request));
   }
 
   @Test
@@ -653,6 +777,7 @@ class GeoServiceProxyControllerTest {
       ResponseEntity<?> response = controller(Duration.ofSeconds(5))
           .proxy(
               new Application(),
+              null,
               wmsService(server.url("/wms").toString()),
               layer(),
               GeoServiceProtocol.WMS,
@@ -676,6 +801,7 @@ class GeoServiceProxyControllerTest {
       return controller(Duration.ofSeconds(5))
           .proxy(
               new Application(),
+              null,
               wmsService(server.url("/wms").toString()),
               layer(),
               GeoServiceProtocol.WMS,
@@ -867,6 +993,7 @@ class GeoServiceProxyControllerTest {
       ResponseEntity<?> response = controller(Duration.ofSeconds(5))
           .proxy(
               new Application(),
+              null,
               wmsService(server.url("/wms").toString()),
               layer(),
               GeoServiceProtocol.WMS,
@@ -893,6 +1020,7 @@ class GeoServiceProxyControllerTest {
       ResponseEntity<?> response = controller(Duration.ofSeconds(5))
           .proxy(
               new Application(),
+              null,
               wmsService(server.url("/wms").toString()),
               layer(),
               GeoServiceProtocol.WMS,
