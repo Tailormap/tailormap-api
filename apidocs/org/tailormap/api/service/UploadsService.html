@@ -76,6 +76,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#getUrlForImage(java.util.UUID,org.tailormap.api.persistence.UploadCategory)" tabindex="0">getUrlForImage(UUID, UploadCategory)</a></li>
 <li><a href="#getUrlForLayerAttachedImage(java.util.UUID,org.tailormap.api.persistence.UploadCategory,org.tailormap.api.persistence.Application,java.lang.String)" tabindex="0">getUrlForLayerAttachedImage(UUID, UploadCategory, Application, String)</a></li>
 <li><a href="#replaceUploadLinks(org.tailormap.api.persistence.Application,java.lang.String,java.lang.String)" tabindex="0">replaceUploadLinks(Application, String, String)</a></li>
+<li><a href="#uploadResponseBuilder(org.tailormap.api.persistence.Upload)" tabindex="0">uploadResponseBuilder(Upload)</a></li>
 <li><a href="#createUploadResponseEntity(org.tailormap.api.persistence.Upload)" tabindex="0">createUploadResponseEntity(Upload)</a></li>
 </ol>
 </li>
@@ -178,6 +179,12 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;appLayerId,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;description)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.springframework.http.ResponseEntity.BodyBuilder</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#uploadResponseBuilder(org.tailormap.api.persistence.Upload)" class="member-name-link">uploadResponseBuilder</a><wbr>(<a href="../persistence/Upload.html" title="class in org.tailormap.api.persistence">Upload</a>&nbsp;upload)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Creates a response builder for serving an upload, with the upload's content type, description, last modified
+time, content length and cache control headers.</div>
+</div>
 </div>
 </div>
 </div>
@@ -332,6 +339,29 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">replaceUploadLinks</span><wbr><span class="parameters">(<a href="../persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;appLayerId,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;description)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="uploadResponseBuilder(org.tailormap.api.persistence.Upload)">
+<h3>uploadResponseBuilder</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity.BodyBuilder</span>&nbsp;<span class="element-name">uploadResponseBuilder</span><wbr><span class="parameters">(<a href="../persistence/Upload.html" title="class in org.tailormap.api.persistence">Upload</a>&nbsp;upload)</span></div>
+<div class="block">Creates a response builder for serving an upload, with the upload's content type, description, last modified
+time, content length and cache control headers.
+
+<p>Uploads are served inline with the MIME type given when uploading, so an uploaded HTML or SVG file could run
+script on the Tailormap origin when opened directly, using the session of whoever opens it. Only admins can
+upload, but there is a single admin role. <code>Content-Security-Policy: sandbox</code> forces an opaque origin and
+disables scripts, <code>X-Content-Type-Options: nosniff</code> disables MIME sniffing. Images loaded with
+<code>&lt;img&gt;</code> and JSON loaded with fetch are not affected, browsers ignore CSP on subresources. See HTM-2451 and
+HTM-2438 for attachments.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>upload</code> - the upload to serve</dd>
+<dt>Returns:</dt>
+<dd>the response builder, call <code>body(upload.getContent())</code> to finish it</dd>
+</dl>
 </div>
 </section>
 </li>

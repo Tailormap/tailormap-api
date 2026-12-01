@@ -18,10 +18,10 @@
 <a class="jxr_linenumber" name="L10" href="#L10">10</a>  <strong class="jxr_keyword">import</strong> <strong class="jxr_keyword">static</strong> org.springframework.http.HttpStatus.NOT_FOUND;
 <a class="jxr_linenumber" name="L11" href="#L11">11</a>  <strong class="jxr_keyword">import</strong> <strong class="jxr_keyword">static</strong> org.springframework.http.HttpStatus.NOT_MODIFIED;
 <a class="jxr_linenumber" name="L12" href="#L12">12</a>  <strong class="jxr_keyword">import</strong> <strong class="jxr_keyword">static</strong> org.tailormap.api.service.UploadsService.createUploadResponseEntity;
-<a class="jxr_linenumber" name="L13" href="#L13">13</a>  
-<a class="jxr_linenumber" name="L14" href="#L14">14</a>  <strong class="jxr_keyword">import</strong> jakarta.servlet.http.HttpServletRequest;
-<a class="jxr_linenumber" name="L15" href="#L15">15</a>  <strong class="jxr_keyword">import</strong> java.util.UUID;
-<a class="jxr_linenumber" name="L16" href="#L16">16</a>  <strong class="jxr_keyword">import</strong> org.springframework.http.CacheControl;
+<a class="jxr_linenumber" name="L13" href="#L13">13</a>  <strong class="jxr_keyword">import</strong> <strong class="jxr_keyword">static</strong> org.tailormap.api.service.UploadsService.uploadResponseBuilder;
+<a class="jxr_linenumber" name="L14" href="#L14">14</a>  
+<a class="jxr_linenumber" name="L15" href="#L15">15</a>  <strong class="jxr_keyword">import</strong> jakarta.servlet.http.HttpServletRequest;
+<a class="jxr_linenumber" name="L16" href="#L16">16</a>  <strong class="jxr_keyword">import</strong> java.util.UUID;
 <a class="jxr_linenumber" name="L17" href="#L17">17</a>  <strong class="jxr_keyword">import</strong> org.springframework.http.ResponseEntity;
 <a class="jxr_linenumber" name="L18" href="#L18">18</a>  <strong class="jxr_keyword">import</strong> org.springframework.web.bind.annotation.GetMapping;
 <a class="jxr_linenumber" name="L19" href="#L19">19</a>  <strong class="jxr_keyword">import</strong> org.springframework.web.bind.annotation.PathVariable;
@@ -84,16 +84,10 @@
 <a class="jxr_linenumber" name="L76" href="#L76">76</a>      }
 <a class="jxr_linenumber" name="L77" href="#L77">77</a>      <strong class="jxr_keyword">return</strong> uploadRepository
 <a class="jxr_linenumber" name="L78" href="#L78">78</a>          .findFirstWithContentByCategoryOrderByLastModifiedDesc(category)
-<a class="jxr_linenumber" name="L79" href="#L79">79</a>          .map(upload -&gt; ResponseEntity.ok()
-<a class="jxr_linenumber" name="L80" href="#L80">80</a>              .header(<span class="jxr_string">"Content-Type"</span>, upload.getMimeType())
-<a class="jxr_linenumber" name="L81" href="#L81">81</a>              .header(UploadsService.DESCRIPTION_HEADER_NAME, upload.getDescription())
-<a class="jxr_linenumber" name="L82" href="#L82">82</a>              .lastModified(upload.getLastModified().toInstant())
-<a class="jxr_linenumber" name="L83" href="#L83">83</a>              .contentLength(upload.getContentLength())
-<a class="jxr_linenumber" name="L84" href="#L84">84</a>              .cacheControl(CacheControl.noCache().cachePublic())
-<a class="jxr_linenumber" name="L85" href="#L85">85</a>              .body(upload.getContent()))
-<a class="jxr_linenumber" name="L86" href="#L86">86</a>          .orElseThrow(() -&gt; <strong class="jxr_keyword">new</strong> ResponseStatusException(NOT_FOUND));
-<a class="jxr_linenumber" name="L87" href="#L87">87</a>    }
-<a class="jxr_linenumber" name="L88" href="#L88">88</a>  }
+<a class="jxr_linenumber" name="L79" href="#L79">79</a>          .map(upload -&gt; uploadResponseBuilder(upload).body(upload.getContent()))
+<a class="jxr_linenumber" name="L80" href="#L80">80</a>          .orElseThrow(() -&gt; <strong class="jxr_keyword">new</strong> ResponseStatusException(NOT_FOUND));
+<a class="jxr_linenumber" name="L81" href="#L81">81</a>    }
+<a class="jxr_linenumber" name="L82" href="#L82">82</a>  }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>
