@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -171,6 +172,24 @@ class UploadsAdminControllerIntegrationTest {
         .andExpect(status().is4xxClientError())
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
         .andExpect(jsonPath("$.message").value(UUID_PARSE_ERROR_MESSAGE));
+  }
+
+  @Test
+  @WithMockUser(
+      username = "admin",
+      authorities = {Group.ADMIN})
+  @Order(1)
+  void download_upload_has_security_headers() throws Exception {
+    Upload water = uploadRepository.findByFilename("ISO_7001_PI_PF_007.svg").stream()
+        .findAny()
+        .orElseThrow();
+    mockMvc.perform(get(adminBasePath
+            + "/uploads/download/%s/%s/%s"
+                .formatted(water.getCategory(), water.getId(), water.getFilename())))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("image/svg+xml"))
+        .andExpect(header().string("Content-Security-Policy", "sandbox"))
+        .andExpect(header().string("X-Content-Type-Options", "nosniff"));
   }
 
   @Test
