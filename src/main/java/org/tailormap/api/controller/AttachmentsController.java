@@ -209,13 +209,17 @@ public class AttachmentsController {
    * named {@code evil.png} through while it declares an active content type such as {@code text/html}. Combined with
    * inline serving that enabled script to run on the Tailormap origin.
    *
+   * <p>The extension-to-type mapping and the client may disagree on aliases that differ only in their top-level type
+   * (for example {@code text/xml} versus {@code application/xml}), so a shared subtype is also treated as consistent.
+   *
    * @param fileName the file name the expected MIME type is derived from
    * @param mimeType the client-supplied MIME type
-   * @return {@code true} if the extension's known MIME type is compatible with the supplied MIME type, or if the
-   *     extension is unknown (the download is served with a sandbox CSP and nosniff regardless); {@code false} on a
-   *     mismatch
+   * @return {@code true} if the extension's known MIME type is compatible with, or shares its subtype with, the
+   *     supplied MIME type, or if the extension is unknown (the download is served with a sandbox CSP and nosniff
+   *     regardless); {@code false} on a mismatch
    */
-  private static boolean mimeTypeMatchesFileExtension(String fileName, String mimeType) {
+  // Package-private for unit testing.
+  static boolean mimeTypeMatchesFileExtension(String fileName, String mimeType) {
     MediaType fromExtension = MediaTypeFactory.getMediaType(fileName.toLowerCase(Locale.ENGLISH))
         .orElse(null);
     if (fromExtension == null) {
@@ -223,11 +227,16 @@ public class AttachmentsController {
       // mismatch. Serving is hardened with sandbox + nosniff regardless.
       return true;
     }
+    final MediaType declared;
     try {
-      return fromExtension.isCompatibleWith(MediaType.parseMediaType(mimeType));
+      declared = MediaType.parseMediaType(mimeType);
     } catch (InvalidMediaTypeException e) {
       return false;
     }
+    // Compatible types, or a shared subtype (tolerates text/xml vs application/xml and similar
+    // aliases) are consistent; a genuine mismatch such as image/png vs text/html is not.
+    return fromExtension.isCompatibleWith(declared)
+        || fromExtension.getSubtype().equalsIgnoreCase(declared.getSubtype());
   }
 
   /**
