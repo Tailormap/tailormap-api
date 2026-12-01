@@ -17,6 +17,7 @@ import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -193,11 +194,14 @@ public class LayerExtractController {
             HttpStatus.BAD_REQUEST,
             "One or more requested attributes are not available on the feature type");
       }
-    } else if (!sourceFT.getSettings().getHideAttributes().isEmpty()) {
-      // Only specify specific propNames if there are hidden attributes. Having no propNames
-      // request parameter to request all propNames is less error-prone than specifying the ones
-      // we have saved in the feature type
-      attributes = new HashSet<>(nonHiddenAttributes);
+    } else {
+      // Always specify the property names, also when only the app layer settings hide attributes. Empty property
+      // names would export all attributes.
+      if (nonHiddenAttributes.isEmpty()) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST, "No attributes are available to export for this feature type");
+      }
+      attributes = new LinkedHashSet<>(nonHiddenAttributes);
     }
 
     // Only sort on a non-hidden, non-geometry attribute, like the FeaturesController
@@ -223,14 +227,15 @@ public class LayerExtractController {
     try {
       if (!StringUtils.isBlank(filter)) {
         simpleFeatureSource = featureSourceFactoryHelper.openGeoToolsFeatureSource(sourceFT);
-        parsedECQL = FilterUtil.parseFilter(filter, application, simpleFeatureSource);
+        parsedECQL =
+            FilterUtil.parseFilter(filter, application, simpleFeatureSource, sourceFT, appLayerSettings);
       }
     } catch (CQLException | FactoryException | UnsupportedOperationException e) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Could not parse requested filter: " + e.getMessage(), e);
     } catch (IOException e) {
-      throw new ResponseStatusException(
-          HttpStatus.INTERNAL_SERVER_ERROR, "Failed to connect to datasource: " + e.getMessage(), e);
+      logger.error("Failed to connect to datasource of feature type {}", sourceFT.getName(), e);
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to connect to datasource", e);
     } finally {
       if (simpleFeatureSource != null) {
         try {

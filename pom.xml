@@ -132,7 +132,7 @@ SPDX-License-Identifier: MIT
         <junit-jupiter.version>6.1.3</junit-jupiter.version>
         <micrometer.version>1.17.3</micrometer.version>
         <mockito.version>5.24.0</mockito.version>
-        <mssql-jdbc.version>13.6.2.jre11</mssql-jdbc.version>
+        <mssql-jdbc.version>13.6.3.jre11</mssql-jdbc.version>
         <oracle-database.version>23.26.4.0.0</oracle-database.version>
         <postgresql.version>42.7.14</postgresql.version>
         <sqlite-jdbc.version>3.54.1.0</sqlite-jdbc.version>
@@ -150,7 +150,7 @@ SPDX-License-Identifier: MIT
         <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
         <!-- end version overrides -->
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
-        <pmd.version>7.29.0</pmd.version>
+        <pmd.version>7.30.0</pmd.version>
         <versions-maven-plugin.version>2.25.3</versions-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <dependency-check-maven.version>13.0.0</dependency-check-maven.version>
@@ -760,7 +760,7 @@ SPDX-License-Identifier: MIT
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>build-helper-maven-plugin</artifactId>
-                    <version>3.8.0</version>
+                    <version>3.9.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.openapitools</groupId>

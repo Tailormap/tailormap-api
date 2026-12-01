@@ -93,7 +93,12 @@ public class LayerBoundsController {
 
       if (filterECQL != null && !filterECQL.isEmpty()) {
         try {
-          Filter parsedFilter = FilterUtil.parseFilter(filterECQL, application, featureSource);
+          Filter parsedFilter = FilterUtil.parseFilter(
+              filterECQL,
+              application,
+              featureSource,
+              tmft,
+              application.getAppLayerSettings(appTreeLayerNode));
           query.setFilter(parsedFilter);
         } catch (CQLException | FactoryException | UnsupportedOperationException e) {
           throw new ResponseStatusException(

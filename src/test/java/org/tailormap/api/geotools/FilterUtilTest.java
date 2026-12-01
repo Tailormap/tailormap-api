@@ -10,6 +10,7 @@ import static org.hamcrest.Matchers.both;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.lessThan;
+import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -19,6 +20,7 @@ import static org.mockito.Answers.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import org.geotools.api.data.SimpleFeatureSource;
 import org.geotools.api.feature.simple.SimpleFeatureType;
 import org.geotools.api.filter.Filter;
@@ -30,8 +32,15 @@ import org.geotools.filter.text.cql2.CQLException;
 import org.geotools.referencing.CRS;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.locationtech.jts.geom.Geometry;
 import org.tailormap.api.persistence.Application;
+import org.tailormap.api.persistence.TMFeatureType;
+import org.tailormap.api.persistence.json.AppLayerSettings;
+import org.tailormap.api.persistence.json.FeatureTypeSettings;
+import org.tailormap.api.persistence.json.TMAttributeDescriptor;
+import org.tailormap.api.persistence.json.TMAttributeType;
 
 class FilterUtilTest {
 
@@ -147,5 +156,93 @@ class FilterUtilTest {
     assertThrows(
         CQLException.class,
         () -> FilterUtil.parseFilter("NOT VALID ECQL !!!", RD_NL_APPLICATION, RDFeatureSource));
+  }
+
+  private static TMFeatureType featureTypeWithHiddenAttributes() {
+    return new TMFeatureType()
+        .setName("test")
+        .setDefaultGeometryAttribute("geom")
+        .setAttributes(List.of(
+            new TMAttributeDescriptor().name("name").type(TMAttributeType.STRING),
+            new TMAttributeDescriptor().name("secret").type(TMAttributeType.INTEGER),
+            new TMAttributeDescriptor().name("app_secret").type(TMAttributeType.INTEGER),
+            new TMAttributeDescriptor().name("geom").type(TMAttributeType.GEOMETRY),
+            new TMAttributeDescriptor().name("hidden_geom").type(TMAttributeType.GEOMETRY)))
+        .setSettings(new FeatureTypeSettings()
+            .addHideAttributesItem("secret")
+            .addHideAttributesItem("hidden_geom"));
+  }
+
+  private static final AppLayerSettings APP_LAYER_SETTINGS_WITH_HIDDEN_ATTRIBUTE =
+      new AppLayerSettings().hideAttributes(List.of("app_secret"));
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "name = 'test'",
+        "name IS NULL AND name LIKE '%x%'",
+        "strToUpperCase(name) = 'TEST'",
+        "property('name') = 'test'",
+        "IN ('test.1', 'test.2')",
+        "INTERSECTS(geom, SRID=28992;POINT(100000 400000))",
+      })
+  void filter_with_visible_attributes_is_allowed(String ecql) throws CQLException, FactoryException {
+    Filter filter = FilterUtil.parseFilter(
+        ecql,
+        RD_NL_APPLICATION,
+        RDFeatureSource,
+        featureTypeWithHiddenAttributes(),
+        APP_LAYER_SETTINGS_WITH_HIDDEN_ATTRIBUTE);
+    assertNotNull(filter);
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        // hidden in the feature type settings
+        "secret > 1000",
+        // hidden in the app layer settings
+        "app_secret > 1000",
+        // not an attribute of the feature type
+        "does_not_exist = 1",
+        // attribute names are case-sensitive, don't let a case variant through
+        "SECRET > 1000",
+        "NAME = 'test'",
+        // hidden attributes nested in expressions or logical operators
+        "name = 'test' OR secret > 1000",
+        "NOT (secret BETWEEN 1 AND 10)",
+        "strToUpperCase(secret) = '1'",
+        "name = strConcat(secret, '')",
+        "secret IN (1, 2, 3)",
+        // the property function reads an attribute by name
+        "property('secret') > 1000",
+        // a dynamic property name can't be checked
+        "property(strConcat('sec', 'ret')) > 1000",
+        // hidden geometry attribute
+        "INTERSECTS(hidden_geom, SRID=28992;POINT(100000 400000))",
+      })
+  void filter_with_hidden_or_unknown_attribute_throws(String ecql) {
+    CQLException e = assertThrows(
+        CQLException.class,
+        () -> FilterUtil.parseFilter(
+            ecql,
+            RD_NL_APPLICATION,
+            RDFeatureSource,
+            featureTypeWithHiddenAttributes(),
+            APP_LAYER_SETTINGS_WITH_HIDDEN_ATTRIBUTE));
+    assertThat(e.getMessage(), startsWith("Filter uses an unavailable attribute"));
+  }
+
+  @Test
+  void default_geometry_is_allowed_in_filter_when_hidden() throws CQLException, FactoryException {
+    // The default geometry is always returned for features, so a spatial filter on it does not leak anything. The
+    // viewer uses it for spatial filters.
+    Filter filter = FilterUtil.parseFilter(
+        "INTERSECTS(geom, SRID=28992;POINT(100000 400000))",
+        RD_NL_APPLICATION,
+        RDFeatureSource,
+        featureTypeWithHiddenAttributes(),
+        new AppLayerSettings().hideAttributes(List.of("geom")));
+    assertNotNull(filter);
   }
 }
