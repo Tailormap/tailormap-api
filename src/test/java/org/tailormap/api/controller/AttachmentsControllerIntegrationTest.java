@@ -39,6 +39,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -310,11 +311,11 @@ class AttachmentsControllerIntegrationTest {
         .andExpect(header().string("Content-Type", "image/svg+xml"))
         // HTM-2438: served inline but hardened against active content (e.g. script in the SVG)
         .andExpect(header().string(
-            "Content-Disposition",
-            org.springframework.http.ContentDisposition.inline()
-                .filename("lichtpunt.svg", StandardCharsets.UTF_8)
-                .build()
-                .toString()))
+                "Content-Disposition",
+                ContentDisposition.inline()
+                    .filename("lichtpunt.svg", StandardCharsets.UTF_8)
+                    .build()
+                    .toString()))
         .andExpect(header().string("Content-Security-Policy", "sandbox"))
         .andExpect(header().string("X-Content-Type-Options", "nosniff"))
         .andExpect(content()
