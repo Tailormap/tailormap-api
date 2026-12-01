@@ -25,11 +25,17 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import mockwebserver3.MockResponse;
 import mockwebserver3.MockWebServer;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.util.MultiValueMap;
@@ -657,6 +663,11 @@ class GeoServiceProxyControllerTest {
         result);
   }
 
+  @AfterEach
+  void clearSecurityContext() {
+    SecurityContextHolder.clearContext();
+  }
+
   @Test
   void build_ogc_proxy_request_params() {
     String originalUrl = "https://service/path1?param=abc";
@@ -776,8 +787,100 @@ class GeoServiceProxyControllerTest {
       assertEquals("image/png", response.getHeaders().getFirst("Content-Type"));
       assertEquals("max-age=60", response.getHeaders().getFirst("Cache-Control"));
       assertFalse(response.getHeaders().containsHeader("X-Not-Passed-Through"));
+      assertEquals("same-origin", response.getHeaders().getFirst("Cross-Origin-Resource-Policy"));
+      assertEquals("sandbox", response.getHeaders().getFirst("Content-Security-Policy"));
       assertEquals("GetMap", server.takeRequest().getUrl().queryParameter("REQUEST"));
     }
+  }
+
+  private static ResponseEntity<?> proxyResponse(MockResponse upstreamResponse, MockHttpServletRequest request)
+      throws Exception {
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(upstreamResponse);
+      server.start();
+      return controller(Duration.ofSeconds(5))
+          .proxy(
+              new Application(),
+              wmsService(server.url("/wms").toString()),
+              layer(),
+              GeoServiceProtocol.WMS,
+              request);
+    }
+  }
+
+  private static void logIn() {
+    SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("user", null, "ROLE_USER"));
+  }
+
+  @Test
+  void public_cache_control_kept_for_anonymous_user() throws Exception {
+    SecurityContextHolder.getContext()
+        .setAuthentication(new AnonymousAuthenticationToken(
+            "key", "anonymousUser", AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS")));
+    ResponseEntity<?> response = proxyResponse(
+        new MockResponse.Builder()
+            .addHeader("Content-Type", "image/png")
+            .addHeader("Cache-Control", "public, max-age=60")
+            .body("png")
+            .build(),
+        getMapRequest());
+    assertEquals("public, max-age=60", response.getHeaders().getFirst("Cache-Control"));
+  }
+
+  @Test
+  void public_cache_control_made_private_for_logged_in_user() throws Exception {
+    logIn();
+    ResponseEntity<?> response = proxyResponse(
+        new MockResponse.Builder()
+            .addHeader("Content-Type", "image/png")
+            .addHeader("Cache-Control", "public, max-age=60, s-maxage=600")
+            .body("png")
+            .build(),
+        getMapRequest());
+    assertEquals(List.of("private, max-age=60"), response.getHeaders().get("Cache-Control"));
+  }
+
+  @Test
+  void missing_cache_control_made_private_for_logged_in_user() throws Exception {
+    logIn();
+    ResponseEntity<?> response = proxyResponse(
+        new MockResponse.Builder()
+            .addHeader("Content-Type", "image/png")
+            .addHeader("Last-Modified", "Mon, 30 Nov 2026 12:00:00 GMT")
+            .body("png")
+            .build(),
+        getMapRequest());
+    assertEquals("private", response.getHeaders().getFirst("Cache-Control"));
+  }
+
+  @Test
+  void private_cache_control() {
+    assertEquals("private", GeoServiceProxyController.privateCacheControl(List.of()));
+    assertEquals(
+        "private, max-age=60, must-revalidate",
+        GeoServiceProxyController.privateCacheControl(
+            List.of("PUBLIC, max-age=60", "S-MAXAGE=600,must-revalidate")));
+    assertEquals(
+        "private, no-store",
+        GeoServiceProxyController.privateCacheControl(List.of("private=\"Set-Cookie\", no-store")));
+    // A quoted argument may contain a comma, which does not separate directives
+    assertEquals(
+        "private, max-age=60",
+        GeoServiceProxyController.privateCacheControl(List.of("private=\"Set-Cookie, X-Foo\", max-age=60")));
+    // Arguments other than delta-seconds keep the quoted-string form
+    assertEquals(
+        "private, no-cache=\"Set-Cookie, X-Foo\", max-age=60",
+        GeoServiceProxyController.privateCacheControl(
+            List.of("no-cache=\"Set-Cookie, X-Foo\", max-age=\"60\"")));
+    assertEquals("private", GeoServiceProxyController.privateCacheControl(List.of(" , ")));
+  }
+
+  @Test
+  void missing_content_type_is_octet_stream() throws Exception {
+    ResponseEntity<?> response =
+        proxyResponse(new MockResponse.Builder().body("data").build(), getMapRequest());
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(MediaType.APPLICATION_OCTET_STREAM, response.getHeaders().getContentType());
   }
 
   @Test
@@ -898,6 +1001,8 @@ class GeoServiceProxyControllerTest {
       assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
       assertEquals("\"tile-1\"", response.getHeaders().getETag());
       assertEquals("max-age=60", response.getHeaders().getFirst("Cache-Control"));
+      assertEquals("same-origin", response.getHeaders().getFirst("Cross-Origin-Resource-Policy"));
+      assertEquals("sandbox", response.getHeaders().getFirst("Content-Security-Policy"));
       assertNull(response.getBody());
       assertEquals("\"tile-1\"", server.takeRequest().getHeaders().get("If-None-Match"));
     }
