@@ -801,6 +801,7 @@ class GeoServiceProxyControllerTest {
       return controller(Duration.ofSeconds(5))
           .proxy(
               new Application(),
+              null,
               wmsService(server.url("/wms").toString()),
               layer(),
               GeoServiceProtocol.WMS,
