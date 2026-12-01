@@ -95,6 +95,15 @@ loadScripts(document, 'script');</script>
 <div class="block">Parses an ECQL filter string from a viewer request into a GeoTools Filter, transforming geometries to the data
 source CRS if needed/possible.</div>
 </div>
+<div class="col-first odd-row-color"><code>static @NonNull org.geotools.api.filter.Filter</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">FilterUtil.</span><code><a href="../../geotools/FilterUtil.html#parseFilter(java.lang.String,org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" class="member-name-link">parseFilter</a><wbr>(@NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filterECQL,
+ @NonNull <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType,
+ @NonNull <a href="../json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a>&nbsp;appLayerSettings)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Parses an ECQL filter string from a viewer request into a GeoTools Filter without transforming geometries, for a
+filter that is not used by Tailormap itself but passed on to a service which handles the CRS (such as the
+CQL_FILTER of a proxied WMS request).</div>
+</div>
 </div>
 </section>
 </li>

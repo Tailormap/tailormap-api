@@ -241,19 +241,37 @@
 <a class="jxr_linenumber" name="L233" href="#L233">233</a>     assertThat(e.getMessage(), startsWith(<span class="jxr_string">"Filter uses an unavailable attribute"</span>));
 <a class="jxr_linenumber" name="L234" href="#L234">234</a>   }
 <a class="jxr_linenumber" name="L235" href="#L235">235</a> 
-<a class="jxr_linenumber" name="L236" href="#L236">236</a>   @Test
-<a class="jxr_linenumber" name="L237" href="#L237">237</a>   <strong class="jxr_keyword">void</strong> <strong class="jxr_keyword">default</strong>_geometry_is_allowed_in_filter_when_hidden() <strong class="jxr_keyword">throws</strong> CQLException, FactoryException {
-<a class="jxr_linenumber" name="L238" href="#L238">238</a>     <em class="jxr_comment">// The default geometry is always returned for features, so a spatial filter on it does not leak anything. The</em>
-<a class="jxr_linenumber" name="L239" href="#L239">239</a>     <em class="jxr_comment">// viewer uses it for spatial filters.</em>
-<a class="jxr_linenumber" name="L240" href="#L240">240</a>     Filter filter = FilterUtil.parseFilter(
-<a class="jxr_linenumber" name="L241" href="#L241">241</a>         <span class="jxr_string">"INTERSECTS(geom, SRID=28992;POINT(100000 400000))"</span>,
-<a class="jxr_linenumber" name="L242" href="#L242">242</a>         RD_NL_APPLICATION,
-<a class="jxr_linenumber" name="L243" href="#L243">243</a>         RDFeatureSource,
-<a class="jxr_linenumber" name="L244" href="#L244">244</a>         featureTypeWithHiddenAttributes(),
-<a class="jxr_linenumber" name="L245" href="#L245">245</a>         <strong class="jxr_keyword">new</strong> AppLayerSettings().hideAttributes(List.of(<span class="jxr_string">"geom"</span>)));
-<a class="jxr_linenumber" name="L246" href="#L246">246</a>     assertNotNull(filter);
-<a class="jxr_linenumber" name="L247" href="#L247">247</a>   }
-<a class="jxr_linenumber" name="L248" href="#L248">248</a> }
+<a class="jxr_linenumber" name="L236" href="#L236">236</a>   @ParameterizedTest
+<a class="jxr_linenumber" name="L237" href="#L237">237</a>   @ValueSource(strings = {<span class="jxr_string">"name = 'test'"</span>, <span class="jxr_string">"INTERSECTS(geom, SRID=28992;POINT(100000 400000))"</span>})
+<a class="jxr_linenumber" name="L238" href="#L238">238</a>   <strong class="jxr_keyword">void</strong> filter_with_visible_attributes_is_allowed_without_feature_source(String ecql) <strong class="jxr_keyword">throws</strong> CQLException {
+<a class="jxr_linenumber" name="L239" href="#L239">239</a>     Filter filter = FilterUtil.parseFilter(
+<a class="jxr_linenumber" name="L240" href="#L240">240</a>         ecql, featureTypeWithHiddenAttributes(), APP_LAYER_SETTINGS_WITH_HIDDEN_ATTRIBUTE);
+<a class="jxr_linenumber" name="L241" href="#L241">241</a>     assertNotNull(filter);
+<a class="jxr_linenumber" name="L242" href="#L242">242</a>   }
+<a class="jxr_linenumber" name="L243" href="#L243">243</a> 
+<a class="jxr_linenumber" name="L244" href="#L244">244</a>   @ParameterizedTest
+<a class="jxr_linenumber" name="L245" href="#L245">245</a>   @ValueSource(strings = {<span class="jxr_string">"secret &gt; 1000"</span>, <span class="jxr_string">"app_secret &gt; 1000"</span>, <span class="jxr_string">"does_not_exist = 1"</span>})
+<a class="jxr_linenumber" name="L246" href="#L246">246</a>   <strong class="jxr_keyword">void</strong> filter_with_hidden_or_unknown_attribute_<strong class="jxr_keyword">throws</strong>_without_feature_source(String ecql) {
+<a class="jxr_linenumber" name="L247" href="#L247">247</a>     CQLException e = assertThrows(
+<a class="jxr_linenumber" name="L248" href="#L248">248</a>         CQLException.<strong class="jxr_keyword">class</strong>,
+<a class="jxr_linenumber" name="L249" href="#L249">249</a>         () -&gt; FilterUtil.parseFilter(
+<a class="jxr_linenumber" name="L250" href="#L250">250</a>             ecql, featureTypeWithHiddenAttributes(), APP_LAYER_SETTINGS_WITH_HIDDEN_ATTRIBUTE));
+<a class="jxr_linenumber" name="L251" href="#L251">251</a>     assertThat(e.getMessage(), startsWith(<span class="jxr_string">"Filter uses an unavailable attribute"</span>));
+<a class="jxr_linenumber" name="L252" href="#L252">252</a>   }
+<a class="jxr_linenumber" name="L253" href="#L253">253</a> 
+<a class="jxr_linenumber" name="L254" href="#L254">254</a>   @Test
+<a class="jxr_linenumber" name="L255" href="#L255">255</a>   <strong class="jxr_keyword">void</strong> <strong class="jxr_keyword">default</strong>_geometry_is_allowed_in_filter_when_hidden() <strong class="jxr_keyword">throws</strong> CQLException, FactoryException {
+<a class="jxr_linenumber" name="L256" href="#L256">256</a>     <em class="jxr_comment">// The default geometry is always returned for features, so a spatial filter on it does not leak anything. The</em>
+<a class="jxr_linenumber" name="L257" href="#L257">257</a>     <em class="jxr_comment">// viewer uses it for spatial filters.</em>
+<a class="jxr_linenumber" name="L258" href="#L258">258</a>     Filter filter = FilterUtil.parseFilter(
+<a class="jxr_linenumber" name="L259" href="#L259">259</a>         <span class="jxr_string">"INTERSECTS(geom, SRID=28992;POINT(100000 400000))"</span>,
+<a class="jxr_linenumber" name="L260" href="#L260">260</a>         RD_NL_APPLICATION,
+<a class="jxr_linenumber" name="L261" href="#L261">261</a>         RDFeatureSource,
+<a class="jxr_linenumber" name="L262" href="#L262">262</a>         featureTypeWithHiddenAttributes(),
+<a class="jxr_linenumber" name="L263" href="#L263">263</a>         <strong class="jxr_keyword">new</strong> AppLayerSettings().hideAttributes(List.of(<span class="jxr_string">"geom"</span>)));
+<a class="jxr_linenumber" name="L264" href="#L264">264</a>     assertNotNull(filter);
+<a class="jxr_linenumber" name="L265" href="#L265">265</a>   }
+<a class="jxr_linenumber" name="L266" href="#L266">266</a> }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>

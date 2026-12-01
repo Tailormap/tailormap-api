@@ -2417,7 +2417,7 @@ default PasswordEncoder (bcrypt).</div>
 <dd>
 <div class="block">Proxy controller for OGC WMS, WMTS, and 3D Tiles services.</div>
 </dd>
-<dt><a href="org/tailormap/api/controller/GeoServiceProxyController.html#%3Cinit%3E(org.tailormap.api.security.AuthorisationService,java.time.Duration,java.time.Duration)" class="member-name-link">GeoServiceProxyController(AuthorisationService, Duration, Duration)</a> - Constructor for class org.tailormap.api.controller.<a href="org/tailormap/api/controller/GeoServiceProxyController.html" title="class in org.tailormap.api.controller">GeoServiceProxyController</a></dt>
+<dt><a href="org/tailormap/api/controller/GeoServiceProxyController.html#%3Cinit%3E(org.tailormap.api.security.AuthorisationService,org.tailormap.api.repository.FeatureSourceRepository,org.springframework.transaction.PlatformTransactionManager,java.time.Duration,java.time.Duration)" class="member-name-link">GeoServiceProxyController(AuthorisationService, FeatureSourceRepository, PlatformTransactionManager, Duration, Duration)</a> - Constructor for class org.tailormap.api.controller.<a href="org/tailormap/api/controller/GeoServiceProxyController.html" title="class in org.tailormap.api.controller">GeoServiceProxyController</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/GeoServiceRepository.html" class="type-name-link" title="interface in org.tailormap.api.repository">GeoServiceRepository</a> - Interface in <a href="org/tailormap/api/repository/package-summary.html">org.tailormap.api.repository</a></dt>
 <dd>&nbsp;</dd>
@@ -7371,6 +7371,12 @@ needed/possible.</div>
 <div class="block">Parses an ECQL filter string from a viewer request into a GeoTools Filter, transforming geometries to the data
 source CRS if needed/possible.</div>
 </dd>
+<dt><a href="org/tailormap/api/geotools/FilterUtil.html#parseFilter(java.lang.String,org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" class="member-name-link">parseFilter(String, TMFeatureType, AppLayerSettings)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/FilterUtil.html" title="class in org.tailormap.api.geotools">FilterUtil</a></dt>
+<dd>
+<div class="block">Parses an ECQL filter string from a viewer request into a GeoTools Filter without transforming geometries, for a
+filter that is not used by Tailormap itself but passed on to a service which handles the CRS (such as the
+CQL_FILTER of a proxied WMS request).</div>
+</dd>
 <dt><a href="org/tailormap/api/geotools/wfs/WFSHitsCountUtil.html#parseNumberMatched(java.io.InputStream)" class="member-name-link">parseNumberMatched(InputStream)</a> - Static method in class org.tailormap.api.geotools.wfs.<a href="org/tailormap/api/geotools/wfs/WFSHitsCountUtil.html" title="class in org.tailormap.api.geotools.wfs">WFSHitsCountUtil</a></dt>
 <dd>
 <div class="block">Read the number of features from a GetFeature hits response: the <code>numberMatched</code> attribute (WFS 2.0.0) or
@@ -7548,9 +7554,9 @@ the specified interval.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/Service.html#protocol(org.tailormap.api.persistence.json.GeoServiceProtocol)" class="member-name-link">protocol(GeoServiceProtocol)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/Service.html" title="class in org.tailormap.api.viewer.model">Service</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="org/tailormap/api/controller/GeoServiceProxyController.html#proxy(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,org.tailormap.api.persistence.json.GeoServiceProtocol,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">proxy(Application, GeoService, GeoServiceLayer, GeoServiceProtocol, HttpServletRequest)</a> - Method in class org.tailormap.api.controller.<a href="org/tailormap/api/controller/GeoServiceProxyController.html" title="class in org.tailormap.api.controller">GeoServiceProxyController</a></dt>
+<dt><a href="org/tailormap/api/controller/GeoServiceProxyController.html#proxy(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,org.tailormap.api.persistence.json.GeoServiceProtocol,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">proxy(Application, AppTreeLayerNode, GeoService, GeoServiceLayer, GeoServiceProtocol, HttpServletRequest)</a> - Method in class org.tailormap.api.controller.<a href="org/tailormap/api/controller/GeoServiceProxyController.html" title="class in org.tailormap.api.controller">GeoServiceProxyController</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="org/tailormap/api/controller/GeoServiceProxyController.html#proxy3dtiles(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">proxy3dtiles(Application, GeoService, GeoServiceLayer, HttpServletRequest)</a> - Method in class org.tailormap.api.controller.<a href="org/tailormap/api/controller/GeoServiceProxyController.html" title="class in org.tailormap.api.controller">GeoServiceProxyController</a></dt>
+<dt><a href="org/tailormap/api/controller/GeoServiceProxyController.html#proxy3dtiles(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">proxy3dtiles(Application, AppTreeLayerNode, GeoService, GeoServiceLayer, HttpServletRequest)</a> - Method in class org.tailormap.api.controller.<a href="org/tailormap/api/controller/GeoServiceProxyController.html" title="class in org.tailormap.api.controller">GeoServiceProxyController</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/json/TMFeatureTypeInfo.html#publisher(java.net.URI)" class="member-name-link">publisher(URI)</a> - Method in class org.tailormap.api.persistence.json.<a href="org/tailormap/api/persistence/json/TMFeatureTypeInfo.html" title="class in org.tailormap.api.persistence.json">TMFeatureTypeInfo</a></dt>
 <dd>&nbsp;</dd>

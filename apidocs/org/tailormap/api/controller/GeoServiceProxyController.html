@@ -64,13 +64,13 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E(org.tailormap.api.security.AuthorisationService,java.time.Duration,java.time.Duration)" tabindex="0">GeoServiceProxyController(AuthorisationService, Duration, Duration)</a></li>
+<li><a href="#%3Cinit%3E(org.tailormap.api.security.AuthorisationService,org.tailormap.api.repository.FeatureSourceRepository,org.springframework.transaction.PlatformTransactionManager,java.time.Duration,java.time.Duration)" tabindex="0">GeoServiceProxyController(AuthorisationService, FeatureSourceRepository, PlatformTransactionManager, Duration, Duration)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#proxy3dtiles(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,jakarta.servlet.http.HttpServletRequest)" tabindex="0">proxy3dtiles(Application, GeoService, GeoServiceLayer, HttpServletRequest)</a></li>
-<li><a href="#proxy(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,org.tailormap.api.persistence.json.GeoServiceProtocol,jakarta.servlet.http.HttpServletRequest)" tabindex="0">proxy(Application, GeoService, GeoServiceLayer, GeoServiceProtocol, HttpServletRequest)</a></li>
+<li><a href="#proxy3dtiles(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,jakarta.servlet.http.HttpServletRequest)" tabindex="0">proxy3dtiles(Application, AppTreeLayerNode, GeoService, GeoServiceLayer, HttpServletRequest)</a></li>
+<li><a href="#proxy(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,org.tailormap.api.persistence.json.GeoServiceProtocol,jakarta.servlet.http.HttpServletRequest)" tabindex="0">proxy(Application, AppTreeLayerNode, GeoService, GeoServiceLayer, GeoServiceProtocol, HttpServletRequest)</a></li>
 <li><a href="#buildOgcProxyRequestParams(org.springframework.util.MultiValueMap,org.springframework.util.MultiValueMap)" tabindex="0">buildOgcProxyRequestParams(MultiValueMap, MultiValueMap)</a></li>
 </ol>
 </li>
@@ -126,7 +126,9 @@ cannot be used in a non-reactive application.</div>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(org.tailormap.api.security.AuthorisationService,java.time.Duration,java.time.Duration)" class="member-name-link">GeoServiceProxyController</a><wbr>(<a href="../security/AuthorisationService.html" title="class in org.tailormap.api.security">AuthorisationService</a>&nbsp;authorisationService,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(org.tailormap.api.security.AuthorisationService,org.tailormap.api.repository.FeatureSourceRepository,org.springframework.transaction.PlatformTransactionManager,java.time.Duration,java.time.Duration)" class="member-name-link">GeoServiceProxyController</a><wbr>(<a href="../security/AuthorisationService.html" title="class in org.tailormap.api.security">AuthorisationService</a>&nbsp;authorisationService,
+ <a href="../repository/FeatureSourceRepository.html" title="interface in org.tailormap.api.repository">FeatureSourceRepository</a>&nbsp;featureSourceRepository,
+ org.springframework.transaction.PlatformTransactionManager&nbsp;transactionManager,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;connectTimeout,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;requestTimeout)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
@@ -149,14 +151,16 @@ cannot be used in a non-reactive application.</div>
  org.springframework.util.MultiValueMap&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;requestParams)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.springframework.http.ResponseEntity<wbr>&lt;?&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#proxy(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,org.tailormap.api.persistence.json.GeoServiceProtocol,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">proxy</a><wbr>(<a href="../persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#proxy(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,org.tailormap.api.persistence.json.GeoServiceProtocol,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">proxy</a><wbr>(<a href="../persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+ <a href="../persistence/json/AppTreeLayerNode.html" title="class in org.tailormap.api.persistence.json">AppTreeLayerNode</a>&nbsp;appTreeLayerNode,
  <a href="../persistence/GeoService.html" title="class in org.tailormap.api.persistence">GeoService</a>&nbsp;service,
  <a href="../persistence/json/GeoServiceLayer.html" title="class in org.tailormap.api.persistence.json">GeoServiceLayer</a>&nbsp;layer,
  <a href="../persistence/json/GeoServiceProtocol.html" title="enum class in org.tailormap.api.persistence.json">GeoServiceProtocol</a>&nbsp;protocol,
  jakarta.servlet.http.HttpServletRequest&nbsp;request)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.springframework.http.ResponseEntity<wbr>&lt;?&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#proxy3dtiles(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">proxy3dtiles</a><wbr>(<a href="../persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#proxy3dtiles(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">proxy3dtiles</a><wbr>(<a href="../persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+ <a href="../persistence/json/AppTreeLayerNode.html" title="class in org.tailormap.api.persistence.json">AppTreeLayerNode</a>&nbsp;appTreeLayerNode,
  <a href="../persistence/GeoService.html" title="class in org.tailormap.api.persistence">GeoService</a>&nbsp;service,
  <a href="../persistence/json/GeoServiceLayer.html" title="class in org.tailormap.api.persistence.json">GeoServiceLayer</a>&nbsp;layer,
  jakarta.servlet.http.HttpServletRequest&nbsp;request)</code></div>
@@ -203,10 +207,12 @@ cannot be used in a non-reactive application.</div>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(org.tailormap.api.security.AuthorisationService,java.time.Duration,java.time.Duration)">
+<section class="detail" id="&lt;init&gt;(org.tailormap.api.security.AuthorisationService,org.tailormap.api.repository.FeatureSourceRepository,org.springframework.transaction.PlatformTransactionManager,java.time.Duration,java.time.Duration)">
 <h3>GeoServiceProxyController</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">GeoServiceProxyController</span><wbr><span class="parameters">(<a href="../security/AuthorisationService.html" title="class in org.tailormap.api.security">AuthorisationService</a>&nbsp;authorisationService,
+ <a href="../repository/FeatureSourceRepository.html" title="interface in org.tailormap.api.repository">FeatureSourceRepository</a>&nbsp;featureSourceRepository,
+ org.springframework.transaction.PlatformTransactionManager&nbsp;transactionManager,
  @Value("${tailormap-api.proxy.connect-timeout:10s}")
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;connectTimeout,
  @Value("${tailormap-api.proxy.request-timeout:60s}")
@@ -223,13 +229,15 @@ cannot be used in a non-reactive application.</div>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="proxy3dtiles(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,jakarta.servlet.http.HttpServletRequest)">
+<section class="detail" id="proxy3dtiles(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,jakarta.servlet.http.HttpServletRequest)">
 <h3>proxy3dtiles</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@RequestMapping(method={GET,POST},
                 path="/tiles3d/**")
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity&lt;?&gt;</span>&nbsp;<span class="element-name">proxy3dtiles</span><wbr><span class="parameters">(@ModelAttribute
  <a href="../persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+ @ModelAttribute
+ <a href="../persistence/json/AppTreeLayerNode.html" title="class in org.tailormap.api.persistence.json">AppTreeLayerNode</a>&nbsp;appTreeLayerNode,
  @ModelAttribute
  <a href="../persistence/GeoService.html" title="class in org.tailormap.api.persistence">GeoService</a>&nbsp;service,
  @ModelAttribute
@@ -239,13 +247,15 @@ cannot be used in a non-reactive application.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="proxy(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,org.tailormap.api.persistence.json.GeoServiceProtocol,jakarta.servlet.http.HttpServletRequest)">
+<section class="detail" id="proxy(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,org.tailormap.api.persistence.json.GeoServiceProtocol,jakarta.servlet.http.HttpServletRequest)">
 <h3>proxy</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@RequestMapping(method={GET,POST},
                 path="/{protocol}")
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity&lt;?&gt;</span>&nbsp;<span class="element-name">proxy</span><wbr><span class="parameters">(@ModelAttribute
  <a href="../persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+ @ModelAttribute
+ <a href="../persistence/json/AppTreeLayerNode.html" title="class in org.tailormap.api.persistence.json">AppTreeLayerNode</a>&nbsp;appTreeLayerNode,
  @ModelAttribute
  <a href="../persistence/GeoService.html" title="class in org.tailormap.api.persistence">GeoService</a>&nbsp;service,
  @ModelAttribute

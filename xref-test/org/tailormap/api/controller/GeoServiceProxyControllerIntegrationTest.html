@@ -323,330 +323,377 @@
 <a class="jxr_linenumber" name="L315" href="#L315">315</a>   }
 <a class="jxr_linenumber" name="L316" href="#L316">316</a> 
 <a class="jxr_linenumber" name="L317" href="#L317">317</a>   @Test
-<a class="jxr_linenumber" name="L318" href="#L318">318</a>   <strong class="jxr_keyword">void</strong> pdok_wms_get_legend_graphic() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L319" href="#L319">319</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + pdokWmsGemeentegebiedUrl;
-<a class="jxr_linenumber" name="L320" href="#L320">320</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L321" href="#L321">321</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetLegendGraphic"</span>)
-<a class="jxr_linenumber" name="L322" href="#L322">322</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.1.1"</span>)
-<a class="jxr_linenumber" name="L323" href="#L323">323</a>             .param(<span class="jxr_string">"FORMAT"</span>, <span class="jxr_string">"image/png"</span>)
-<a class="jxr_linenumber" name="L324" href="#L324">324</a>             .param(<span class="jxr_string">"LAYER"</span>, <span class="jxr_string">"Gemeentegebied"</span>)
-<a class="jxr_linenumber" name="L325" href="#L325">325</a>             .param(<span class="jxr_string">"STYLE"</span>, <span class="jxr_string">"Gemeentegebied"</span>)
-<a class="jxr_linenumber" name="L326" href="#L326">326</a>             .param(<span class="jxr_string">"SCALE"</span>, <span class="jxr_string">"693745.6953993673"</span>)
-<a class="jxr_linenumber" name="L327" href="#L327">327</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMS"</span>)
-<a class="jxr_linenumber" name="L328" href="#L328">328</a>             .with(setServletPath(path)))
-<a class="jxr_linenumber" name="L329" href="#L329">329</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L330" href="#L330">330</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG))
-<a class="jxr_linenumber" name="L331" href="#L331">331</a>         .andExpect(header().string(<span class="jxr_string">"Content-Length"</span>, <strong class="jxr_keyword">new</strong> StringIsNotZeroMatcher()));
-<a class="jxr_linenumber" name="L332" href="#L332">332</a>   }
-<a class="jxr_linenumber" name="L333" href="#L333">333</a> 
-<a class="jxr_linenumber" name="L334" href="#L334">334</a>   @Test
-<a class="jxr_linenumber" name="L335" href="#L335">335</a>   <strong class="jxr_keyword">void</strong> wms_secured_proxy_not_in_<strong class="jxr_keyword">public</strong>_app() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L336" href="#L336">336</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + <span class="jxr_string">"/app/default/layer/lyr:openbasiskaart-proxied:osm/proxy/wmts"</span>;
-<a class="jxr_linenumber" name="L337" href="#L337">337</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L338" href="#L338">338</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetCapabilities"</span>)
-<a class="jxr_linenumber" name="L339" href="#L339">339</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.1.1"</span>)
-<a class="jxr_linenumber" name="L340" href="#L340">340</a>             .with(setServletPath(path)))
-<a class="jxr_linenumber" name="L341" href="#L341">341</a>         .andExpect(status().isForbidden())
-<a class="jxr_linenumber" name="L342" href="#L342">342</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L343" href="#L343">343</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Forbidden"</span>));
-<a class="jxr_linenumber" name="L344" href="#L344">344</a> 
-<a class="jxr_linenumber" name="L345" href="#L345">345</a>     <strong class="jxr_keyword">final</strong> String path2 = apiBasePath + layerProxiedWithAuthInPublicApp + <span class="jxr_string">"/proxy/wms"</span>;
-<a class="jxr_linenumber" name="L346" href="#L346">346</a>     mockMvc.perform(get(path2)
-<a class="jxr_linenumber" name="L347" href="#L347">347</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetCapabilities"</span>)
-<a class="jxr_linenumber" name="L348" href="#L348">348</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.1.0"</span>)
-<a class="jxr_linenumber" name="L349" href="#L349">349</a>             .with(setServletPath(path2)))
-<a class="jxr_linenumber" name="L350" href="#L350">350</a>         .andExpect(status().isForbidden());
-<a class="jxr_linenumber" name="L351" href="#L351">351</a>   }
-<a class="jxr_linenumber" name="L352" href="#L352">352</a> 
-<a class="jxr_linenumber" name="L353" href="#L353">353</a>   <strong class="jxr_keyword">private</strong> ResultActions performLoggedInRequiredAppLayerProxyRequest() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L354" href="#L354">354</a>     <strong class="jxr_keyword">final</strong> String path =
-<a class="jxr_linenumber" name="L355" href="#L355">355</a>         apiBasePath + <span class="jxr_string">"/app/secured/layer/lyr:snapshot-geoserver-proxied:postgis:begroeidterreindeel/proxy/wms"</span>;
-<a class="jxr_linenumber" name="L356" href="#L356">356</a>     <strong class="jxr_keyword">return</strong> mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L357" href="#L357">357</a>         .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetCapabilities"</span>)
-<a class="jxr_linenumber" name="L358" href="#L358">358</a>         .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.1.1"</span>)
-<a class="jxr_linenumber" name="L359" href="#L359">359</a>         .with(setServletPath(path)));
-<a class="jxr_linenumber" name="L360" href="#L360">360</a>   }
-<a class="jxr_linenumber" name="L361" href="#L361">361</a> 
-<a class="jxr_linenumber" name="L362" href="#L362">362</a>   @Test
-<a class="jxr_linenumber" name="L363" href="#L363">363</a>   <strong class="jxr_keyword">void</strong> wms_secured_app_denied() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L364" href="#L364">364</a>     performLoggedInRequiredAppLayerProxyRequest()
-<a class="jxr_linenumber" name="L365" href="#L365">365</a>         .andExpect(status().isUnauthorized())
-<a class="jxr_linenumber" name="L366" href="#L366">366</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L367" href="#L367">367</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(401))
-<a class="jxr_linenumber" name="L368" href="#L368">368</a>         .andExpect(jsonPath(<span class="jxr_string">"$.url"</span>).value(<span class="jxr_string">"/login"</span>));
-<a class="jxr_linenumber" name="L369" href="#L369">369</a>   }
-<a class="jxr_linenumber" name="L370" href="#L370">370</a> 
-<a class="jxr_linenumber" name="L371" href="#L371">371</a>   @Test
-<a class="jxr_linenumber" name="L372" href="#L372">372</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L373" href="#L373">373</a>   <strong class="jxr_keyword">void</strong> wms_secured_app_granted() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L374" href="#L374">374</a>     performLoggedInRequiredAppLayerProxyRequest()
-<a class="jxr_linenumber" name="L375" href="#L375">375</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L376" href="#L376">376</a>         .andExpect(content().contentTypeCompatibleWith(<span class="jxr_string">"application/vnd.ogc.wms_xml"</span>))
-<a class="jxr_linenumber" name="L377" href="#L377">377</a>         .andExpect(content().string(containsString(<span class="jxr_string">"&lt;WMT_MS_Capabilities version=\&quot;1.1.1\&quot;"</span>)));
-<a class="jxr_linenumber" name="L378" href="#L378">378</a>   }
-<a class="jxr_linenumber" name="L379" href="#L379">379</a> 
-<a class="jxr_linenumber" name="L380" href="#L380">380</a>   @Test
-<a class="jxr_linenumber" name="L381" href="#L381">381</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L382" href="#L382">382</a>   <strong class="jxr_keyword">void</strong> obk_wmts_get_capabilities() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L383" href="#L383">383</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + obkUrl;
-<a class="jxr_linenumber" name="L384" href="#L384">384</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L385" href="#L385">385</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMTS"</span>)
-<a class="jxr_linenumber" name="L386" href="#L386">386</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetCapabilities"</span>)
-<a class="jxr_linenumber" name="L387" href="#L387">387</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.0.0"</span>)
-<a class="jxr_linenumber" name="L388" href="#L388">388</a>             .with(setServletPath(path)))
-<a class="jxr_linenumber" name="L389" href="#L389">389</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L390" href="#L390">390</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML))
-<a class="jxr_linenumber" name="L391" href="#L391">391</a>         .andExpect(content().string(containsString(<span class="jxr_string">"&lt;TileMatrix"</span>)));
-<a class="jxr_linenumber" name="L392" href="#L392">392</a>   }
-<a class="jxr_linenumber" name="L393" href="#L393">393</a> 
-<a class="jxr_linenumber" name="L394" href="#L394">394</a>   @Test
-<a class="jxr_linenumber" name="L395" href="#L395">395</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L396" href="#L396">396</a>   <strong class="jxr_keyword">void</strong> obk_wmts_get_tile() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L397" href="#L397">397</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + obkUrl;
-<a class="jxr_linenumber" name="L398" href="#L398">398</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L399" href="#L399">399</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMTS"</span>)
-<a class="jxr_linenumber" name="L400" href="#L400">400</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.0.0"</span>)
-<a class="jxr_linenumber" name="L401" href="#L401">401</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetTile"</span>)
-<a class="jxr_linenumber" name="L402" href="#L402">402</a>             .param(<span class="jxr_string">"LAYER"</span>, <span class="jxr_string">"osm"</span>)
-<a class="jxr_linenumber" name="L403" href="#L403">403</a>             .param(<span class="jxr_string">"STYLE"</span>, <span class="jxr_string">"default"</span>)
-<a class="jxr_linenumber" name="L404" href="#L404">404</a>             .param(<span class="jxr_string">"FORMAT"</span>, <span class="jxr_string">"image/png"</span>)
-<a class="jxr_linenumber" name="L405" href="#L405">405</a>             .param(<span class="jxr_string">"TILEMATRIXSET"</span>, <span class="jxr_string">"rd"</span>)
-<a class="jxr_linenumber" name="L406" href="#L406">406</a>             .param(<span class="jxr_string">"TILEMATRIX"</span>, <span class="jxr_string">"4"</span>)
-<a class="jxr_linenumber" name="L407" href="#L407">407</a>             .param(<span class="jxr_string">"TILEROW"</span>, <span class="jxr_string">"7"</span>)
-<a class="jxr_linenumber" name="L408" href="#L408">408</a>             .param(<span class="jxr_string">"TILECOL"</span>, <span class="jxr_string">"8"</span>)
-<a class="jxr_linenumber" name="L409" href="#L409">409</a>             .with(setServletPath(path)))
-<a class="jxr_linenumber" name="L410" href="#L410">410</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L411" href="#L411">411</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG))
-<a class="jxr_linenumber" name="L412" href="#L412">412</a>         .andExpect(header().string(<span class="jxr_string">"Content-Length"</span>, <strong class="jxr_keyword">new</strong> StringIsNotZeroMatcher()))
-<a class="jxr_linenumber" name="L413" href="#L413">413</a>         .andExpect(header().exists(<span class="jxr_string">"Last-Modified"</span>));
-<a class="jxr_linenumber" name="L414" href="#L414">414</a>   }
-<a class="jxr_linenumber" name="L415" href="#L415">415</a> 
-<a class="jxr_linenumber" name="L416" href="#L416">416</a>   @Test
-<a class="jxr_linenumber" name="L417" href="#L417">417</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L418" href="#L418">418</a>   <strong class="jxr_keyword">void</strong> obk_wmts_get_tile_hidpi_substitute_layer() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L419" href="#L419">419</a>     <em class="jxr_comment">// As requested by the viewer on a hi-DPI screen, for a layer with hiDpiSubstituteLayer "osm-hq"</em>
-<a class="jxr_linenumber" name="L420" href="#L420">420</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + obkUrl;
-<a class="jxr_linenumber" name="L421" href="#L421">421</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L422" href="#L422">422</a>             .param(<span class="jxr_string">"layer"</span>, <span class="jxr_string">"osm-hq"</span>)
-<a class="jxr_linenumber" name="L423" href="#L423">423</a>             .param(<span class="jxr_string">"style"</span>, <span class="jxr_string">"default"</span>)
-<a class="jxr_linenumber" name="L424" href="#L424">424</a>             .param(<span class="jxr_string">"tilematrixset"</span>, <span class="jxr_string">"rd-hq"</span>)
-<a class="jxr_linenumber" name="L425" href="#L425">425</a>             .param(<span class="jxr_string">"Service"</span>, <span class="jxr_string">"WMTS"</span>)
-<a class="jxr_linenumber" name="L426" href="#L426">426</a>             .param(<span class="jxr_string">"Request"</span>, <span class="jxr_string">"GetTile"</span>)
-<a class="jxr_linenumber" name="L427" href="#L427">427</a>             .param(<span class="jxr_string">"Version"</span>, <span class="jxr_string">"1.0.0"</span>)
-<a class="jxr_linenumber" name="L428" href="#L428">428</a>             .param(<span class="jxr_string">"Format"</span>, <span class="jxr_string">"image/png"</span>)
-<a class="jxr_linenumber" name="L429" href="#L429">429</a>             .param(<span class="jxr_string">"TileMatrix"</span>, <span class="jxr_string">"5"</span>)
-<a class="jxr_linenumber" name="L430" href="#L430">430</a>             .param(<span class="jxr_string">"TileCol"</span>, <span class="jxr_string">"10"</span>)
-<a class="jxr_linenumber" name="L431" href="#L431">431</a>             .param(<span class="jxr_string">"TileRow"</span>, <span class="jxr_string">"16"</span>)
-<a class="jxr_linenumber" name="L432" href="#L432">432</a>             .with(setServletPath(path)))
-<a class="jxr_linenumber" name="L433" href="#L433">433</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L434" href="#L434">434</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
-<a class="jxr_linenumber" name="L435" href="#L435">435</a>   }
-<a class="jxr_linenumber" name="L436" href="#L436">436</a> 
-<a class="jxr_linenumber" name="L437" href="#L437">437</a>   @Test
-<a class="jxr_linenumber" name="L438" href="#L438">438</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L439" href="#L439">439</a>   <strong class="jxr_keyword">void</strong> wmts_get_tile_other_layer_denied() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L440" href="#L440">440</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + obkUrl;
-<a class="jxr_linenumber" name="L441" href="#L441">441</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L442" href="#L442">442</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMTS"</span>)
-<a class="jxr_linenumber" name="L443" href="#L443">443</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.0.0"</span>)
-<a class="jxr_linenumber" name="L444" href="#L444">444</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetTile"</span>)
-<a class="jxr_linenumber" name="L445" href="#L445">445</a>             .param(<span class="jxr_string">"layer"</span>, <span class="jxr_string">"lufo"</span>)
-<a class="jxr_linenumber" name="L446" href="#L446">446</a>             .param(<span class="jxr_string">"STYLE"</span>, <span class="jxr_string">"default"</span>)
-<a class="jxr_linenumber" name="L447" href="#L447">447</a>             .param(<span class="jxr_string">"FORMAT"</span>, <span class="jxr_string">"image/png"</span>)
-<a class="jxr_linenumber" name="L448" href="#L448">448</a>             .param(<span class="jxr_string">"TILEMATRIXSET"</span>, <span class="jxr_string">"rd"</span>)
-<a class="jxr_linenumber" name="L449" href="#L449">449</a>             .param(<span class="jxr_string">"TILEMATRIX"</span>, <span class="jxr_string">"4"</span>)
-<a class="jxr_linenumber" name="L450" href="#L450">450</a>             .param(<span class="jxr_string">"TILEROW"</span>, <span class="jxr_string">"7"</span>)
-<a class="jxr_linenumber" name="L451" href="#L451">451</a>             .param(<span class="jxr_string">"TILECOL"</span>, <span class="jxr_string">"8"</span>)
-<a class="jxr_linenumber" name="L452" href="#L452">452</a>             .with(setServletPath(path)))
-<a class="jxr_linenumber" name="L453" href="#L453">453</a>         .andExpect(status().isBadRequest())
-<a class="jxr_linenumber" name="L454" href="#L454">454</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Requested layer name does not match expected layer"</span>));
-<a class="jxr_linenumber" name="L455" href="#L455">455</a>   }
-<a class="jxr_linenumber" name="L456" href="#L456">456</a> 
-<a class="jxr_linenumber" name="L457" href="#L457">457</a>   @Test
-<a class="jxr_linenumber" name="L458" href="#L458">458</a>   <strong class="jxr_keyword">void</strong> wms_get_map_without_layers_denied() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L459" href="#L459">459</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + begroeidterreindeelUrl;
-<a class="jxr_linenumber" name="L460" href="#L460">460</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L461" href="#L461">461</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetMap"</span>)
-<a class="jxr_linenumber" name="L462" href="#L462">462</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMS"</span>)
-<a class="jxr_linenumber" name="L463" href="#L463">463</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.3.0"</span>)
-<a class="jxr_linenumber" name="L464" href="#L464">464</a>             .param(<span class="jxr_string">"FORMAT"</span>, <span class="jxr_string">"image/png"</span>)
-<a class="jxr_linenumber" name="L465" href="#L465">465</a>             .param(<span class="jxr_string">"WIDTH"</span>, <span class="jxr_string">"256"</span>)
-<a class="jxr_linenumber" name="L466" href="#L466">466</a>             .param(<span class="jxr_string">"HEIGHT"</span>, <span class="jxr_string">"256"</span>)
-<a class="jxr_linenumber" name="L467" href="#L467">467</a>             .param(<span class="jxr_string">"CRS"</span>, <span class="jxr_string">"EPSG:28992"</span>)
-<a class="jxr_linenumber" name="L468" href="#L468">468</a>             .param(<span class="jxr_string">"BBOX"</span>, <span class="jxr_string">"130574.85495843932,457818.25613033347,133951.6192003861,459037.5418133715"</span>)
-<a class="jxr_linenumber" name="L469" href="#L469">469</a>             .with(setServletPath(path)))
-<a class="jxr_linenumber" name="L470" href="#L470">470</a>         .andExpect(status().isBadRequest())
-<a class="jxr_linenumber" name="L471" href="#L471">471</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Missing LAYERS parameter"</span>));
-<a class="jxr_linenumber" name="L472" href="#L472">472</a>   }
-<a class="jxr_linenumber" name="L473" href="#L473">473</a> 
-<a class="jxr_linenumber" name="L474" href="#L474">474</a>   @Test
-<a class="jxr_linenumber" name="L475" href="#L475">475</a>   <strong class="jxr_keyword">void</strong> wms_get_feature_info_other_query_layer_denied() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L476" href="#L476">476</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + begroeidterreindeelUrl;
-<a class="jxr_linenumber" name="L477" href="#L477">477</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L478" href="#L478">478</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetFeatureInfo"</span>)
-<a class="jxr_linenumber" name="L479" href="#L479">479</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMS"</span>)
-<a class="jxr_linenumber" name="L480" href="#L480">480</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.3.0"</span>)
-<a class="jxr_linenumber" name="L481" href="#L481">481</a>             .param(<span class="jxr_string">"LAYERS"</span>, <span class="jxr_string">"postgis:begroeidterreindeel"</span>)
-<a class="jxr_linenumber" name="L482" href="#L482">482</a>             .param(<span class="jxr_string">"QUERY_LAYERS"</span>, <span class="jxr_string">"postgis:invalid_layer_name"</span>)
-<a class="jxr_linenumber" name="L483" href="#L483">483</a>             .param(<span class="jxr_string">"INFO_FORMAT"</span>, <span class="jxr_string">"application/json"</span>)
-<a class="jxr_linenumber" name="L484" href="#L484">484</a>             .param(<span class="jxr_string">"WIDTH"</span>, <span class="jxr_string">"256"</span>)
-<a class="jxr_linenumber" name="L485" href="#L485">485</a>             .param(<span class="jxr_string">"HEIGHT"</span>, <span class="jxr_string">"256"</span>)
-<a class="jxr_linenumber" name="L486" href="#L486">486</a>             .param(<span class="jxr_string">"I"</span>, <span class="jxr_string">"128"</span>)
-<a class="jxr_linenumber" name="L487" href="#L487">487</a>             .param(<span class="jxr_string">"J"</span>, <span class="jxr_string">"128"</span>)
-<a class="jxr_linenumber" name="L488" href="#L488">488</a>             .param(<span class="jxr_string">"CRS"</span>, <span class="jxr_string">"EPSG:28992"</span>)
-<a class="jxr_linenumber" name="L489" href="#L489">489</a>             .param(<span class="jxr_string">"BBOX"</span>, <span class="jxr_string">"130574.85495843932,457818.25613033347,133951.6192003861,459037.5418133715"</span>)
-<a class="jxr_linenumber" name="L490" href="#L490">490</a>             .with(setServletPath(path)))
-<a class="jxr_linenumber" name="L491" href="#L491">491</a>         .andExpect(status().isBadRequest())
-<a class="jxr_linenumber" name="L492" href="#L492">492</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Requested layer name does not match expected layer"</span>));
-<a class="jxr_linenumber" name="L493" href="#L493">493</a>   }
-<a class="jxr_linenumber" name="L494" href="#L494">494</a> 
-<a class="jxr_linenumber" name="L495" href="#L495">495</a>   @Test
-<a class="jxr_linenumber" name="L496" href="#L496">496</a>   <strong class="jxr_keyword">void</strong> wms_sld_body_denied() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L497" href="#L497">497</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + begroeidterreindeelUrl;
-<a class="jxr_linenumber" name="L498" href="#L498">498</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L499" href="#L499">499</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetMap"</span>)
-<a class="jxr_linenumber" name="L500" href="#L500">500</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMS"</span>)
-<a class="jxr_linenumber" name="L501" href="#L501">501</a>             .param(<span class="jxr_string">"LAYERS"</span>, <span class="jxr_string">"postgis:begroeidterreindeel"</span>)
-<a class="jxr_linenumber" name="L502" href="#L502">502</a>             .param(<span class="jxr_string">"SLD_BODY"</span>, <span class="jxr_string">"&lt;StyledLayerDescriptor/&gt;"</span>)
-<a class="jxr_linenumber" name="L503" href="#L503">503</a>             .with(setServletPath(path)))
-<a class="jxr_linenumber" name="L504" href="#L504">504</a>         .andExpect(status().isBadRequest())
-<a class="jxr_linenumber" name="L505" href="#L505">505</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"SLD_BODY parameter not allowed for proxied services"</span>));
-<a class="jxr_linenumber" name="L506" href="#L506">506</a>   }
-<a class="jxr_linenumber" name="L507" href="#L507">507</a> 
-<a class="jxr_linenumber" name="L508" href="#L508">508</a>   @Test
-<a class="jxr_linenumber" name="L509" href="#L509">509</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L510" href="#L510">510</a>   <strong class="jxr_keyword">void</strong> proxied_legend_layer_override_denied() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L511" href="#L511">511</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + begroeidterreindeelLegendUrl;
-<a class="jxr_linenumber" name="L512" href="#L512">512</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L513" href="#L513">513</a>             .param(<span class="jxr_string">"SCALE"</span>, <span class="jxr_string">"693745.6953993673"</span>)
-<a class="jxr_linenumber" name="L514" href="#L514">514</a>             .param(<span class="jxr_string">"LAYER"</span>, <span class="jxr_string">"postgis:invalid_layer_name"</span>)
-<a class="jxr_linenumber" name="L515" href="#L515">515</a>             .with(setServletPath(path)))
-<a class="jxr_linenumber" name="L516" href="#L516">516</a>         .andExpect(status().isBadRequest())
-<a class="jxr_linenumber" name="L517" href="#L517">517</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"LAYER parameter not allowed for proxied legend"</span>));
-<a class="jxr_linenumber" name="L518" href="#L518">518</a>   }
-<a class="jxr_linenumber" name="L519" href="#L519">519</a> 
-<a class="jxr_linenumber" name="L520" href="#L520">520</a>   @Test
-<a class="jxr_linenumber" name="L521" href="#L521">521</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L522" href="#L522">522</a>   <strong class="jxr_keyword">void</strong> proxied_legend_with_viewer_and_unknown_params() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L523" href="#L523">523</a>     <em class="jxr_comment">// Parameters the viewer adds are passed on, other parameters (such as MAP) are ignored instead of denied</em>
-<a class="jxr_linenumber" name="L524" href="#L524">524</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + begroeidterreindeelLegendUrl;
-<a class="jxr_linenumber" name="L525" href="#L525">525</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L526" href="#L526">526</a>             .param(<span class="jxr_string">"SCALE"</span>, <span class="jxr_string">"693745.6953993673"</span>)
-<a class="jxr_linenumber" name="L527" href="#L527">527</a>             .param(<span class="jxr_string">"LANGUAGE"</span>, <span class="jxr_string">"nl"</span>)
-<a class="jxr_linenumber" name="L528" href="#L528">528</a>             .param(<span class="jxr_string">"LEGEND_OPTIONS"</span>, <span class="jxr_string">"fontAntiAliasing:true;dpi:180"</span>)
-<a class="jxr_linenumber" name="L529" href="#L529">529</a>             .param(<span class="jxr_string">"MAP"</span>, <span class="jxr_string">"/maps/secret.map"</span>)
-<a class="jxr_linenumber" name="L530" href="#L530">530</a>             .param(<span class="jxr_string">"CACHE"</span>, <span class="jxr_string">"1764255600000"</span>)
-<a class="jxr_linenumber" name="L531" href="#L531">531</a>             .with(setServletPath(path))
-<a class="jxr_linenumber" name="L532" href="#L532">532</a>             .accept(MediaType.IMAGE_PNG))
-<a class="jxr_linenumber" name="L533" href="#L533">533</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L534" href="#L534">534</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
-<a class="jxr_linenumber" name="L535" href="#L535">535</a>   }
-<a class="jxr_linenumber" name="L536" href="#L536">536</a> 
-<a class="jxr_linenumber" name="L537" href="#L537">537</a>   @Test
-<a class="jxr_linenumber" name="L538" href="#L538">538</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L539" href="#L539">539</a>   <strong class="jxr_keyword">void</strong> obk_wmts_get_tile_conditional() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L540" href="#L540">540</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + obkUrl;
+<a class="jxr_linenumber" name="L318" href="#L318">318</a>   @Issue(<span class="jxr_string">"https://b3partners.atlassian.net/browse/HTM-2437"</span>)
+<a class="jxr_linenumber" name="L319" href="#L319">319</a>   <strong class="jxr_keyword">void</strong> pdok_wms_get_feature_info_denied_<strong class="jxr_keyword">for</strong>_layer_with_feature_type() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L320" href="#L320">320</a>     <em class="jxr_comment">// The viewer uses the features API for a layer with a feature type, a GetFeatureInfo through the proxy would</em>
+<a class="jxr_linenumber" name="L321" href="#L321">321</a>     <em class="jxr_comment">// return all attributes</em>
+<a class="jxr_linenumber" name="L322" href="#L322">322</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + pdokWmsGemeentegebiedUrl;
+<a class="jxr_linenumber" name="L323" href="#L323">323</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L324" href="#L324">324</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetFeatureInfo"</span>)
+<a class="jxr_linenumber" name="L325" href="#L325">325</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMS"</span>)
+<a class="jxr_linenumber" name="L326" href="#L326">326</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.3.0"</span>)
+<a class="jxr_linenumber" name="L327" href="#L327">327</a>             .param(<span class="jxr_string">"LAYERS"</span>, <span class="jxr_string">"Gemeentegebied"</span>)
+<a class="jxr_linenumber" name="L328" href="#L328">328</a>             .param(<span class="jxr_string">"QUERY_LAYERS"</span>, <span class="jxr_string">"Gemeentegebied"</span>)
+<a class="jxr_linenumber" name="L329" href="#L329">329</a>             .param(<span class="jxr_string">"INFO_FORMAT"</span>, <span class="jxr_string">"application/json"</span>)
+<a class="jxr_linenumber" name="L330" href="#L330">330</a>             .param(<span class="jxr_string">"WIDTH"</span>, <span class="jxr_string">"256"</span>)
+<a class="jxr_linenumber" name="L331" href="#L331">331</a>             .param(<span class="jxr_string">"HEIGHT"</span>, <span class="jxr_string">"256"</span>)
+<a class="jxr_linenumber" name="L332" href="#L332">332</a>             .param(<span class="jxr_string">"I"</span>, <span class="jxr_string">"128"</span>)
+<a class="jxr_linenumber" name="L333" href="#L333">333</a>             .param(<span class="jxr_string">"J"</span>, <span class="jxr_string">"128"</span>)
+<a class="jxr_linenumber" name="L334" href="#L334">334</a>             .param(<span class="jxr_string">"CRS"</span>, <span class="jxr_string">"EPSG:28992"</span>)
+<a class="jxr_linenumber" name="L335" href="#L335">335</a>             .param(<span class="jxr_string">"BBOX"</span>, <span class="jxr_string">"130574.85495843932,457818.25613033347,133951.6192003861,459037.5418133715"</span>)
+<a class="jxr_linenumber" name="L336" href="#L336">336</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L337" href="#L337">337</a>         .andExpect(status().isBadRequest())
+<a class="jxr_linenumber" name="L338" href="#L338">338</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>)
+<a class="jxr_linenumber" name="L339" href="#L339">339</a>             .value(<span class="jxr_string">"GetFeatureInfo not allowed for proxied layer with a feature type"</span>));
+<a class="jxr_linenumber" name="L340" href="#L340">340</a>   }
+<a class="jxr_linenumber" name="L341" href="#L341">341</a> 
+<a class="jxr_linenumber" name="L342" href="#L342">342</a>   @Test
+<a class="jxr_linenumber" name="L343" href="#L343">343</a>   <strong class="jxr_keyword">void</strong> pdok_wms_get_legend_graphic() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L344" href="#L344">344</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + pdokWmsGemeentegebiedUrl;
+<a class="jxr_linenumber" name="L345" href="#L345">345</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L346" href="#L346">346</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetLegendGraphic"</span>)
+<a class="jxr_linenumber" name="L347" href="#L347">347</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.1.1"</span>)
+<a class="jxr_linenumber" name="L348" href="#L348">348</a>             .param(<span class="jxr_string">"FORMAT"</span>, <span class="jxr_string">"image/png"</span>)
+<a class="jxr_linenumber" name="L349" href="#L349">349</a>             .param(<span class="jxr_string">"LAYER"</span>, <span class="jxr_string">"Gemeentegebied"</span>)
+<a class="jxr_linenumber" name="L350" href="#L350">350</a>             .param(<span class="jxr_string">"STYLE"</span>, <span class="jxr_string">"Gemeentegebied"</span>)
+<a class="jxr_linenumber" name="L351" href="#L351">351</a>             .param(<span class="jxr_string">"SCALE"</span>, <span class="jxr_string">"693745.6953993673"</span>)
+<a class="jxr_linenumber" name="L352" href="#L352">352</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMS"</span>)
+<a class="jxr_linenumber" name="L353" href="#L353">353</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L354" href="#L354">354</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L355" href="#L355">355</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG))
+<a class="jxr_linenumber" name="L356" href="#L356">356</a>         .andExpect(header().string(<span class="jxr_string">"Content-Length"</span>, <strong class="jxr_keyword">new</strong> StringIsNotZeroMatcher()));
+<a class="jxr_linenumber" name="L357" href="#L357">357</a>   }
+<a class="jxr_linenumber" name="L358" href="#L358">358</a> 
+<a class="jxr_linenumber" name="L359" href="#L359">359</a>   @Test
+<a class="jxr_linenumber" name="L360" href="#L360">360</a>   <strong class="jxr_keyword">void</strong> wms_secured_proxy_not_in_<strong class="jxr_keyword">public</strong>_app() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L361" href="#L361">361</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + <span class="jxr_string">"/app/default/layer/lyr:openbasiskaart-proxied:osm/proxy/wmts"</span>;
+<a class="jxr_linenumber" name="L362" href="#L362">362</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L363" href="#L363">363</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetCapabilities"</span>)
+<a class="jxr_linenumber" name="L364" href="#L364">364</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.1.1"</span>)
+<a class="jxr_linenumber" name="L365" href="#L365">365</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L366" href="#L366">366</a>         .andExpect(status().isForbidden())
+<a class="jxr_linenumber" name="L367" href="#L367">367</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L368" href="#L368">368</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Forbidden"</span>));
+<a class="jxr_linenumber" name="L369" href="#L369">369</a> 
+<a class="jxr_linenumber" name="L370" href="#L370">370</a>     <strong class="jxr_keyword">final</strong> String path2 = apiBasePath + layerProxiedWithAuthInPublicApp + <span class="jxr_string">"/proxy/wms"</span>;
+<a class="jxr_linenumber" name="L371" href="#L371">371</a>     mockMvc.perform(get(path2)
+<a class="jxr_linenumber" name="L372" href="#L372">372</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetCapabilities"</span>)
+<a class="jxr_linenumber" name="L373" href="#L373">373</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.1.0"</span>)
+<a class="jxr_linenumber" name="L374" href="#L374">374</a>             .with(setServletPath(path2)))
+<a class="jxr_linenumber" name="L375" href="#L375">375</a>         .andExpect(status().isForbidden());
+<a class="jxr_linenumber" name="L376" href="#L376">376</a>   }
+<a class="jxr_linenumber" name="L377" href="#L377">377</a> 
+<a class="jxr_linenumber" name="L378" href="#L378">378</a>   <strong class="jxr_keyword">private</strong> ResultActions performLoggedInRequiredAppLayerProxyRequest() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L379" href="#L379">379</a>     <strong class="jxr_keyword">final</strong> String path =
+<a class="jxr_linenumber" name="L380" href="#L380">380</a>         apiBasePath + <span class="jxr_string">"/app/secured/layer/lyr:snapshot-geoserver-proxied:postgis:begroeidterreindeel/proxy/wms"</span>;
+<a class="jxr_linenumber" name="L381" href="#L381">381</a>     <strong class="jxr_keyword">return</strong> mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L382" href="#L382">382</a>         .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetCapabilities"</span>)
+<a class="jxr_linenumber" name="L383" href="#L383">383</a>         .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.1.1"</span>)
+<a class="jxr_linenumber" name="L384" href="#L384">384</a>         .with(setServletPath(path)));
+<a class="jxr_linenumber" name="L385" href="#L385">385</a>   }
+<a class="jxr_linenumber" name="L386" href="#L386">386</a> 
+<a class="jxr_linenumber" name="L387" href="#L387">387</a>   @Test
+<a class="jxr_linenumber" name="L388" href="#L388">388</a>   <strong class="jxr_keyword">void</strong> wms_secured_app_denied() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L389" href="#L389">389</a>     performLoggedInRequiredAppLayerProxyRequest()
+<a class="jxr_linenumber" name="L390" href="#L390">390</a>         .andExpect(status().isUnauthorized())
+<a class="jxr_linenumber" name="L391" href="#L391">391</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L392" href="#L392">392</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(401))
+<a class="jxr_linenumber" name="L393" href="#L393">393</a>         .andExpect(jsonPath(<span class="jxr_string">"$.url"</span>).value(<span class="jxr_string">"/login"</span>));
+<a class="jxr_linenumber" name="L394" href="#L394">394</a>   }
+<a class="jxr_linenumber" name="L395" href="#L395">395</a> 
+<a class="jxr_linenumber" name="L396" href="#L396">396</a>   @Test
+<a class="jxr_linenumber" name="L397" href="#L397">397</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L398" href="#L398">398</a>   <strong class="jxr_keyword">void</strong> wms_secured_app_granted() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L399" href="#L399">399</a>     performLoggedInRequiredAppLayerProxyRequest()
+<a class="jxr_linenumber" name="L400" href="#L400">400</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L401" href="#L401">401</a>         .andExpect(content().contentTypeCompatibleWith(<span class="jxr_string">"application/vnd.ogc.wms_xml"</span>))
+<a class="jxr_linenumber" name="L402" href="#L402">402</a>         .andExpect(content().string(containsString(<span class="jxr_string">"&lt;WMT_MS_Capabilities version=\&quot;1.1.1\&quot;"</span>)));
+<a class="jxr_linenumber" name="L403" href="#L403">403</a>   }
+<a class="jxr_linenumber" name="L404" href="#L404">404</a> 
+<a class="jxr_linenumber" name="L405" href="#L405">405</a>   @Test
+<a class="jxr_linenumber" name="L406" href="#L406">406</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L407" href="#L407">407</a>   <strong class="jxr_keyword">void</strong> obk_wmts_get_capabilities() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L408" href="#L408">408</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + obkUrl;
+<a class="jxr_linenumber" name="L409" href="#L409">409</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L410" href="#L410">410</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMTS"</span>)
+<a class="jxr_linenumber" name="L411" href="#L411">411</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetCapabilities"</span>)
+<a class="jxr_linenumber" name="L412" href="#L412">412</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.0.0"</span>)
+<a class="jxr_linenumber" name="L413" href="#L413">413</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L414" href="#L414">414</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L415" href="#L415">415</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML))
+<a class="jxr_linenumber" name="L416" href="#L416">416</a>         .andExpect(content().string(containsString(<span class="jxr_string">"&lt;TileMatrix"</span>)));
+<a class="jxr_linenumber" name="L417" href="#L417">417</a>   }
+<a class="jxr_linenumber" name="L418" href="#L418">418</a> 
+<a class="jxr_linenumber" name="L419" href="#L419">419</a>   @Test
+<a class="jxr_linenumber" name="L420" href="#L420">420</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L421" href="#L421">421</a>   <strong class="jxr_keyword">void</strong> obk_wmts_get_tile() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L422" href="#L422">422</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + obkUrl;
+<a class="jxr_linenumber" name="L423" href="#L423">423</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L424" href="#L424">424</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMTS"</span>)
+<a class="jxr_linenumber" name="L425" href="#L425">425</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.0.0"</span>)
+<a class="jxr_linenumber" name="L426" href="#L426">426</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetTile"</span>)
+<a class="jxr_linenumber" name="L427" href="#L427">427</a>             .param(<span class="jxr_string">"LAYER"</span>, <span class="jxr_string">"osm"</span>)
+<a class="jxr_linenumber" name="L428" href="#L428">428</a>             .param(<span class="jxr_string">"STYLE"</span>, <span class="jxr_string">"default"</span>)
+<a class="jxr_linenumber" name="L429" href="#L429">429</a>             .param(<span class="jxr_string">"FORMAT"</span>, <span class="jxr_string">"image/png"</span>)
+<a class="jxr_linenumber" name="L430" href="#L430">430</a>             .param(<span class="jxr_string">"TILEMATRIXSET"</span>, <span class="jxr_string">"rd"</span>)
+<a class="jxr_linenumber" name="L431" href="#L431">431</a>             .param(<span class="jxr_string">"TILEMATRIX"</span>, <span class="jxr_string">"4"</span>)
+<a class="jxr_linenumber" name="L432" href="#L432">432</a>             .param(<span class="jxr_string">"TILEROW"</span>, <span class="jxr_string">"7"</span>)
+<a class="jxr_linenumber" name="L433" href="#L433">433</a>             .param(<span class="jxr_string">"TILECOL"</span>, <span class="jxr_string">"8"</span>)
+<a class="jxr_linenumber" name="L434" href="#L434">434</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L435" href="#L435">435</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L436" href="#L436">436</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG))
+<a class="jxr_linenumber" name="L437" href="#L437">437</a>         .andExpect(header().string(<span class="jxr_string">"Content-Length"</span>, <strong class="jxr_keyword">new</strong> StringIsNotZeroMatcher()))
+<a class="jxr_linenumber" name="L438" href="#L438">438</a>         .andExpect(header().exists(<span class="jxr_string">"Last-Modified"</span>));
+<a class="jxr_linenumber" name="L439" href="#L439">439</a>   }
+<a class="jxr_linenumber" name="L440" href="#L440">440</a> 
+<a class="jxr_linenumber" name="L441" href="#L441">441</a>   @Test
+<a class="jxr_linenumber" name="L442" href="#L442">442</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L443" href="#L443">443</a>   <strong class="jxr_keyword">void</strong> obk_wmts_get_tile_hidpi_substitute_layer() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L444" href="#L444">444</a>     <em class="jxr_comment">// As requested by the viewer on a hi-DPI screen, for a layer with hiDpiSubstituteLayer "osm-hq"</em>
+<a class="jxr_linenumber" name="L445" href="#L445">445</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + obkUrl;
+<a class="jxr_linenumber" name="L446" href="#L446">446</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L447" href="#L447">447</a>             .param(<span class="jxr_string">"layer"</span>, <span class="jxr_string">"osm-hq"</span>)
+<a class="jxr_linenumber" name="L448" href="#L448">448</a>             .param(<span class="jxr_string">"style"</span>, <span class="jxr_string">"default"</span>)
+<a class="jxr_linenumber" name="L449" href="#L449">449</a>             .param(<span class="jxr_string">"tilematrixset"</span>, <span class="jxr_string">"rd-hq"</span>)
+<a class="jxr_linenumber" name="L450" href="#L450">450</a>             .param(<span class="jxr_string">"Service"</span>, <span class="jxr_string">"WMTS"</span>)
+<a class="jxr_linenumber" name="L451" href="#L451">451</a>             .param(<span class="jxr_string">"Request"</span>, <span class="jxr_string">"GetTile"</span>)
+<a class="jxr_linenumber" name="L452" href="#L452">452</a>             .param(<span class="jxr_string">"Version"</span>, <span class="jxr_string">"1.0.0"</span>)
+<a class="jxr_linenumber" name="L453" href="#L453">453</a>             .param(<span class="jxr_string">"Format"</span>, <span class="jxr_string">"image/png"</span>)
+<a class="jxr_linenumber" name="L454" href="#L454">454</a>             .param(<span class="jxr_string">"TileMatrix"</span>, <span class="jxr_string">"5"</span>)
+<a class="jxr_linenumber" name="L455" href="#L455">455</a>             .param(<span class="jxr_string">"TileCol"</span>, <span class="jxr_string">"10"</span>)
+<a class="jxr_linenumber" name="L456" href="#L456">456</a>             .param(<span class="jxr_string">"TileRow"</span>, <span class="jxr_string">"16"</span>)
+<a class="jxr_linenumber" name="L457" href="#L457">457</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L458" href="#L458">458</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L459" href="#L459">459</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
+<a class="jxr_linenumber" name="L460" href="#L460">460</a>   }
+<a class="jxr_linenumber" name="L461" href="#L461">461</a> 
+<a class="jxr_linenumber" name="L462" href="#L462">462</a>   @Test
+<a class="jxr_linenumber" name="L463" href="#L463">463</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L464" href="#L464">464</a>   <strong class="jxr_keyword">void</strong> wmts_get_tile_other_layer_denied() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L465" href="#L465">465</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + obkUrl;
+<a class="jxr_linenumber" name="L466" href="#L466">466</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L467" href="#L467">467</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMTS"</span>)
+<a class="jxr_linenumber" name="L468" href="#L468">468</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.0.0"</span>)
+<a class="jxr_linenumber" name="L469" href="#L469">469</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetTile"</span>)
+<a class="jxr_linenumber" name="L470" href="#L470">470</a>             .param(<span class="jxr_string">"layer"</span>, <span class="jxr_string">"lufo"</span>)
+<a class="jxr_linenumber" name="L471" href="#L471">471</a>             .param(<span class="jxr_string">"STYLE"</span>, <span class="jxr_string">"default"</span>)
+<a class="jxr_linenumber" name="L472" href="#L472">472</a>             .param(<span class="jxr_string">"FORMAT"</span>, <span class="jxr_string">"image/png"</span>)
+<a class="jxr_linenumber" name="L473" href="#L473">473</a>             .param(<span class="jxr_string">"TILEMATRIXSET"</span>, <span class="jxr_string">"rd"</span>)
+<a class="jxr_linenumber" name="L474" href="#L474">474</a>             .param(<span class="jxr_string">"TILEMATRIX"</span>, <span class="jxr_string">"4"</span>)
+<a class="jxr_linenumber" name="L475" href="#L475">475</a>             .param(<span class="jxr_string">"TILEROW"</span>, <span class="jxr_string">"7"</span>)
+<a class="jxr_linenumber" name="L476" href="#L476">476</a>             .param(<span class="jxr_string">"TILECOL"</span>, <span class="jxr_string">"8"</span>)
+<a class="jxr_linenumber" name="L477" href="#L477">477</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L478" href="#L478">478</a>         .andExpect(status().isBadRequest())
+<a class="jxr_linenumber" name="L479" href="#L479">479</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Requested layer name does not match expected layer"</span>));
+<a class="jxr_linenumber" name="L480" href="#L480">480</a>   }
+<a class="jxr_linenumber" name="L481" href="#L481">481</a> 
+<a class="jxr_linenumber" name="L482" href="#L482">482</a>   @Test
+<a class="jxr_linenumber" name="L483" href="#L483">483</a>   <strong class="jxr_keyword">void</strong> wms_get_map_without_layers_denied() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L484" href="#L484">484</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + begroeidterreindeelUrl;
+<a class="jxr_linenumber" name="L485" href="#L485">485</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L486" href="#L486">486</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetMap"</span>)
+<a class="jxr_linenumber" name="L487" href="#L487">487</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMS"</span>)
+<a class="jxr_linenumber" name="L488" href="#L488">488</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.3.0"</span>)
+<a class="jxr_linenumber" name="L489" href="#L489">489</a>             .param(<span class="jxr_string">"FORMAT"</span>, <span class="jxr_string">"image/png"</span>)
+<a class="jxr_linenumber" name="L490" href="#L490">490</a>             .param(<span class="jxr_string">"WIDTH"</span>, <span class="jxr_string">"256"</span>)
+<a class="jxr_linenumber" name="L491" href="#L491">491</a>             .param(<span class="jxr_string">"HEIGHT"</span>, <span class="jxr_string">"256"</span>)
+<a class="jxr_linenumber" name="L492" href="#L492">492</a>             .param(<span class="jxr_string">"CRS"</span>, <span class="jxr_string">"EPSG:28992"</span>)
+<a class="jxr_linenumber" name="L493" href="#L493">493</a>             .param(<span class="jxr_string">"BBOX"</span>, <span class="jxr_string">"130574.85495843932,457818.25613033347,133951.6192003861,459037.5418133715"</span>)
+<a class="jxr_linenumber" name="L494" href="#L494">494</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L495" href="#L495">495</a>         .andExpect(status().isBadRequest())
+<a class="jxr_linenumber" name="L496" href="#L496">496</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Missing LAYERS parameter"</span>));
+<a class="jxr_linenumber" name="L497" href="#L497">497</a>   }
+<a class="jxr_linenumber" name="L498" href="#L498">498</a> 
+<a class="jxr_linenumber" name="L499" href="#L499">499</a>   @Test
+<a class="jxr_linenumber" name="L500" href="#L500">500</a>   @Issue(<span class="jxr_string">"https://b3partners.atlassian.net/browse/HTM-2437"</span>)
+<a class="jxr_linenumber" name="L501" href="#L501">501</a>   <strong class="jxr_keyword">void</strong> wms_cql_filter_query_single_denied() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L502" href="#L502">502</a>     <em class="jxr_comment">// GeoServer's querySingle() can read other layers with the credentials of the service</em>
+<a class="jxr_linenumber" name="L503" href="#L503">503</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + begroeidterreindeelUrl;
+<a class="jxr_linenumber" name="L504" href="#L504">504</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L505" href="#L505">505</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetMap"</span>)
+<a class="jxr_linenumber" name="L506" href="#L506">506</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMS"</span>)
+<a class="jxr_linenumber" name="L507" href="#L507">507</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.3.0"</span>)
+<a class="jxr_linenumber" name="L508" href="#L508">508</a>             .param(<span class="jxr_string">"FORMAT"</span>, <span class="jxr_string">"image/png"</span>)
+<a class="jxr_linenumber" name="L509" href="#L509">509</a>             .param(<span class="jxr_string">"LAYERS"</span>, <span class="jxr_string">"postgis:begroeidterreindeel"</span>)
+<a class="jxr_linenumber" name="L510" href="#L510">510</a>             .param(<span class="jxr_string">"STYLES"</span>, <span class="jxr_string">""</span>)
+<a class="jxr_linenumber" name="L511" href="#L511">511</a>             .param(<span class="jxr_string">"WIDTH"</span>, <span class="jxr_string">"256"</span>)
+<a class="jxr_linenumber" name="L512" href="#L512">512</a>             .param(<span class="jxr_string">"HEIGHT"</span>, <span class="jxr_string">"256"</span>)
+<a class="jxr_linenumber" name="L513" href="#L513">513</a>             .param(<span class="jxr_string">"CRS"</span>, <span class="jxr_string">"EPSG:28992"</span>)
+<a class="jxr_linenumber" name="L514" href="#L514">514</a>             .param(<span class="jxr_string">"BBOX"</span>, <span class="jxr_string">"130574.85495843932,457818.25613033347,133951.6192003861,459037.5418133715"</span>)
+<a class="jxr_linenumber" name="L515" href="#L515">515</a>             .param(<span class="jxr_string">"CQL_FILTER"</span>, <span class="jxr_string">"querySingle('postgis:other_layer', 'secret', 'INCLUDE') = 'x'"</span>)
+<a class="jxr_linenumber" name="L516" href="#L516">516</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L517" href="#L517">517</a>         .andExpect(status().isBadRequest())
+<a class="jxr_linenumber" name="L518" href="#L518">518</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"CQL_FILTER parameter is invalid"</span>));
+<a class="jxr_linenumber" name="L519" href="#L519">519</a>   }
+<a class="jxr_linenumber" name="L520" href="#L520">520</a> 
+<a class="jxr_linenumber" name="L521" href="#L521">521</a>   @Test
+<a class="jxr_linenumber" name="L522" href="#L522">522</a>   <strong class="jxr_keyword">void</strong> wms_get_feature_info_other_query_layer_denied() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L523" href="#L523">523</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + begroeidterreindeelUrl;
+<a class="jxr_linenumber" name="L524" href="#L524">524</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L525" href="#L525">525</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetFeatureInfo"</span>)
+<a class="jxr_linenumber" name="L526" href="#L526">526</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMS"</span>)
+<a class="jxr_linenumber" name="L527" href="#L527">527</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.3.0"</span>)
+<a class="jxr_linenumber" name="L528" href="#L528">528</a>             .param(<span class="jxr_string">"LAYERS"</span>, <span class="jxr_string">"postgis:begroeidterreindeel"</span>)
+<a class="jxr_linenumber" name="L529" href="#L529">529</a>             .param(<span class="jxr_string">"QUERY_LAYERS"</span>, <span class="jxr_string">"postgis:invalid_layer_name"</span>)
+<a class="jxr_linenumber" name="L530" href="#L530">530</a>             .param(<span class="jxr_string">"INFO_FORMAT"</span>, <span class="jxr_string">"application/json"</span>)
+<a class="jxr_linenumber" name="L531" href="#L531">531</a>             .param(<span class="jxr_string">"WIDTH"</span>, <span class="jxr_string">"256"</span>)
+<a class="jxr_linenumber" name="L532" href="#L532">532</a>             .param(<span class="jxr_string">"HEIGHT"</span>, <span class="jxr_string">"256"</span>)
+<a class="jxr_linenumber" name="L533" href="#L533">533</a>             .param(<span class="jxr_string">"I"</span>, <span class="jxr_string">"128"</span>)
+<a class="jxr_linenumber" name="L534" href="#L534">534</a>             .param(<span class="jxr_string">"J"</span>, <span class="jxr_string">"128"</span>)
+<a class="jxr_linenumber" name="L535" href="#L535">535</a>             .param(<span class="jxr_string">"CRS"</span>, <span class="jxr_string">"EPSG:28992"</span>)
+<a class="jxr_linenumber" name="L536" href="#L536">536</a>             .param(<span class="jxr_string">"BBOX"</span>, <span class="jxr_string">"130574.85495843932,457818.25613033347,133951.6192003861,459037.5418133715"</span>)
+<a class="jxr_linenumber" name="L537" href="#L537">537</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L538" href="#L538">538</a>         .andExpect(status().isBadRequest())
+<a class="jxr_linenumber" name="L539" href="#L539">539</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Requested layer name does not match expected layer"</span>));
+<a class="jxr_linenumber" name="L540" href="#L540">540</a>   }
 <a class="jxr_linenumber" name="L541" href="#L541">541</a> 
-<a class="jxr_linenumber" name="L542" href="#L542">542</a>     <strong class="jxr_keyword">final</strong> DateTimeFormatter httpDateHeaderFormatter = DateTimeFormatter.ofPattern(
-<a class="jxr_linenumber" name="L543" href="#L543">543</a>             <span class="jxr_string">"EEE, dd MMM yyyy HH:mm:ss z"</span>, Locale.ENGLISH)
-<a class="jxr_linenumber" name="L544" href="#L544">544</a>         .withZone(ZoneId.of(<span class="jxr_string">"GMT"</span>));
+<a class="jxr_linenumber" name="L542" href="#L542">542</a>   @Test
+<a class="jxr_linenumber" name="L543" href="#L543">543</a>   <strong class="jxr_keyword">void</strong> wms_sld_body_denied() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L544" href="#L544">544</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + begroeidterreindeelUrl;
 <a class="jxr_linenumber" name="L545" href="#L545">545</a>     mockMvc.perform(get(path)
-<a class="jxr_linenumber" name="L546" href="#L546">546</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMTS"</span>)
-<a class="jxr_linenumber" name="L547" href="#L547">547</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.0.0"</span>)
-<a class="jxr_linenumber" name="L548" href="#L548">548</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetTile"</span>)
-<a class="jxr_linenumber" name="L549" href="#L549">549</a>             .param(<span class="jxr_string">"LAYER"</span>, <span class="jxr_string">"osm"</span>)
-<a class="jxr_linenumber" name="L550" href="#L550">550</a>             .param(<span class="jxr_string">"STYLE"</span>, <span class="jxr_string">"default"</span>)
-<a class="jxr_linenumber" name="L551" href="#L551">551</a>             .param(<span class="jxr_string">"FORMAT"</span>, <span class="jxr_string">"image/png"</span>)
-<a class="jxr_linenumber" name="L552" href="#L552">552</a>             .param(<span class="jxr_string">"TILEMATRIXSET"</span>, <span class="jxr_string">"rd"</span>)
-<a class="jxr_linenumber" name="L553" href="#L553">553</a>             .param(<span class="jxr_string">"TILEMATRIX"</span>, <span class="jxr_string">"4"</span>)
-<a class="jxr_linenumber" name="L554" href="#L554">554</a>             .param(<span class="jxr_string">"TILEROW"</span>, <span class="jxr_string">"7"</span>)
-<a class="jxr_linenumber" name="L555" href="#L555">555</a>             .param(<span class="jxr_string">"TILECOL"</span>, <span class="jxr_string">"8"</span>)
-<a class="jxr_linenumber" name="L556" href="#L556">556</a>             .with(setServletPath(path))
-<a class="jxr_linenumber" name="L557" href="#L557">557</a>             .header(<span class="jxr_string">"If-Modified-Since"</span>, httpDateHeaderFormatter.format(Instant.now())))
-<a class="jxr_linenumber" name="L558" href="#L558">558</a>         .andExpect(status().isNotModified());
-<a class="jxr_linenumber" name="L559" href="#L559">559</a>   }
-<a class="jxr_linenumber" name="L560" href="#L560">560</a> 
-<a class="jxr_linenumber" name="L561" href="#L561">561</a>   @Test
-<a class="jxr_linenumber" name="L562" href="#L562">562</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L563" href="#L563">563</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L564" href="#L564">564</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath
-<a class="jxr_linenumber" name="L565" href="#L565">565</a>         + pdok3dBasisvoorzieningGebouwenUrl
-<a class="jxr_linenumber" name="L566" href="#L566">566</a>         + <span class="jxr_string">"/"</span>
-<a class="jxr_linenumber" name="L567" href="#L567">567</a>         + GeoServiceProxyController.TILES3D_DESCRIPTION_PATH;
-<a class="jxr_linenumber" name="L568" href="#L568">568</a>     mockMvc.perform(get(path).with(setServletPath(path))).andExpect(status().isOk());
-<a class="jxr_linenumber" name="L569" href="#L569">569</a>   }
-<a class="jxr_linenumber" name="L570" href="#L570">570</a> 
-<a class="jxr_linenumber" name="L571" href="#L571">571</a>   @Test
-<a class="jxr_linenumber" name="L572" href="#L572">572</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L573" href="#L573">573</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy_tile() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L574" href="#L574">574</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + pdok3dBasisvoorzieningGebouwenUrl + <span class="jxr_string">"/tileset-5-448-512.json"</span>;
-<a class="jxr_linenumber" name="L575" href="#L575">575</a>     mockMvc.perform(get(path).with(setServletPath(path))).andExpect(status().isOk());
-<a class="jxr_linenumber" name="L576" href="#L576">576</a>   }
-<a class="jxr_linenumber" name="L577" href="#L577">577</a> 
-<a class="jxr_linenumber" name="L578" href="#L578">578</a>   @Test
-<a class="jxr_linenumber" name="L579" href="#L579">579</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L580" href="#L580">580</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy_no_path() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L581" href="#L581">581</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + pdok3dBasisvoorzieningGebouwenUrl;
-<a class="jxr_linenumber" name="L582" href="#L582">582</a>     mockMvc.perform(get(path).with(setServletPath(path))).andExpect(status().isBadRequest());
-<a class="jxr_linenumber" name="L583" href="#L583">583</a>   }
-<a class="jxr_linenumber" name="L584" href="#L584">584</a> 
-<a class="jxr_linenumber" name="L585" href="#L585">585</a>   @Test
-<a class="jxr_linenumber" name="L586" href="#L586">586</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L587" href="#L587">587</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy_auth() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L588" href="#L588">588</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath
-<a class="jxr_linenumber" name="L589" href="#L589">589</a>         + <span class="jxr_string">"/app/3d_utrecht/layer/lyr:3d_utrecht_proxied_auth:tiles3d/proxy/tiles3d"</span>
-<a class="jxr_linenumber" name="L590" href="#L590">590</a>         + <span class="jxr_string">"/"</span>
-<a class="jxr_linenumber" name="L591" href="#L591">591</a>         + GeoServiceProxyController.TILES3D_DESCRIPTION_PATH;
-<a class="jxr_linenumber" name="L592" href="#L592">592</a>     mockMvc.perform(get(path).with(setServletPath(path))).andExpect(status().isOk());
-<a class="jxr_linenumber" name="L593" href="#L593">593</a>   }
-<a class="jxr_linenumber" name="L594" href="#L594">594</a> 
-<a class="jxr_linenumber" name="L595" href="#L595">595</a>   @Test
-<a class="jxr_linenumber" name="L596" href="#L596">596</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy_no_user() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L597" href="#L597">597</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath
-<a class="jxr_linenumber" name="L598" href="#L598">598</a>         + <span class="jxr_string">"/app/3d_utrecht/layer/lyr:3d_utrecht_proxied_auth:tiles3d/proxy/tiles3d"</span>
-<a class="jxr_linenumber" name="L599" href="#L599">599</a>         + <span class="jxr_string">"/"</span>
-<a class="jxr_linenumber" name="L600" href="#L600">600</a>         + GeoServiceProxyController.TILES3D_DESCRIPTION_PATH;
-<a class="jxr_linenumber" name="L601" href="#L601">601</a>     mockMvc.perform(get(path).with(setServletPath(path))).andExpect(status().isUnauthorized());
-<a class="jxr_linenumber" name="L602" href="#L602">602</a>   }
-<a class="jxr_linenumber" name="L603" href="#L603">603</a> 
-<a class="jxr_linenumber" name="L604" href="#L604">604</a>   @Test
-<a class="jxr_linenumber" name="L605" href="#L605">605</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
-<a class="jxr_linenumber" name="L606" href="#L606">606</a>   @Transactional
-<a class="jxr_linenumber" name="L607" href="#L607">607</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy_bad_password() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L608" href="#L608">608</a>     GeoService geoService =
-<a class="jxr_linenumber" name="L609" href="#L609">609</a>         geoServiceRepository.findById(<span class="jxr_string">"3d_utrecht_proxied_auth"</span>).orElseThrow();
-<a class="jxr_linenumber" name="L610" href="#L610">610</a>     String originalPassword = geoService.getAuthentication().getPassword();
-<a class="jxr_linenumber" name="L611" href="#L611">611</a>     geoService.getAuthentication().setPassword(<span class="jxr_string">"wrong_password"</span>);
-<a class="jxr_linenumber" name="L612" href="#L612">612</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath
-<a class="jxr_linenumber" name="L613" href="#L613">613</a>         + <span class="jxr_string">"/app/3d_utrecht/layer/lyr:3d_utrecht_proxied_auth:tiles3d/proxy/tiles3d"</span>
-<a class="jxr_linenumber" name="L614" href="#L614">614</a>         + <span class="jxr_string">"/"</span>
-<a class="jxr_linenumber" name="L615" href="#L615">615</a>         + GeoServiceProxyController.TILES3D_DESCRIPTION_PATH;
-<a class="jxr_linenumber" name="L616" href="#L616">616</a>     <strong class="jxr_keyword">try</strong> {
-<a class="jxr_linenumber" name="L617" href="#L617">617</a>       <em class="jxr_comment">// An upstream 401 must not be passed on, it would look like the user is not logged in to Tailormap</em>
-<a class="jxr_linenumber" name="L618" href="#L618">618</a>       mockMvc.perform(get(path).with(setServletPath(path)))
-<a class="jxr_linenumber" name="L619" href="#L619">619</a>           .andExpect(status().isBadGateway())
-<a class="jxr_linenumber" name="L620" href="#L620">620</a>           .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(502))
-<a class="jxr_linenumber" name="L621" href="#L621">621</a>           .andExpect(
-<a class="jxr_linenumber" name="L622" href="#L622">622</a>               jsonPath(<span class="jxr_string">"$.message"</span>)
-<a class="jxr_linenumber" name="L623" href="#L623">623</a>                   .value(
-<a class="jxr_linenumber" name="L624" href="#L624">624</a>                       <span class="jxr_string">"Proxied service 3d_utrecht_proxied_auth did not accept the configured credentials"</span>));
-<a class="jxr_linenumber" name="L625" href="#L625">625</a>     } <strong class="jxr_keyword">finally</strong> {
-<a class="jxr_linenumber" name="L626" href="#L626">626</a>       geoService.getAuthentication().setPassword(originalPassword);
-<a class="jxr_linenumber" name="L627" href="#L627">627</a>     }
-<a class="jxr_linenumber" name="L628" href="#L628">628</a>   }
-<a class="jxr_linenumber" name="L629" href="#L629">629</a> 
-<a class="jxr_linenumber" name="L630" href="#L630">630</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">class</strong> StringIsNotZeroMatcher <strong class="jxr_keyword">extends</strong> TypeSafeMatcher&lt;String&gt; {
-<a class="jxr_linenumber" name="L631" href="#L631">631</a>     @Override
-<a class="jxr_linenumber" name="L632" href="#L632">632</a>     <strong class="jxr_keyword">protected</strong> <strong class="jxr_keyword">boolean</strong> matchesSafely(String item) {
-<a class="jxr_linenumber" name="L633" href="#L633">633</a>       <strong class="jxr_keyword">return</strong> Long.parseLong(item) &gt; 0;
-<a class="jxr_linenumber" name="L634" href="#L634">634</a>     }
-<a class="jxr_linenumber" name="L635" href="#L635">635</a> 
-<a class="jxr_linenumber" name="L636" href="#L636">636</a>     @Override
-<a class="jxr_linenumber" name="L637" href="#L637">637</a>     <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">void</strong> describeTo(Description description) {
-<a class="jxr_linenumber" name="L638" href="#L638">638</a>       description.appendText(<span class="jxr_string">"is not zero"</span>);
-<a class="jxr_linenumber" name="L639" href="#L639">639</a>     }
+<a class="jxr_linenumber" name="L546" href="#L546">546</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetMap"</span>)
+<a class="jxr_linenumber" name="L547" href="#L547">547</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMS"</span>)
+<a class="jxr_linenumber" name="L548" href="#L548">548</a>             .param(<span class="jxr_string">"LAYERS"</span>, <span class="jxr_string">"postgis:begroeidterreindeel"</span>)
+<a class="jxr_linenumber" name="L549" href="#L549">549</a>             .param(<span class="jxr_string">"SLD_BODY"</span>, <span class="jxr_string">"&lt;StyledLayerDescriptor/&gt;"</span>)
+<a class="jxr_linenumber" name="L550" href="#L550">550</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L551" href="#L551">551</a>         .andExpect(status().isBadRequest())
+<a class="jxr_linenumber" name="L552" href="#L552">552</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"SLD_BODY parameter not allowed for proxied services"</span>));
+<a class="jxr_linenumber" name="L553" href="#L553">553</a>   }
+<a class="jxr_linenumber" name="L554" href="#L554">554</a> 
+<a class="jxr_linenumber" name="L555" href="#L555">555</a>   @Test
+<a class="jxr_linenumber" name="L556" href="#L556">556</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L557" href="#L557">557</a>   <strong class="jxr_keyword">void</strong> proxied_legend_layer_override_denied() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L558" href="#L558">558</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + begroeidterreindeelLegendUrl;
+<a class="jxr_linenumber" name="L559" href="#L559">559</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L560" href="#L560">560</a>             .param(<span class="jxr_string">"SCALE"</span>, <span class="jxr_string">"693745.6953993673"</span>)
+<a class="jxr_linenumber" name="L561" href="#L561">561</a>             .param(<span class="jxr_string">"LAYER"</span>, <span class="jxr_string">"postgis:invalid_layer_name"</span>)
+<a class="jxr_linenumber" name="L562" href="#L562">562</a>             .with(setServletPath(path)))
+<a class="jxr_linenumber" name="L563" href="#L563">563</a>         .andExpect(status().isBadRequest())
+<a class="jxr_linenumber" name="L564" href="#L564">564</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"LAYER parameter not allowed for proxied legend"</span>));
+<a class="jxr_linenumber" name="L565" href="#L565">565</a>   }
+<a class="jxr_linenumber" name="L566" href="#L566">566</a> 
+<a class="jxr_linenumber" name="L567" href="#L567">567</a>   @Test
+<a class="jxr_linenumber" name="L568" href="#L568">568</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L569" href="#L569">569</a>   <strong class="jxr_keyword">void</strong> proxied_legend_with_viewer_and_unknown_params() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L570" href="#L570">570</a>     <em class="jxr_comment">// Parameters the viewer adds are passed on, other parameters (such as MAP) are ignored instead of denied</em>
+<a class="jxr_linenumber" name="L571" href="#L571">571</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + begroeidterreindeelLegendUrl;
+<a class="jxr_linenumber" name="L572" href="#L572">572</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L573" href="#L573">573</a>             .param(<span class="jxr_string">"SCALE"</span>, <span class="jxr_string">"693745.6953993673"</span>)
+<a class="jxr_linenumber" name="L574" href="#L574">574</a>             .param(<span class="jxr_string">"LANGUAGE"</span>, <span class="jxr_string">"nl"</span>)
+<a class="jxr_linenumber" name="L575" href="#L575">575</a>             .param(<span class="jxr_string">"LEGEND_OPTIONS"</span>, <span class="jxr_string">"fontAntiAliasing:true;dpi:180"</span>)
+<a class="jxr_linenumber" name="L576" href="#L576">576</a>             .param(<span class="jxr_string">"MAP"</span>, <span class="jxr_string">"/maps/secret.map"</span>)
+<a class="jxr_linenumber" name="L577" href="#L577">577</a>             .param(<span class="jxr_string">"CACHE"</span>, <span class="jxr_string">"1764255600000"</span>)
+<a class="jxr_linenumber" name="L578" href="#L578">578</a>             .with(setServletPath(path))
+<a class="jxr_linenumber" name="L579" href="#L579">579</a>             .accept(MediaType.IMAGE_PNG))
+<a class="jxr_linenumber" name="L580" href="#L580">580</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L581" href="#L581">581</a>         .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
+<a class="jxr_linenumber" name="L582" href="#L582">582</a>   }
+<a class="jxr_linenumber" name="L583" href="#L583">583</a> 
+<a class="jxr_linenumber" name="L584" href="#L584">584</a>   @Test
+<a class="jxr_linenumber" name="L585" href="#L585">585</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L586" href="#L586">586</a>   <strong class="jxr_keyword">void</strong> obk_wmts_get_tile_conditional() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L587" href="#L587">587</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + obkUrl;
+<a class="jxr_linenumber" name="L588" href="#L588">588</a> 
+<a class="jxr_linenumber" name="L589" href="#L589">589</a>     <strong class="jxr_keyword">final</strong> DateTimeFormatter httpDateHeaderFormatter = DateTimeFormatter.ofPattern(
+<a class="jxr_linenumber" name="L590" href="#L590">590</a>             <span class="jxr_string">"EEE, dd MMM yyyy HH:mm:ss z"</span>, Locale.ENGLISH)
+<a class="jxr_linenumber" name="L591" href="#L591">591</a>         .withZone(ZoneId.of(<span class="jxr_string">"GMT"</span>));
+<a class="jxr_linenumber" name="L592" href="#L592">592</a>     mockMvc.perform(get(path)
+<a class="jxr_linenumber" name="L593" href="#L593">593</a>             .param(<span class="jxr_string">"SERVICE"</span>, <span class="jxr_string">"WMTS"</span>)
+<a class="jxr_linenumber" name="L594" href="#L594">594</a>             .param(<span class="jxr_string">"VERSION"</span>, <span class="jxr_string">"1.0.0"</span>)
+<a class="jxr_linenumber" name="L595" href="#L595">595</a>             .param(<span class="jxr_string">"REQUEST"</span>, <span class="jxr_string">"GetTile"</span>)
+<a class="jxr_linenumber" name="L596" href="#L596">596</a>             .param(<span class="jxr_string">"LAYER"</span>, <span class="jxr_string">"osm"</span>)
+<a class="jxr_linenumber" name="L597" href="#L597">597</a>             .param(<span class="jxr_string">"STYLE"</span>, <span class="jxr_string">"default"</span>)
+<a class="jxr_linenumber" name="L598" href="#L598">598</a>             .param(<span class="jxr_string">"FORMAT"</span>, <span class="jxr_string">"image/png"</span>)
+<a class="jxr_linenumber" name="L599" href="#L599">599</a>             .param(<span class="jxr_string">"TILEMATRIXSET"</span>, <span class="jxr_string">"rd"</span>)
+<a class="jxr_linenumber" name="L600" href="#L600">600</a>             .param(<span class="jxr_string">"TILEMATRIX"</span>, <span class="jxr_string">"4"</span>)
+<a class="jxr_linenumber" name="L601" href="#L601">601</a>             .param(<span class="jxr_string">"TILEROW"</span>, <span class="jxr_string">"7"</span>)
+<a class="jxr_linenumber" name="L602" href="#L602">602</a>             .param(<span class="jxr_string">"TILECOL"</span>, <span class="jxr_string">"8"</span>)
+<a class="jxr_linenumber" name="L603" href="#L603">603</a>             .with(setServletPath(path))
+<a class="jxr_linenumber" name="L604" href="#L604">604</a>             .header(<span class="jxr_string">"If-Modified-Since"</span>, httpDateHeaderFormatter.format(Instant.now())))
+<a class="jxr_linenumber" name="L605" href="#L605">605</a>         .andExpect(status().isNotModified());
+<a class="jxr_linenumber" name="L606" href="#L606">606</a>   }
+<a class="jxr_linenumber" name="L607" href="#L607">607</a> 
+<a class="jxr_linenumber" name="L608" href="#L608">608</a>   @Test
+<a class="jxr_linenumber" name="L609" href="#L609">609</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L610" href="#L610">610</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L611" href="#L611">611</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath
+<a class="jxr_linenumber" name="L612" href="#L612">612</a>         + pdok3dBasisvoorzieningGebouwenUrl
+<a class="jxr_linenumber" name="L613" href="#L613">613</a>         + <span class="jxr_string">"/"</span>
+<a class="jxr_linenumber" name="L614" href="#L614">614</a>         + GeoServiceProxyController.TILES3D_DESCRIPTION_PATH;
+<a class="jxr_linenumber" name="L615" href="#L615">615</a>     mockMvc.perform(get(path).with(setServletPath(path))).andExpect(status().isOk());
+<a class="jxr_linenumber" name="L616" href="#L616">616</a>   }
+<a class="jxr_linenumber" name="L617" href="#L617">617</a> 
+<a class="jxr_linenumber" name="L618" href="#L618">618</a>   @Test
+<a class="jxr_linenumber" name="L619" href="#L619">619</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L620" href="#L620">620</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy_tile() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L621" href="#L621">621</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + pdok3dBasisvoorzieningGebouwenUrl + <span class="jxr_string">"/tileset-5-448-512.json"</span>;
+<a class="jxr_linenumber" name="L622" href="#L622">622</a>     mockMvc.perform(get(path).with(setServletPath(path))).andExpect(status().isOk());
+<a class="jxr_linenumber" name="L623" href="#L623">623</a>   }
+<a class="jxr_linenumber" name="L624" href="#L624">624</a> 
+<a class="jxr_linenumber" name="L625" href="#L625">625</a>   @Test
+<a class="jxr_linenumber" name="L626" href="#L626">626</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L627" href="#L627">627</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy_no_path() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L628" href="#L628">628</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + pdok3dBasisvoorzieningGebouwenUrl;
+<a class="jxr_linenumber" name="L629" href="#L629">629</a>     mockMvc.perform(get(path).with(setServletPath(path))).andExpect(status().isBadRequest());
+<a class="jxr_linenumber" name="L630" href="#L630">630</a>   }
+<a class="jxr_linenumber" name="L631" href="#L631">631</a> 
+<a class="jxr_linenumber" name="L632" href="#L632">632</a>   @Test
+<a class="jxr_linenumber" name="L633" href="#L633">633</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L634" href="#L634">634</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy_auth() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L635" href="#L635">635</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath
+<a class="jxr_linenumber" name="L636" href="#L636">636</a>         + <span class="jxr_string">"/app/3d_utrecht/layer/lyr:3d_utrecht_proxied_auth:tiles3d/proxy/tiles3d"</span>
+<a class="jxr_linenumber" name="L637" href="#L637">637</a>         + <span class="jxr_string">"/"</span>
+<a class="jxr_linenumber" name="L638" href="#L638">638</a>         + GeoServiceProxyController.TILES3D_DESCRIPTION_PATH;
+<a class="jxr_linenumber" name="L639" href="#L639">639</a>     mockMvc.perform(get(path).with(setServletPath(path))).andExpect(status().isOk());
 <a class="jxr_linenumber" name="L640" href="#L640">640</a>   }
-<a class="jxr_linenumber" name="L641" href="#L641">641</a> }
+<a class="jxr_linenumber" name="L641" href="#L641">641</a> 
+<a class="jxr_linenumber" name="L642" href="#L642">642</a>   @Test
+<a class="jxr_linenumber" name="L643" href="#L643">643</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy_no_user() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L644" href="#L644">644</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath
+<a class="jxr_linenumber" name="L645" href="#L645">645</a>         + <span class="jxr_string">"/app/3d_utrecht/layer/lyr:3d_utrecht_proxied_auth:tiles3d/proxy/tiles3d"</span>
+<a class="jxr_linenumber" name="L646" href="#L646">646</a>         + <span class="jxr_string">"/"</span>
+<a class="jxr_linenumber" name="L647" href="#L647">647</a>         + GeoServiceProxyController.TILES3D_DESCRIPTION_PATH;
+<a class="jxr_linenumber" name="L648" href="#L648">648</a>     mockMvc.perform(get(path).with(setServletPath(path))).andExpect(status().isUnauthorized());
+<a class="jxr_linenumber" name="L649" href="#L649">649</a>   }
+<a class="jxr_linenumber" name="L650" href="#L650">650</a> 
+<a class="jxr_linenumber" name="L651" href="#L651">651</a>   @Test
+<a class="jxr_linenumber" name="L652" href="#L652">652</a>   @WithMockUser(username = <span class="jxr_string">"user"</span>)
+<a class="jxr_linenumber" name="L653" href="#L653">653</a>   @Transactional
+<a class="jxr_linenumber" name="L654" href="#L654">654</a>   <strong class="jxr_keyword">void</strong> get_3d_tiles_proxy_bad_password() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L655" href="#L655">655</a>     GeoService geoService =
+<a class="jxr_linenumber" name="L656" href="#L656">656</a>         geoServiceRepository.findById(<span class="jxr_string">"3d_utrecht_proxied_auth"</span>).orElseThrow();
+<a class="jxr_linenumber" name="L657" href="#L657">657</a>     String originalPassword = geoService.getAuthentication().getPassword();
+<a class="jxr_linenumber" name="L658" href="#L658">658</a>     geoService.getAuthentication().setPassword(<span class="jxr_string">"wrong_password"</span>);
+<a class="jxr_linenumber" name="L659" href="#L659">659</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath
+<a class="jxr_linenumber" name="L660" href="#L660">660</a>         + <span class="jxr_string">"/app/3d_utrecht/layer/lyr:3d_utrecht_proxied_auth:tiles3d/proxy/tiles3d"</span>
+<a class="jxr_linenumber" name="L661" href="#L661">661</a>         + <span class="jxr_string">"/"</span>
+<a class="jxr_linenumber" name="L662" href="#L662">662</a>         + GeoServiceProxyController.TILES3D_DESCRIPTION_PATH;
+<a class="jxr_linenumber" name="L663" href="#L663">663</a>     <strong class="jxr_keyword">try</strong> {
+<a class="jxr_linenumber" name="L664" href="#L664">664</a>       <em class="jxr_comment">// An upstream 401 must not be passed on, it would look like the user is not logged in to Tailormap</em>
+<a class="jxr_linenumber" name="L665" href="#L665">665</a>       mockMvc.perform(get(path).with(setServletPath(path)))
+<a class="jxr_linenumber" name="L666" href="#L666">666</a>           .andExpect(status().isBadGateway())
+<a class="jxr_linenumber" name="L667" href="#L667">667</a>           .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(502))
+<a class="jxr_linenumber" name="L668" href="#L668">668</a>           .andExpect(
+<a class="jxr_linenumber" name="L669" href="#L669">669</a>               jsonPath(<span class="jxr_string">"$.message"</span>)
+<a class="jxr_linenumber" name="L670" href="#L670">670</a>                   .value(
+<a class="jxr_linenumber" name="L671" href="#L671">671</a>                       <span class="jxr_string">"Proxied service 3d_utrecht_proxied_auth did not accept the configured credentials"</span>));
+<a class="jxr_linenumber" name="L672" href="#L672">672</a>     } <strong class="jxr_keyword">finally</strong> {
+<a class="jxr_linenumber" name="L673" href="#L673">673</a>       geoService.getAuthentication().setPassword(originalPassword);
+<a class="jxr_linenumber" name="L674" href="#L674">674</a>     }
+<a class="jxr_linenumber" name="L675" href="#L675">675</a>   }
+<a class="jxr_linenumber" name="L676" href="#L676">676</a> 
+<a class="jxr_linenumber" name="L677" href="#L677">677</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">class</strong> StringIsNotZeroMatcher <strong class="jxr_keyword">extends</strong> TypeSafeMatcher&lt;String&gt; {
+<a class="jxr_linenumber" name="L678" href="#L678">678</a>     @Override
+<a class="jxr_linenumber" name="L679" href="#L679">679</a>     <strong class="jxr_keyword">protected</strong> <strong class="jxr_keyword">boolean</strong> matchesSafely(String item) {
+<a class="jxr_linenumber" name="L680" href="#L680">680</a>       <strong class="jxr_keyword">return</strong> Long.parseLong(item) &gt; 0;
+<a class="jxr_linenumber" name="L681" href="#L681">681</a>     }
+<a class="jxr_linenumber" name="L682" href="#L682">682</a> 
+<a class="jxr_linenumber" name="L683" href="#L683">683</a>     @Override
+<a class="jxr_linenumber" name="L684" href="#L684">684</a>     <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">void</strong> describeTo(Description description) {
+<a class="jxr_linenumber" name="L685" href="#L685">685</a>       description.appendText(<span class="jxr_string">"is not zero"</span>);
+<a class="jxr_linenumber" name="L686" href="#L686">686</a>     }
+<a class="jxr_linenumber" name="L687" href="#L687">687</a>   }
+<a class="jxr_linenumber" name="L688" href="#L688">688</a> }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>
