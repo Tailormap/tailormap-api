@@ -183,8 +183,9 @@ class UploadsAdminControllerIntegrationTest {
     Upload water = uploadRepository.findByFilename("ISO_7001_PI_PF_007.svg").stream()
         .findAny()
         .orElseThrow();
-    mockMvc.perform(get(adminBasePath + "/uploads/download/%s/%s/%s"
-            .formatted(water.getCategory(), water.getId(), water.getFilename())))
+    mockMvc.perform(get(adminBasePath
+            + "/uploads/download/%s/%s/%s"
+                .formatted(water.getCategory(), water.getId(), water.getFilename())))
         .andExpect(status().isOk())
         .andExpect(content().contentType("image/svg+xml"))
         .andExpect(header().string("Content-Security-Policy", "sandbox"))
