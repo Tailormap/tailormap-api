@@ -233,6 +233,24 @@ class FilterUtilTest {
     assertThat(e.getMessage(), startsWith("Filter uses an unavailable attribute"));
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"name = 'test'", "INTERSECTS(geom, SRID=28992;POINT(100000 400000))"})
+  void filter_with_visible_attributes_is_allowed_without_feature_source(String ecql) throws CQLException {
+    Filter filter = FilterUtil.parseFilter(
+        ecql, featureTypeWithHiddenAttributes(), APP_LAYER_SETTINGS_WITH_HIDDEN_ATTRIBUTE);
+    assertNotNull(filter);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"secret > 1000", "app_secret > 1000", "does_not_exist = 1"})
+  void filter_with_hidden_or_unknown_attribute_throws_without_feature_source(String ecql) {
+    CQLException e = assertThrows(
+        CQLException.class,
+        () -> FilterUtil.parseFilter(
+            ecql, featureTypeWithHiddenAttributes(), APP_LAYER_SETTINGS_WITH_HIDDEN_ATTRIBUTE));
+    assertThat(e.getMessage(), startsWith("Filter uses an unavailable attribute"));
+  }
+
   @Test
   void default_geometry_is_allowed_in_filter_when_hidden() throws CQLException, FactoryException {
     // The default geometry is always returned for features, so a spatial filter on it does not leak anything. The

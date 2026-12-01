@@ -39,8 +39,9 @@ public class FilterUtil {
 
   /**
    * Parses an ECQL filter string into a GeoTools Filter without an application context, so without transforming
-   * geometries. Only for admin usage, use {@link #parseFilter(String, Application, SimpleFeatureSource,
-   * TMFeatureType, AppLayerSettings)} for viewer requests.
+   * geometries. Does not check the attributes used in the filter, so only for admin usage or to validate a filter for
+   * a layer without a feature type. Use {@link #parseFilter(String, Application, SimpleFeatureSource, TMFeatureType,
+   * AppLayerSettings)} for viewer requests.
    *
    * @param filterECQL the ECQL filter string
    * @return the parsed filter
@@ -49,6 +50,26 @@ public class FilterUtil {
   @SuppressWarnings("PMD.UseFilterUtil")
   @NonNull public static Filter parseFilter(@NonNull String filterECQL) throws CQLException {
     return ECQL.toFilter(filterECQL);
+  }
+
+  /**
+   * Parses an ECQL filter string from a viewer request into a GeoTools Filter without transforming geometries, for a
+   * filter that is not used by Tailormap itself but passed on to a service which handles the CRS (such as the
+   * CQL_FILTER of a proxied WMS request). The filter may only use attributes of the feature type that are not hidden
+   * in the feature type or app layer settings, and the default geometry attribute.
+   *
+   * @param filterECQL the ECQL filter string
+   * @param featureType the feature type of the app layer
+   * @param appLayerSettings the app layer settings
+   * @return the parsed filter
+   * @throws CQLException if the filter cannot be parsed or uses an attribute that is hidden or does not exist
+   */
+  @NonNull public static Filter parseFilter(
+      @NonNull String filterECQL, @NonNull TMFeatureType featureType, @NonNull AppLayerSettings appLayerSettings)
+      throws CQLException {
+    Filter filter = parseFilter(filterECQL);
+    checkFilterAttributes(filter, featureType, appLayerSettings);
+    return filter;
   }
 
   /**
