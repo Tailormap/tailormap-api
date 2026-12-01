@@ -54,6 +54,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.core5.http.HeaderElement;
+import org.apache.hc.core5.http.message.BasicHeaderValueParser;
+import org.apache.hc.core5.http.message.ParserCursor;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,7 +65,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.validation.annotation.Validated;
@@ -101,6 +109,11 @@ public class GeoServiceProxyController {
   private final AuthorisationService authorisationService;
   private final HttpClient httpClient;
   private final Duration requestTimeout;
+
+  private static final String CROSS_ORIGIN_RESOURCE_POLICY = "Cross-Origin-Resource-Policy";
+  private static final String CONTENT_SECURITY_POLICY = "Content-Security-Policy";
+
+  private static final Set<String> REMOVED_CACHE_CONTROL_DIRECTIVES = Set.of("public", "private", "s-maxage");
 
   public static final String TILES3D_DESCRIPTION_PATH = "tiles3dDescription";
 
@@ -481,9 +494,11 @@ public class GeoServiceProxyController {
       // without closing the response body. That would keep the connection to the proxied service open, so handle
       // this here.
       closeQuietly(response.body());
+      HttpHeaders headers =
+          passthroughResponseHeaders(response.headers(), Set.of(CACHE_CONTROL, EXPIRES, LAST_MODIFIED, ETAG));
+      addSecurityResponseHeaders(headers);
       return ResponseEntity.status(HttpStatus.NOT_MODIFIED)
-          .headers(passthroughResponseHeaders(
-              response.headers(), Set.of(CACHE_CONTROL, EXPIRES, LAST_MODIFIED, ETAG)))
+          .headers(headers)
           .build();
     }
 
@@ -500,7 +515,76 @@ public class GeoServiceProxyController {
             LAST_MODIFIED,
             ETAG,
             PRAGMA));
+    if (headers.getContentType() == null) {
+      headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+    }
+    addSecurityResponseHeaders(headers);
     return ResponseEntity.status(response.statusCode()).headers(headers).body(body);
+  }
+
+  /**
+   * Add headers to limit what can be done with a proxied response, which is served from the Tailormap origin, with
+   * the credentials of the service and for the session of the user.
+   *
+   * <ul>
+   *   <li>{@code Cross-Origin-Resource-Policy: same-origin}: other sites can't load proxied URLs with {@code <img>}
+   *       or {@code <script>} tags using the cookies of the user.
+   *   <li>{@code Content-Security-Policy: sandbox}: HTML or SVG from the proxied service opened directly via the
+   *       proxy URL can't run scripts in the Tailormap origin.
+   *   <li>{@code Cache-Control: private} for logged-in users, see {@link #privateCacheControl(List)}.
+   * </ul>
+   */
+  private static void addSecurityResponseHeaders(HttpHeaders headers) {
+    headers.set(CROSS_ORIGIN_RESOURCE_POLICY, "same-origin");
+    headers.set(CONTENT_SECURITY_POLICY, "sandbox");
+
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    if (auth != null && !(auth instanceof AnonymousAuthenticationToken)) {
+      headers.set(CACHE_CONTROL, privateCacheControl(headers.getOrEmpty(CACHE_CONTROL)));
+    }
+  }
+
+  /**
+   * Rewrite the {@code Cache-Control} of the proxied service to {@code private} so a shared cache (reverse proxy,
+   * CDN) in front of Tailormap does not serve a response for a logged-in user to others. The service may send
+   * {@code public} for a layer that is only visible for logged-in users in Tailormap, or a service with credentials.
+   * Only done for logged-in users: a response for an anonymous user is one any anonymous user can get. Without a
+   * {@code Cache-Control} header a shared cache may cache a response heuristically, so then {@code private} is added
+   * as well.
+   *
+   * @param cacheControl the Cache-Control header values of the proxied service
+   * @return the Cache-Control header value with {@code private} instead of {@code public}, {@code s-maxage} removed
+   *     and other directives such as {@code max-age} kept
+   */
+  static String privateCacheControl(List<String> cacheControl) {
+    StringBuilder result = new StringBuilder("private");
+    for (String value : cacheControl) {
+      HeaderElement[] headerElements =
+          BasicHeaderValueParser.INSTANCE.parseElements(value, new ParserCursor(0, value.length()));
+      for (HeaderElement directive : headerElements) {
+        String name = directive.getName().trim();
+        if (name.isEmpty() || REMOVED_CACHE_CONTROL_DIRECTIVES.contains(name.toLowerCase(Locale.ROOT))) {
+          continue;
+        }
+        result.append(", ").append(name);
+        if (directive.getValue() != null) {
+          result.append('=').append(formatCacheControlArgument(directive.getValue()));
+        }
+      }
+    }
+    return result.toString();
+  }
+
+  /**
+   * Format a Cache-Control directive argument. Delta-seconds (max-age, stale-while-revalidate, ...) use the token
+   * form, other arguments such as the field names of no-cache use the quoted-string form which RFC 9111 requires for
+   * those.
+   */
+  private static String formatCacheControlArgument(String argument) {
+    if (StringUtils.isNumeric(argument)) {
+      return argument;
+    }
+    return '"' + argument.replace("\\", "\\\\").replace("\"", "\\\"") + '"';
   }
 
   private static boolean isNotModified(HttpServletRequest request, java.net.http.HttpHeaders upstreamHeaders) {
