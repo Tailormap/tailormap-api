@@ -319,6 +319,16 @@ loadScripts(document, 'script');</script>
 <div class="block">Parses an ECQL filter string into a GeoTools Filter, transforming geometries to the data source CRS if
 needed/possible.</div>
 </div>
+<div class="col-first odd-row-color"><code>static @NonNull org.geotools.api.filter.Filter</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">FilterUtil.</span><code><a href="../../geotools/FilterUtil.html#parseFilter(java.lang.String,org.tailormap.api.persistence.Application,org.geotools.api.data.SimpleFeatureSource,org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" class="member-name-link">parseFilter</a><wbr>(@NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filterECQL,
+ @NonNull <a href="../Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+ @NonNull org.geotools.api.data.SimpleFeatureSource&nbsp;featureSource,
+ @NonNull <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType,
+ @NonNull <a href="../json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a>&nbsp;appLayerSettings)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Parses an ECQL filter string from a viewer request into a GeoTools Filter, transforming geometries to the data
+source CRS if needed/possible.</div>
+</div>
 </div>
 </section>
 </li>
@@ -443,14 +453,17 @@ type.</div>
 <div class="block">As #getAppLayerFullContextMap(), but only for the given appLayerIds.</div>
 </div>
 <div class="col-first even-row-color"><code>static <a href="../../viewer/model/UniqueValuesResponse.html" title="class in org.tailormap.api.viewer.model">UniqueValuesResponse</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">UniqueValuesHelper.</span><code><a href="../helper/UniqueValuesHelper.html#getUniqueValues(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.TMFeatureType,java.lang.String,java.lang.String,org.geotools.api.filter.FilterFactory,org.tailormap.api.geotools.featuresources.FeatureSourceFactoryHelper,java.lang.Boolean)" class="member-name-link">getUniqueValues</a><wbr>(@Nullable <a href="../Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+<div class="col-second even-row-color"><span class="type-name-label">UniqueValuesHelper.</span><code><a href="../helper/UniqueValuesHelper.html#getUniqueValues(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppLayerSettings,org.tailormap.api.persistence.TMFeatureType,java.lang.String,java.lang.String,org.geotools.api.filter.FilterFactory,org.tailormap.api.geotools.featuresources.FeatureSourceFactoryHelper,java.lang.Boolean)" class="member-name-link">getUniqueValues</a><wbr>(@Nullable <a href="../Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+ @Nullable <a href="../json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a>&nbsp;appLayerSettings,
  <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;tmft,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;attributeName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filter,
  org.geotools.api.filter.FilterFactory&nbsp;ff,
  <a href="../../geotools/featuresources/FeatureSourceFactoryHelper.html" title="class in org.tailormap.api.geotools.featuresources">FeatureSourceFactoryHelper</a>&nbsp;featureSourceFactoryHelper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&nbsp;useGeotoolsUniqueFunction)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-last even-row-color">
+<div class="block">Get the unique values of an attribute.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="../../viewer/model/ViewerResponse.html" title="class in org.tailormap.api.viewer.model">ViewerResponse</a></code></div>
 <div class="col-second odd-row-color"><span class="type-name-label">ViewerResponseHelper.</span><code><a href="../helper/ViewerResponseHelper.html#getViewerResponse(org.tailormap.api.persistence.Application)" class="member-name-link">getViewerResponse</a><wbr>(<a href="../Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application)</code></div>
 <div class="col-last odd-row-color">&nbsp;</div>

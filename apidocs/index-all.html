@@ -5568,8 +5568,10 @@ minimum: 1</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/controller/admin/UniqueValuesAdminController.html#getUniqueValues(java.lang.Long,java.lang.String,java.lang.String)" class="member-name-link">getUniqueValues(Long, String, String)</a> - Method in class org.tailormap.api.controller.admin.<a href="org/tailormap/api/controller/admin/UniqueValuesAdminController.html" title="class in org.tailormap.api.controller.admin">UniqueValuesAdminController</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="org/tailormap/api/persistence/helper/UniqueValuesHelper.html#getUniqueValues(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.TMFeatureType,java.lang.String,java.lang.String,org.geotools.api.filter.FilterFactory,org.tailormap.api.geotools.featuresources.FeatureSourceFactoryHelper,java.lang.Boolean)" class="member-name-link">getUniqueValues(Application, TMFeatureType, String, String, FilterFactory, FeatureSourceFactoryHelper, Boolean)</a> - Static method in class org.tailormap.api.persistence.helper.<a href="org/tailormap/api/persistence/helper/UniqueValuesHelper.html" title="class in org.tailormap.api.persistence.helper">UniqueValuesHelper</a></dt>
-<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/persistence/helper/UniqueValuesHelper.html#getUniqueValues(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppLayerSettings,org.tailormap.api.persistence.TMFeatureType,java.lang.String,java.lang.String,org.geotools.api.filter.FilterFactory,org.tailormap.api.geotools.featuresources.FeatureSourceFactoryHelper,java.lang.Boolean)" class="member-name-link">getUniqueValues(Application, AppLayerSettings, TMFeatureType, String, String, FilterFactory, FeatureSourceFactoryHelper, Boolean)</a> - Static method in class org.tailormap.api.persistence.helper.<a href="org/tailormap/api/persistence/helper/UniqueValuesHelper.html" title="class in org.tailormap.api.persistence.helper">UniqueValuesHelper</a></dt>
+<dd>
+<div class="block">Get the unique values of an attribute.</div>
+</dd>
 <dt><a href="org/tailormap/api/viewer/model/TMCoordinateReferenceSystem.html#getUnit()" class="member-name-link">getUnit()</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/TMCoordinateReferenceSystem.html" title="class in org.tailormap.api.viewer.model">TMCoordinateReferenceSystem</a></dt>
 <dd>
 <div class="block">The unit if all axis use the same unit, null otherwise</div>
@@ -7363,6 +7365,11 @@ geometries.</div>
 <dd>
 <div class="block">Parses an ECQL filter string into a GeoTools Filter, transforming geometries to the data source CRS if
 needed/possible.</div>
+</dd>
+<dt><a href="org/tailormap/api/geotools/FilterUtil.html#parseFilter(java.lang.String,org.tailormap.api.persistence.Application,org.geotools.api.data.SimpleFeatureSource,org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" class="member-name-link">parseFilter(String, Application, SimpleFeatureSource, TMFeatureType, AppLayerSettings)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/FilterUtil.html" title="class in org.tailormap.api.geotools">FilterUtil</a></dt>
+<dd>
+<div class="block">Parses an ECQL filter string from a viewer request into a GeoTools Filter, transforming geometries to the data
+source CRS if needed/possible.</div>
 </dd>
 <dt><a href="org/tailormap/api/geotools/wfs/WFSHitsCountUtil.html#parseNumberMatched(java.io.InputStream)" class="member-name-link">parseNumberMatched(InputStream)</a> - Static method in class org.tailormap.api.geotools.wfs.<a href="org/tailormap/api/geotools/wfs/WFSHitsCountUtil.html" title="class in org.tailormap.api.geotools.wfs">WFSHitsCountUtil</a></dt>
 <dd>

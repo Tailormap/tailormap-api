@@ -1,0 +1,69 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="" lang="">
+<head><meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<title>UniqueValuesHelperTest xref</title>
+<link type="text/css" rel="stylesheet" href="../../../../../stylesheet.css" />
+</head>
+<body>
+<div id="overview"><a href="../../../../../../testapidocs/org/tailormap/api/persistence/helper/UniqueValuesHelperTest.html">View Javadoc</a></div><pre>
+<a class="jxr_linenumber" name="L1" href="#L1">1</a>   <em class="jxr_comment">/*</em>
+<a class="jxr_linenumber" name="L2" href="#L2">2</a>   <em class="jxr_comment"> * Copyright (C) 2026 B3Partners B.V.</em>
+<a class="jxr_linenumber" name="L3" href="#L3">3</a>   <em class="jxr_comment"> *</em>
+<a class="jxr_linenumber" name="L4" href="#L4">4</a>   <em class="jxr_comment"> * SPDX-License-Identifier: MIT</em>
+<a class="jxr_linenumber" name="L5" href="#L5">5</a>   <em class="jxr_comment"> */</em>
+<a class="jxr_linenumber" name="L6" href="#L6">6</a>   <strong class="jxr_keyword">package</strong> org.tailormap.api.persistence.helper;
+<a class="jxr_linenumber" name="L7" href="#L7">7</a>   
+<a class="jxr_linenumber" name="L8" href="#L8">8</a>   <strong class="jxr_keyword">import</strong> <strong class="jxr_keyword">static</strong> org.hamcrest.MatcherAssert.assertThat;
+<a class="jxr_linenumber" name="L9" href="#L9">9</a>   <strong class="jxr_keyword">import</strong> <strong class="jxr_keyword">static</strong> org.hamcrest.Matchers.startsWith;
+<a class="jxr_linenumber" name="L10" href="#L10">10</a>  <strong class="jxr_keyword">import</strong> <strong class="jxr_keyword">static</strong> org.junit.jupiter.api.Assertions.assertEquals;
+<a class="jxr_linenumber" name="L11" href="#L11">11</a>  <strong class="jxr_keyword">import</strong> <strong class="jxr_keyword">static</strong> org.junit.jupiter.api.Assertions.assertThrows;
+<a class="jxr_linenumber" name="L12" href="#L12">12</a>  <strong class="jxr_keyword">import</strong> <strong class="jxr_keyword">static</strong> org.mockito.ArgumentMatchers.any;
+<a class="jxr_linenumber" name="L13" href="#L13">13</a>  <strong class="jxr_keyword">import</strong> <strong class="jxr_keyword">static</strong> org.mockito.Mockito.mock;
+<a class="jxr_linenumber" name="L14" href="#L14">14</a>  <strong class="jxr_keyword">import</strong> <strong class="jxr_keyword">static</strong> org.mockito.Mockito.when;
+<a class="jxr_linenumber" name="L15" href="#L15">15</a>  
+<a class="jxr_linenumber" name="L16" href="#L16">16</a>  <strong class="jxr_keyword">import</strong> java.io.IOException;
+<a class="jxr_linenumber" name="L17" href="#L17">17</a>  <strong class="jxr_keyword">import</strong> org.geotools.api.filter.FilterFactory;
+<a class="jxr_linenumber" name="L18" href="#L18">18</a>  <strong class="jxr_keyword">import</strong> org.geotools.factory.CommonFactoryFinder;
+<a class="jxr_linenumber" name="L19" href="#L19">19</a>  <strong class="jxr_keyword">import</strong> org.junit.jupiter.api.Test;
+<a class="jxr_linenumber" name="L20" href="#L20">20</a>  <strong class="jxr_keyword">import</strong> org.springframework.http.HttpStatus;
+<a class="jxr_linenumber" name="L21" href="#L21">21</a>  <strong class="jxr_keyword">import</strong> org.springframework.web.server.ResponseStatusException;
+<a class="jxr_linenumber" name="L22" href="#L22">22</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.geotools.featuresources.FeatureSourceFactoryHelper;
+<a class="jxr_linenumber" name="L23" href="#L23">23</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.persistence.Application;
+<a class="jxr_linenumber" name="L24" href="#L24">24</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.persistence.TMFeatureType;
+<a class="jxr_linenumber" name="L25" href="#L25">25</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.persistence.json.AppLayerSettings;
+<a class="jxr_linenumber" name="L26" href="#L26">26</a>  
+<a class="jxr_linenumber" name="L27" href="#L27">27</a>  <strong class="jxr_keyword">class</strong> <a name="UniqueValuesHelperTest" href="../../../../../org/tailormap/api/persistence/helper/UniqueValuesHelperTest.html#UniqueValuesHelperTest">UniqueValuesHelperTest</a> {
+<a class="jxr_linenumber" name="L28" href="#L28">28</a>    <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">final</strong> FilterFactory ff = CommonFactoryFinder.getFilterFactory();
+<a class="jxr_linenumber" name="L29" href="#L29">29</a>  
+<a class="jxr_linenumber" name="L30" href="#L30">30</a>    <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L31" href="#L31">31</a>  <em class="jxr_javadoccomment">   * An error reading the values should be reported, not result in an empty list of values. A filter with an unknown</em>
+<a class="jxr_linenumber" name="L32" href="#L32">32</a>  <em class="jxr_javadoccomment">   * attribute is rejected before reading values, so this is a unit test with an error opening the feature source.</em>
+<a class="jxr_linenumber" name="L33" href="#L33">33</a>  <em class="jxr_javadoccomment">   */</em>
+<a class="jxr_linenumber" name="L34" href="#L34">34</a>    @Test
+<a class="jxr_linenumber" name="L35" href="#L35">35</a>    @SuppressWarnings(<span class="jxr_string">"PMD.DisposeDataStore"</span>) <em class="jxr_comment">// openGeoToolsFeatureSource() throws, nothing to dispose</em>
+<a class="jxr_linenumber" name="L36" href="#L36">36</a>    <strong class="jxr_keyword">void</strong> error_getting_unique_values_should_be_reported() <strong class="jxr_keyword">throws</strong> IOException {
+<a class="jxr_linenumber" name="L37" href="#L37">37</a>      FeatureSourceFactoryHelper helper = mock(FeatureSourceFactoryHelper.<strong class="jxr_keyword">class</strong>);
+<a class="jxr_linenumber" name="L38" href="#L38">38</a>      when(helper.openGeoToolsFeatureSource(any(TMFeatureType.<strong class="jxr_keyword">class</strong>)))
+<a class="jxr_linenumber" name="L39" href="#L39">39</a>          .thenThrow(<strong class="jxr_keyword">new</strong> IOException(<span class="jxr_string">"Connection refused"</span>));
+<a class="jxr_linenumber" name="L40" href="#L40">40</a>      ResponseStatusException e = assertThrows(
+<a class="jxr_linenumber" name="L41" href="#L41">41</a>          ResponseStatusException.<strong class="jxr_keyword">class</strong>,
+<a class="jxr_linenumber" name="L42" href="#L42">42</a>          () -&gt; UniqueValuesHelper.getUniqueValues(
+<a class="jxr_linenumber" name="L43" href="#L43">43</a>              <strong class="jxr_keyword">new</strong> Application(),
+<a class="jxr_linenumber" name="L44" href="#L44">44</a>              <strong class="jxr_keyword">new</strong> AppLayerSettings(),
+<a class="jxr_linenumber" name="L45" href="#L45">45</a>              <strong class="jxr_keyword">new</strong> TMFeatureType().setName(<span class="jxr_string">"test"</span>),
+<a class="jxr_linenumber" name="L46" href="#L46">46</a>              <span class="jxr_string">"naam"</span>,
+<a class="jxr_linenumber" name="L47" href="#L47">47</a>              <strong class="jxr_keyword">null</strong>,
+<a class="jxr_linenumber" name="L48" href="#L48">48</a>              ff,
+<a class="jxr_linenumber" name="L49" href="#L49">49</a>              helper,
+<a class="jxr_linenumber" name="L50" href="#L50">50</a>              <strong class="jxr_keyword">true</strong>));
+<a class="jxr_linenumber" name="L51" href="#L51">51</a>      assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, e.getStatusCode());
+<a class="jxr_linenumber" name="L52" href="#L52">52</a>      assertThat(
+<a class="jxr_linenumber" name="L53" href="#L53">53</a>          e.getReason(),
+<a class="jxr_linenumber" name="L54" href="#L54">54</a>          startsWith(<span class="jxr_string">"Error getting unique values for attribute \&quot;naam\&quot; of feature type \&quot;test\&quot;"</span>));
+<a class="jxr_linenumber" name="L55" href="#L55">55</a>    }
+<a class="jxr_linenumber" name="L56" href="#L56">56</a>  }
+</pre>
+<hr/>
+<div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>
+</body>
+</html>
