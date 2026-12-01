@@ -84,7 +84,14 @@ public class UniqueValuesAdminController {
     }
 
     UniqueValuesResponse response = UniqueValuesHelper.getUniqueValues(
-        null, tmft, attributeName, nonSpatialFilter, ff, featureSourceFactoryHelper, useGeotoolsUniqueFunction);
+        null,
+        null,
+        tmft,
+        attributeName,
+        nonSpatialFilter,
+        ff,
+        featureSourceFactoryHelper,
+        useGeotoolsUniqueFunction);
     return ResponseEntity.status(HttpStatus.OK).body(response);
   }
 }

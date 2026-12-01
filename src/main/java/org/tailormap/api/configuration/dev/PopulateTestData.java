@@ -1565,7 +1565,12 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 "lyr:snapshot-geoserver:postgis:kadastraal_perceel",
                 new AppLayerSettings().editable(true).addReadOnlyAttributesItem("aanduiding"))
             .putLayerSettingsItem(
-                "lyr:snapshot-geoserver:sqlserver:wegdeel", new AppLayerSettings().editable(true))
+                "lyr:snapshot-geoserver:sqlserver:wegdeel",
+                new AppLayerSettings()
+                    .editable(true)
+                    // The wegdeel feature type has no hidden attributes, only the app layer hides
+                    // this attribute
+                    .addHideAttributesItem("eindregistratie"))
             .putLayerSettingsItem(
                 "lyr:snapshot-geoserver-proxied:postgis:begroeidterreindeel",
                 new AppLayerSettings().editable(false))

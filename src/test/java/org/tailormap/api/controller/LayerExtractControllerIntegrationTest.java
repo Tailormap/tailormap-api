@@ -15,6 +15,7 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -29,7 +30,9 @@ import static org.tailormap.api.controller.LayerExtractController.ExtractOutputF
 import static org.tailormap.api.controller.LayerExtractController.ExtractOutputFormat.SHAPE;
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelPostgis;
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelWfs11;
+import static org.tailormap.api.controller.TestUrls.layerOsmPolygonPostgis;
 import static org.tailormap.api.controller.TestUrls.layerProxiedWithAuthInPublicApp;
+import static org.tailormap.api.controller.TestUrls.layerWegdeelSqlServer;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -40,7 +43,9 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -255,8 +260,16 @@ class LayerExtractControllerIntegrationTest extends SseParsingUtils {
             containsString("Requested sortBy attribute is not available")));
   }
 
-  @Test
-  void invalid_filter_should_fail_on_extract() throws Exception {
+  /**
+   * A filter must not use hidden attributes, otherwise their values can be found by filtering (HTM-2413). Hidden in
+   * the feature type settings (terminationdate), in the app layer settings (begroeidterreindeeloptalud) or not an
+   * attribute of the feature type.
+   */
+  @ParameterizedTest
+  @ValueSource(
+      strings = {"terminationdate is null", "begroeidterreindeeloptalud = true", "does_not_exist IN ('1000')"})
+  void hidden_or_unknown_attribute_in_filter_should_return_bad_request_on_extract_request(String filter)
+      throws Exception {
     final String extractUrl = apiBasePath + layerBegroeidTerreindeelPostgis + extractPath + sseClientId;
     mockMvc.perform(post(extractUrl)
             .accept(MediaType.APPLICATION_JSON)
@@ -264,22 +277,94 @@ class LayerExtractControllerIntegrationTest extends SseParsingUtils {
             .with(csrf())
             .param("attributes", "")
             .param("outputFormat", "csv")
-            .param("filter", "does_not_exist IN ('1000')")
+            .param("filter", filter)
             .acceptCharset(StandardCharsets.UTF_8)
             .characterEncoding(StandardCharsets.UTF_8)
             .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-        .andExpect(status().isAccepted())
+        .andExpect(status().isBadRequest())
         .andExpect(result -> assertThat(
-            result.getResponse().getContentAsString(), containsString("Extract request accepted")));
+            result.getResponse().getContentAsString(),
+            containsString("Filter uses an unavailable attribute")));
+  }
 
-    Awaitility.await().atMost(30, SECONDS).untilAsserted(() -> {
-      assertThat(
-          sseResult.getResponse().getContentAsString(),
-          containsString("An error occurred during extract creation"));
-      assertThat(
-          sseResult.getResponse().getContentAsString(),
-          containsString("Property 'does_not_exist' could not be found in begroeidterreindeel"));
+  /**
+   * Without the attributes parameter, attributes hidden in the app layer settings must not be exported, also when the
+   * feature type itself has no hidden attributes (HTM-2439). The wegdeel feature type has no hidden attributes, the
+   * app layer hides eindregistratie. GeoPackage writes the features as read, so before the fix it contained all
+   * attributes. Single file formats (CSV, XLSX, GeoJSON) failed instead, see
+   * {@link #should_export_csv_without_attributes_for_feature_type_without_hidden_attributes()}.
+   */
+  @Test
+  void should_not_export_attributes_hidden_in_app_layer_settings() throws Exception {
+    byte[] geopackageBytes =
+        extract(layerWegdeelSqlServer, GEOPACKAGE, "identificatie = 'G0344.9cbe9a54d127406087e76c102c6ddc45'");
+    Path tempFile = Files.createTempFile("tm-extract-", ".gpkg");
+    try {
+      Files.write(tempFile, geopackageBytes);
+      Set<String> columns = new HashSet<>();
+      try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + tempFile);
+          PreparedStatement statement = connection.prepareStatement("PRAGMA table_info(wegdeel)");
+          ResultSet resultSet = statement.executeQuery()) {
+        while (resultSet.next()) {
+          columns.add(resultSet.getString("name"));
+        }
+      }
+      assertTrue(columns.contains("identificatie"), "Expected identificatie column, columns: " + columns);
+      assertTrue(
+          columns.contains("tijdstipregistratie"),
+          "Expected tijdstipregistratie column, columns: " + columns);
+      assertFalse(
+          columns.contains("eindregistratie"),
+          "Hidden eindregistratie column should not be exported: " + columns);
+    } finally {
+      Files.deleteIfExists(tempFile);
+    }
+  }
+
+  /**
+   * Without the attributes parameter and a feature type without hidden attributes, single file formats created an
+   * output schema without attributes and the extract failed (HTM-2439).
+   */
+  @Test
+  void should_export_csv_without_attributes_for_feature_type_without_hidden_attributes() throws Exception {
+    final String header = new String(
+            extract(layerOsmPolygonPostgis, CSV, "osm_id = 299933716"), StandardCharsets.UTF_8)
+        .lines()
+        .findFirst()
+        .orElseThrow();
+    assertThat(header, containsString("osm_id"));
+    assertThat(header, containsString("way_area"));
+  }
+
+  /** Extract without the attributes parameter and return the downloaded file. */
+  private byte[] extract(String appLayerUrl, LayerExtractController.ExtractOutputFormat outputFormat, String filter)
+      throws Exception {
+    final String extractUrl = apiBasePath + appLayerUrl + extractPath + sseClientId;
+    mockMvc.perform(post(extractUrl)
+            .accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(extractUrl))
+            .with(csrf())
+            .param("outputFormat", outputFormat.getValue())
+            .param("filter", filter)
+            .acceptCharset(StandardCharsets.UTF_8)
+            .characterEncoding(StandardCharsets.UTF_8)
+            .contentType(MediaType.APPLICATION_FORM_URLENCODED))
+        .andExpect(status().isAccepted());
+
+    Awaitility.await().pollInterval(1, SECONDS).atMost(45, SECONDS).untilAsserted(() -> {
+      final String stream = sseResult.getResponse().getContentAsString();
+      assertThat(stream, not(containsString("extract-failed")));
+      assertThat(count_completed_messages(stream), greaterThanOrEqualTo(1));
     });
+
+    final String extractedDownloadId =
+        getDownloadId(getLastCompletedEventJson(sseResult.getResponse().getContentAsString()));
+    final String downloadUrl = apiBasePath + appLayerUrl + downloadPath + extractedDownloadId;
+    return mockMvc.perform(get(downloadUrl).with(setServletPath(downloadUrl)))
+        .andExpect(status().isOk())
+        .andReturn()
+        .getResponse()
+        .getContentAsByteArray();
   }
 
   /**
@@ -442,18 +527,21 @@ class LayerExtractControllerIntegrationTest extends SseParsingUtils {
           () -> assertEquals(
               14, sheet.getRow(0).getPhysicalNumberOfCells(), "Expected 14 columns in the header row"));
 
+      // Find columns by header name, the columns are in the configured attribute order
+      Map<String, Integer> columns = new HashMap<>();
+      sheet.getRow(0).forEach(cell -> columns.put(cell.getStringCellValue(), cell.getColumnIndex()));
       assertAll(
           "Check first data row",
           () -> assertEquals(
               CellType.NUMERIC,
-              sheet.getRow(1).getCell(0).getCellType(),
-              "Expected first cell in header to be numeric (with date format)"),
+              sheet.getRow(1).getCell(columns.get("creationdate")).getCellType(),
+              "Expected creationdate cell to be numeric (with date format)"),
           () -> assertEquals(
-              CellType.STRING,
-              sheet.getRow(1).getCell(1).getCellType(),
-              "Expected second cell in header to be a string"),
-          () -> assertEquals("geenWaarde", sheet.getRow(1).getCell(1).getStringCellValue()),
-          () -> assertEquals("G0344", sheet.getRow(1).getCell(2).getStringCellValue()));
+              "geenWaarde",
+              sheet.getRow(1).getCell(columns.get("plus_status")).getStringCellValue()),
+          () -> assertEquals(
+              "G0344",
+              sheet.getRow(1).getCell(columns.get("bronhouder")).getStringCellValue()));
     }
   }
 
