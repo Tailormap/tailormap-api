@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.lang.invoke.MethodHandles;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Locale;
@@ -26,9 +27,12 @@ import org.geotools.factory.CommonFactoryFinder;
 import org.geotools.util.factory.GeoTools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -130,7 +134,8 @@ public class AttachmentsController {
     }
 
     if (!validateMimeTypeAccept(
-        attachmentAttribute.getMimeType(), attachment.getFileName(), attachment.getMimeType())) {
+            attachmentAttribute.getMimeType(), attachment.getFileName(), attachment.getMimeType())
+        || !mimeTypeMatchesFileExtension(attachment.getFileName(), attachment.getMimeType())) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File type or extension not allowed");
     }
 
@@ -196,6 +201,42 @@ public class AttachmentsController {
       }
     }
     return false;
+  }
+
+  /**
+   * Defense in depth against stored XSS (HTM-2438): require the client-supplied MIME type to be consistent with the
+   * file extension. The accept list check matches on extension <em>or</em> MIME type, so on its own it lets a file
+   * named {@code evil.png} through while it declares an active content type such as {@code text/html}. Combined with
+   * inline serving that enabled script to run on the Tailormap origin.
+   *
+   * <p>The extension-to-type mapping and the client may disagree on aliases that differ only in their top-level type
+   * (for example {@code text/xml} versus {@code application/xml}), so a shared subtype is also treated as consistent.
+   *
+   * @param fileName the file name the expected MIME type is derived from
+   * @param mimeType the client-supplied MIME type
+   * @return {@code true} if the extension's known MIME type is compatible with, or shares its subtype with, the
+   *     supplied MIME type, or if the extension is unknown (the download is served with a sandbox CSP and nosniff
+   *     regardless); {@code false} on a mismatch
+   */
+  // Package-private for unit testing.
+  static boolean mimeTypeMatchesFileExtension(String fileName, String mimeType) {
+    MediaType fromExtension = MediaTypeFactory.getMediaType(fileName.toLowerCase(Locale.ENGLISH))
+        .orElse(null);
+    if (fromExtension == null) {
+      // Unknown or missing extension: we cannot derive an expected type, so we cannot prove a
+      // mismatch. Serving is hardened with sandbox + nosniff regardless.
+      return true;
+    }
+    final MediaType declared;
+    try {
+      declared = MediaType.parseMediaType(mimeType);
+    } catch (InvalidMediaTypeException e) {
+      return false;
+    }
+    // Compatible types, or a shared subtype (tolerates text/xml vs application/xml and similar
+    // aliases) are consistent; a genuine mismatch such as image/png vs text/html is not.
+    return fromExtension.isCompatibleWith(declared)
+        || fromExtension.getSubtype().equalsIgnoreCase(declared.getSubtype());
   }
 
   /**
@@ -290,9 +331,20 @@ public class AttachmentsController {
 
       return ResponseEntity.ok()
           .header(
-              "Content-Disposition",
-              "inline; filename=\""
-                  + attachmentWithBinary.attachmentMetadata().getFileName() + "\"")
+              HttpHeaders.CONTENT_DISPOSITION,
+              ContentDisposition.inline()
+                  .filename(
+                      attachmentWithBinary
+                          .attachmentMetadata()
+                          .getFileName(),
+                      StandardCharsets.UTF_8)
+                  .build()
+                  .toString())
+          // Prevent an uploaded SVG or HTML attachment from running script on the Tailormap origin
+          // when it is opened: sandbox forces an opaque origin and disables scripts, nosniff
+          // disables MIME sniffing. Keep this in sync with the upload validation. See HTM-2438.
+          .header("Content-Security-Policy", "sandbox")
+          .header("X-Content-Type-Options", "nosniff")
           .contentType(parseMediaTypeOrDefault(
               attachmentWithBinary.attachmentMetadata().getMimeType()))
           .body(attachmentData);

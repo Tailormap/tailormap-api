@@ -39,6 +39,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -199,6 +200,20 @@ class AttachmentsControllerIntegrationTest {
         .andExpect(jsonPath("$.message").value("Invalid MIME type \"not a mime type\""));
   }
 
+  @Test
+  @WithMockUser(
+      username = "tm-admin",
+      authorities = {ADMIN})
+  void add_attachment_with_mismatched_extension_and_mime_type() throws Exception {
+    // HTM-2438: a file named "evil.png" that declares an active content type must be rejected even
+    // though the ".png" extension matches the accept list.
+    addAttachmentWithMetadata("""
+{"attributeName":"bijlage","mimeType":"text/html","fileName":"evil.png","description":"x"}
+""")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message").value("File type or extension not allowed"));
+  }
+
   @Order(1)
   @Test
   @WithMockUser(
@@ -294,7 +309,15 @@ class AttachmentsControllerIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(content().contentType("image/svg+xml"))
         .andExpect(header().string("Content-Type", "image/svg+xml"))
-        .andExpect(header().string("Content-Disposition", "inline; filename=\"lichtpunt.svg\""))
+        // HTM-2438: served inline but hardened against active content (e.g. script in the SVG)
+        .andExpect(header().string(
+                "Content-Disposition",
+                ContentDisposition.inline()
+                    .filename("lichtpunt.svg", StandardCharsets.UTF_8)
+                    .build()
+                    .toString()))
+        .andExpect(header().string("Content-Security-Policy", "sandbox"))
+        .andExpect(header().string("X-Content-Type-Options", "nosniff"))
         .andExpect(content()
             .bytes(new ClassPathResource("test/lichtpunt.svg")
                 .getInputStream()
