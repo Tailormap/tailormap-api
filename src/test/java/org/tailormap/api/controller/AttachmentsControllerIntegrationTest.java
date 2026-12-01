@@ -199,6 +199,20 @@ class AttachmentsControllerIntegrationTest {
         .andExpect(jsonPath("$.message").value("Invalid MIME type \"not a mime type\""));
   }
 
+  @Test
+  @WithMockUser(
+      username = "tm-admin",
+      authorities = {ADMIN})
+  void add_attachment_with_mismatched_extension_and_mime_type() throws Exception {
+    // HTM-2438: a file named "evil.png" that declares an active content type must be rejected even
+    // though the ".png" extension matches the accept list.
+    addAttachmentWithMetadata("""
+{"attributeName":"bijlage","mimeType":"text/html","fileName":"evil.png","description":"x"}
+""")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message").value("File type or extension not allowed"));
+  }
+
   @Order(1)
   @Test
   @WithMockUser(
@@ -294,7 +308,10 @@ class AttachmentsControllerIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(content().contentType("image/svg+xml"))
         .andExpect(header().string("Content-Type", "image/svg+xml"))
-        .andExpect(header().string("Content-Disposition", "inline; filename=\"lichtpunt.svg\""))
+        // HTM-2438: served inline but hardened against active content (e.g. script in the SVG)
+        .andExpect(header().string("Content-Disposition", "inline; filename*=UTF-8''lichtpunt.svg"))
+        .andExpect(header().string("Content-Security-Policy", "sandbox"))
+        .andExpect(header().string("X-Content-Type-Options", "nosniff"))
         .andExpect(content()
             .bytes(new ClassPathResource("test/lichtpunt.svg")
                 .getInputStream()
