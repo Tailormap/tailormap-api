@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NoExpectContinueHttpClient.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Aggregate Test Coverage</a> &gt; <a href="index.source.html" class="el_package">org.tailormap.api.geotools.http</a> &gt; <span class="el_source">NoExpectContinueHttpClient.java</span></div><h1>NoExpectContinueHttpClient.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2026 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+package org.tailormap.api.geotools.http;
+
+import java.lang.reflect.Field;
+import org.apache.hc.client5.http.config.ConnectionConfig;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.geotools.http.commons.MultithreadedHttpClient;
+
+/**
+ * GeoTools {@link MultithreadedHttpClient} that doesn't send an {@code Expect: 100-continue} header with POST requests.
+ *
+ * &lt;p&gt;{@link MultithreadedHttpClient} enables the {@code Expect: 100-continue} handshake for all requests. With it, the
+ * Apache HttpClient sends a POST request without its body first and waits for a {@code 100 Continue} response before
+ * sending the body, or sends the body anyway after a timeout of 3 seconds. Some servers (for example the PDOK WFS
+ * services at {@code service.pdok.nl}) only send the {@code 100 Continue} response after receiving the body, so every
+ * POST request (WFS GetFeature, and DescribeFeatureType for WFS 1.1.0) takes at least 3 seconds. The handshake only
+ * avoids sending a large body that the server rejects based on the headers alone, which doesn't matter for the small
+ * XML request bodies GeoTools sends.
+ *
+ * &lt;p&gt;Also fixes {@link #setConnectTimeout(int)}: {@link MultithreadedHttpClient} (GeoTools 35.2) only replaces its
+ * connection config field, which the connection manager has already copied in the constructor, so the connect timeout
+ * always stays at the initial 30 seconds.
+ *
+ * &lt;p&gt;{@link MultithreadedHttpClient} doesn't allow changing its request configuration or accessing its connection
+ * manager, so this uses reflection. If that fails because of a changed GeoTools implementation, the constructor throws
+ * an exception, so this is caught by the unit test when upgrading GeoTools.
+ */
+public class NoExpectContinueHttpClient extends MultithreadedHttpClient {
+  private final Field connectionConfigField;
+  private final PoolingHttpClientConnectionManager connectionManager;
+
+  public NoExpectContinueHttpClient() {
+<span class="fc" id="L38">    super();</span>
+    try {
+<span class="fc" id="L40">      Field requestConfigField = getField(&quot;requestConfig&quot;);</span>
+<span class="fc" id="L41">      RequestConfig requestConfig = (RequestConfig) requestConfigField.get(this);</span>
+<span class="fc" id="L42">      requestConfigField.set(</span>
+          this,
+<span class="fc" id="L44">          RequestConfig.copy(requestConfig)</span>
+<span class="fc" id="L45">              .setExpectContinueEnabled(false)</span>
+<span class="fc" id="L46">              .build());</span>
+
+<span class="fc" id="L48">      connectionConfigField = getField(&quot;connectionConfig&quot;);</span>
+<span class="fc" id="L49">      connectionManager = (PoolingHttpClientConnectionManager)</span>
+<span class="fc" id="L50">          getField(&quot;connectionManager&quot;).get(this);</span>
+<span class="nc" id="L51">    } catch (ReflectiveOperationException | ClassCastException e) {</span>
+<span class="nc" id="L52">      throw new IllegalStateException(</span>
+<span class="nc" id="L53">          &quot;Can't change the configuration of &quot; + MultithreadedHttpClient.class.getName(), e);</span>
+<span class="fc" id="L54">    }</span>
+<span class="fc" id="L55">  }</span>
+
+  private static Field getField(String name) throws NoSuchFieldException {
+<span class="fc" id="L58">    Field field = MultithreadedHttpClient.class.getDeclaredField(name);</span>
+<span class="fc" id="L59">    field.setAccessible(true);</span>
+<span class="fc" id="L60">    return field;</span>
+  }
+
+  /** Sets the connect timeout in seconds, also for new connections of the connection manager. */
+  @Override
+  public void setConnectTimeout(int connectTimeout) {
+<span class="fc" id="L66">    super.setConnectTimeout(connectTimeout);</span>
+    try {
+<span class="fc" id="L68">      connectionManager.setDefaultConnectionConfig((ConnectionConfig) connectionConfigField.get(this));</span>
+<span class="nc" id="L69">    } catch (IllegalAccessException e) {</span>
+<span class="nc" id="L70">      throw new IllegalStateException(e);</span>
+<span class="fc" id="L71">    }</span>
+<span class="fc" id="L72">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
