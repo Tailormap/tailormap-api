@@ -60,6 +60,7 @@ class ApplicationHelperTest {
   ApplicationHelper applicationHelper;
 
   @Test
+  @SuppressWarnings("deprecation")
   void app_with_crs_rd() {
     Application a = new Application().setCrs("EPSG:28992");
     MapResponse mr = new MapResponse();
@@ -68,6 +69,8 @@ class ApplicationHelperTest {
     assertNotNull(crs);
     assertEquals("EPSG:28992", crs.getCode());
     assertEquals(StaticTestData.get("RDCrsWkt"), crs.getDefinition());
+    assertEquals(StaticTestData.get("RDCrsProj4js"), crs.getProj4js());
+
     assertEquals("m", crs.getUnit());
 
     // initial and max extent should be the CRS envelope
