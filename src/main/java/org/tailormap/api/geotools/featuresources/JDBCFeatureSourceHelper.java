@@ -96,6 +96,8 @@ public class JDBCFeatureSourceHelper extends FeatureSourceHelper {
       }
       case ORACLE -> {
         // No specific settings for Oracle
+        // We could set v$session.program, but the default JVM main class name (TailormapApiApplication) is good
+        // enough
       }
     }
 
