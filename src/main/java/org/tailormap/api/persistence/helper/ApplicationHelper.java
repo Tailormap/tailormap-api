@@ -28,6 +28,12 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.ObjectUtils;
 import org.gaul.modernizer_maven_annotations.SuppressModernizer;
 import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
+import org.geotools.api.referencing.crs.SingleCRS;
+import org.geotools.referencing.CRS;
+import org.geotools.referencing.datum.BursaWolfParameters;
+import org.geotools.referencing.datum.DefaultGeodeticDatum;
+import org.geotools.referencing.proj.PROJFormattable;
+import org.geotools.referencing.proj.PROJFormatter;
 import org.geotools.referencing.util.CRSUtilities;
 import org.geotools.referencing.wkt.Formattable;
 import org.slf4j.Logger;
@@ -153,9 +159,29 @@ public class ApplicationHelper {
       throw new IllegalArgumentException("Invalid CRS: " + a.getCrs());
     }
 
+    String definition = new PROJFormatter().toPROJ((PROJFormattable) gtCrs);
+
+    SingleCRS horizontalCrs = CRS.getHorizontalCRS(gtCrs);
+    if (horizontalCrs != null && horizontalCrs.getDatum() instanceof DefaultGeodeticDatum datum) {
+      BursaWolfParameters shift = datum.getBursaWolfParameters(DefaultGeodeticDatum.WGS84);
+      if (shift != null && !definition.contains("+towgs84=")) {
+        definition += " +towgs84="
+            + String.join(
+                ",",
+                Double.toString(shift.dx),
+                Double.toString(shift.dy),
+                Double.toString(shift.dz),
+                Double.toString(shift.ex),
+                Double.toString(shift.ey),
+                Double.toString(shift.ez),
+                Double.toString(shift.ppm));
+      }
+    }
+
     TMCoordinateReferenceSystem crs = new TMCoordinateReferenceSystem()
         .code(a.getCrs())
         .definition(((Formattable) gtCrs).toWKT(0))
+        .proj4js(definition)
         .bounds(GeoToolsHelper.fromCRS(gtCrs))
         .unit(Optional.ofNullable(CRSUtilities.getUnit(gtCrs.getCoordinateSystem()))
             .map(Objects::toString)
