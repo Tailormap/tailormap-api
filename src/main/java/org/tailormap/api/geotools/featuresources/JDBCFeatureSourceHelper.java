@@ -63,8 +63,24 @@ public class JDBCFeatureSourceHelper extends FeatureSourceHelper {
         params.put(PostgisNGDataStoreFactory.ESTIMATED_EXTENTS.key, true);
         if (!connectionOpts.contains("ApplicationName")) {
           connectionOpts = connectionOpts
-              + (connectionOpts.contains("?") ? "&amp;" : "?")
+              + (connectionOpts.contains("?") ? "&" : "?")
               + "ApplicationName=tailormap-api";
+        }
+        // Without this, the driver sends the application name with a "SET application_name" statement after
+        // connecting instead of in the startup packet: an extra round trip for every connection, and the
+        // "connection authorized" server log line doesn't show the application name.
+        if (!connectionOpts.contains("assumeMinServerVersion")) {
+          connectionOpts += (connectionOpts.endsWith("&") ? "" : "&") + "assumeMinServerVersion=9.0";
+        }
+        // The options are part of the database name: PostgisNGDataStoreFactory appends its own
+        // "?reWriteBatchedInserts=..." to it. Without a trailing "&" that becomes part of the value of the last
+        // option (for instance "tailormap-api?reWriteBatchedInserts=false" as application_name). With the
+        // trailing "&", it becomes an unknown parameter the driver ignores. That's no problem: we don't set the
+        // GeoTools reWriteBatchedInserts param, so its value is false, which is also the driver default. This
+        // works for no options in the feature source, options with or without ApplicationName, and options that
+        // already end with "&".
+        if (!connectionOpts.endsWith("&")) {
+          connectionOpts += "&";
         }
       }
       case SQLSERVER -> {
