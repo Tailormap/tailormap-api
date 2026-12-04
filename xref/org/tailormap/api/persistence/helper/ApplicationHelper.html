@@ -163,7 +163,7 @@
 <a class="jxr_linenumber" name="L155" href="#L155">155</a> 
 <a class="jxr_linenumber" name="L156" href="#L156">156</a>     TMCoordinateReferenceSystem crs = <strong class="jxr_keyword">new</strong> TMCoordinateReferenceSystem()
 <a class="jxr_linenumber" name="L157" href="#L157">157</a>         .code(a.getCrs())
-<a class="jxr_linenumber" name="L158" href="#L158">158</a>         .definition(((Formattable) gtCrs).toWKT(0))
+<a class="jxr_linenumber" name="L158" href="#L158">158</a>         .definition(((Formattable) gtCrs).toWKT(0, false))
 <a class="jxr_linenumber" name="L159" href="#L159">159</a>         .bounds(GeoToolsHelper.fromCRS(gtCrs))
 <a class="jxr_linenumber" name="L160" href="#L160">160</a>         .unit(Optional.ofNullable(CRSUtilities.getUnit(gtCrs.getCoordinateSystem()))
 <a class="jxr_linenumber" name="L161" href="#L161">161</a>             .map(Objects::toString)
