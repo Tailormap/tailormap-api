@@ -71,41 +71,59 @@
 <a class="jxr_linenumber" name="L63" href="#L63">63</a>          params.put(PostgisNGDataStoreFactory.ESTIMATED_EXTENTS.key, <strong class="jxr_keyword">true</strong>);
 <a class="jxr_linenumber" name="L64" href="#L64">64</a>          <strong class="jxr_keyword">if</strong> (!connectionOpts.contains(<span class="jxr_string">"ApplicationName"</span>)) {
 <a class="jxr_linenumber" name="L65" href="#L65">65</a>            connectionOpts = connectionOpts
-<a class="jxr_linenumber" name="L66" href="#L66">66</a>                + (connectionOpts.contains(<span class="jxr_string">"?"</span>) ? <span class="jxr_string">"&amp;amp;"</span> : <span class="jxr_string">"?"</span>)
+<a class="jxr_linenumber" name="L66" href="#L66">66</a>                + (connectionOpts.contains(<span class="jxr_string">"?"</span>) ? <span class="jxr_string">"&amp;"</span> : <span class="jxr_string">"?"</span>)
 <a class="jxr_linenumber" name="L67" href="#L67">67</a>                + <span class="jxr_string">"ApplicationName=tailormap-api"</span>;
 <a class="jxr_linenumber" name="L68" href="#L68">68</a>          }
-<a class="jxr_linenumber" name="L69" href="#L69">69</a>        }
-<a class="jxr_linenumber" name="L70" href="#L70">70</a>        <strong class="jxr_keyword">case</strong> SQLSERVER -&gt; {
-<a class="jxr_linenumber" name="L71" href="#L71">71</a>          <em class="jxr_comment">// use spatial index to estimate the extents</em>
-<a class="jxr_linenumber" name="L72" href="#L72">72</a>          params.put(SQLServerDataStoreFactory.ESTIMATED_EXTENTS.key, <strong class="jxr_keyword">true</strong>);
-<a class="jxr_linenumber" name="L73" href="#L73">73</a>          <em class="jxr_comment">// we need this for mssql to determine a feature type on an empty table</em>
-<a class="jxr_linenumber" name="L74" href="#L74">74</a>          params.put(GEOMETRY_METADATA_TABLE.key, <span class="jxr_string">"geometry_columns"</span>);
-<a class="jxr_linenumber" name="L75" href="#L75">75</a>          <strong class="jxr_keyword">if</strong> (!connectionOpts.contains(<span class="jxr_string">"applicationName"</span>)) {
-<a class="jxr_linenumber" name="L76" href="#L76">76</a>            <em class="jxr_comment">// see</em>
-<a class="jxr_linenumber" name="L77" href="#L77">77</a>            <em class="jxr_comment">// https://learn.microsoft.com/en-us/sql/connect/jdbc/building-the-connection-url?view=sql-server-ver16</em>
-<a class="jxr_linenumber" name="L78" href="#L78">78</a>            connectionOpts = connectionOpts + <span class="jxr_string">";applicationName=tailormap-api"</span>;
-<a class="jxr_linenumber" name="L79" href="#L79">79</a>          }
-<a class="jxr_linenumber" name="L80" href="#L80">80</a>        }
-<a class="jxr_linenumber" name="L81" href="#L81">81</a>        <strong class="jxr_keyword">case</strong> ORACLE -&gt; {
-<a class="jxr_linenumber" name="L82" href="#L82">82</a>          <em class="jxr_comment">// No specific settings for Oracle</em>
-<a class="jxr_linenumber" name="L83" href="#L83">83</a>        }
-<a class="jxr_linenumber" name="L84" href="#L84">84</a>      }
-<a class="jxr_linenumber" name="L85" href="#L85">85</a>  
-<a class="jxr_linenumber" name="L86" href="#L86">86</a>      params.put(DBTYPE.key, c.getDbtype().getValue());
-<a class="jxr_linenumber" name="L87" href="#L87">87</a>      params.put(HOST.key, c.getHost());
-<a class="jxr_linenumber" name="L88" href="#L88">88</a>      params.put(PORT.key, c.getPort() != <strong class="jxr_keyword">null</strong> ? c.getPort() : defaultPorts.get(c.getDbtype()));
-<a class="jxr_linenumber" name="L89" href="#L89">89</a>      params.put(DATABASE.key, c.getDatabase() + connectionOpts);
-<a class="jxr_linenumber" name="L90" href="#L90">90</a>      params.put(SCHEMA.key, c.getSchema());
-<a class="jxr_linenumber" name="L91" href="#L91">91</a>      params.put(USER.key, tmfs.getAuthentication().getUsername());
-<a class="jxr_linenumber" name="L92" href="#L92">92</a>      params.put(PASSWD.key, tmfs.getAuthentication().getPassword());
-<a class="jxr_linenumber" name="L93" href="#L93">93</a>      params.put(FETCHSIZE.key, c.getFetchSize());
-<a class="jxr_linenumber" name="L94" href="#L94">94</a>      params.put(EXPOSE_PK.key, <strong class="jxr_keyword">true</strong>);
-<a class="jxr_linenumber" name="L95" href="#L95">95</a>      params.put(PK_METADATA_TABLE.key, c.getPrimaryKeyMetadataTable());
-<a class="jxr_linenumber" name="L96" href="#L96">96</a>      params.put(MAXWAIT.key, timeout);
-<a class="jxr_linenumber" name="L97" href="#L97">97</a>  
-<a class="jxr_linenumber" name="L98" href="#L98">98</a>      <strong class="jxr_keyword">return</strong> openDatastore(params, PASSWD.key);
-<a class="jxr_linenumber" name="L99" href="#L99">99</a>    }
-<a class="jxr_linenumber" name="L100" href="#L100">100</a> }
+<a class="jxr_linenumber" name="L69" href="#L69">69</a>          <em class="jxr_comment">// Without this, the driver sends the application name with a "SET application_name" statement after</em>
+<a class="jxr_linenumber" name="L70" href="#L70">70</a>          <em class="jxr_comment">// connecting instead of in the startup packet: an extra round trip for every connection, and the</em>
+<a class="jxr_linenumber" name="L71" href="#L71">71</a>          <em class="jxr_comment">// "connection authorized" server log line doesn't show the application name.</em>
+<a class="jxr_linenumber" name="L72" href="#L72">72</a>          <strong class="jxr_keyword">if</strong> (!connectionOpts.contains(<span class="jxr_string">"assumeMinServerVersion"</span>)) {
+<a class="jxr_linenumber" name="L73" href="#L73">73</a>            connectionOpts += (connectionOpts.endsWith(<span class="jxr_string">"&amp;"</span>) ? <span class="jxr_string">""</span> : <span class="jxr_string">"&amp;"</span>) + <span class="jxr_string">"assumeMinServerVersion=9.0"</span>;
+<a class="jxr_linenumber" name="L74" href="#L74">74</a>          }
+<a class="jxr_linenumber" name="L75" href="#L75">75</a>          <em class="jxr_comment">// The options are part of the database name: PostgisNGDataStoreFactory appends its own</em>
+<a class="jxr_linenumber" name="L76" href="#L76">76</a>          <em class="jxr_comment">// "?reWriteBatchedInserts=..." to it. Without a trailing "&amp;" that becomes part of the value of the last</em>
+<a class="jxr_linenumber" name="L77" href="#L77">77</a>          <em class="jxr_comment">// option (for instance "tailormap-api?reWriteBatchedInserts=false" as application_name). With the</em>
+<a class="jxr_linenumber" name="L78" href="#L78">78</a>          <em class="jxr_comment">// trailing "&amp;", it becomes an unknown parameter the driver ignores. That's no problem: we don't set the</em>
+<a class="jxr_linenumber" name="L79" href="#L79">79</a>          <em class="jxr_comment">// GeoTools reWriteBatchedInserts param, so its value is false, which is also the driver default. This</em>
+<a class="jxr_linenumber" name="L80" href="#L80">80</a>          <em class="jxr_comment">// works for no options in the feature source, options with or without ApplicationName, and options that</em>
+<a class="jxr_linenumber" name="L81" href="#L81">81</a>          <em class="jxr_comment">// already end with "&amp;".</em>
+<a class="jxr_linenumber" name="L82" href="#L82">82</a>          <strong class="jxr_keyword">if</strong> (!connectionOpts.endsWith(<span class="jxr_string">"&amp;"</span>)) {
+<a class="jxr_linenumber" name="L83" href="#L83">83</a>            connectionOpts += <span class="jxr_string">"&amp;"</span>;
+<a class="jxr_linenumber" name="L84" href="#L84">84</a>          }
+<a class="jxr_linenumber" name="L85" href="#L85">85</a>        }
+<a class="jxr_linenumber" name="L86" href="#L86">86</a>        <strong class="jxr_keyword">case</strong> SQLSERVER -&gt; {
+<a class="jxr_linenumber" name="L87" href="#L87">87</a>          <em class="jxr_comment">// use spatial index to estimate the extents</em>
+<a class="jxr_linenumber" name="L88" href="#L88">88</a>          params.put(SQLServerDataStoreFactory.ESTIMATED_EXTENTS.key, <strong class="jxr_keyword">true</strong>);
+<a class="jxr_linenumber" name="L89" href="#L89">89</a>          <em class="jxr_comment">// we need this for mssql to determine a feature type on an empty table</em>
+<a class="jxr_linenumber" name="L90" href="#L90">90</a>          params.put(GEOMETRY_METADATA_TABLE.key, <span class="jxr_string">"geometry_columns"</span>);
+<a class="jxr_linenumber" name="L91" href="#L91">91</a>          <strong class="jxr_keyword">if</strong> (!connectionOpts.contains(<span class="jxr_string">"applicationName"</span>)) {
+<a class="jxr_linenumber" name="L92" href="#L92">92</a>            <em class="jxr_comment">// see</em>
+<a class="jxr_linenumber" name="L93" href="#L93">93</a>            <em class="jxr_comment">// https://learn.microsoft.com/en-us/sql/connect/jdbc/building-the-connection-url?view=sql-server-ver16</em>
+<a class="jxr_linenumber" name="L94" href="#L94">94</a>            connectionOpts = connectionOpts + <span class="jxr_string">";applicationName=tailormap-api"</span>;
+<a class="jxr_linenumber" name="L95" href="#L95">95</a>          }
+<a class="jxr_linenumber" name="L96" href="#L96">96</a>        }
+<a class="jxr_linenumber" name="L97" href="#L97">97</a>        <strong class="jxr_keyword">case</strong> ORACLE -&gt; {
+<a class="jxr_linenumber" name="L98" href="#L98">98</a>          <em class="jxr_comment">// No specific settings for Oracle</em>
+<a class="jxr_linenumber" name="L99" href="#L99">99</a>          <em class="jxr_comment">// We could set v$session.program, but the default JVM main class name (TailormapApiApplication) is good</em>
+<a class="jxr_linenumber" name="L100" href="#L100">100</a>         <em class="jxr_comment">// enough</em>
+<a class="jxr_linenumber" name="L101" href="#L101">101</a>       }
+<a class="jxr_linenumber" name="L102" href="#L102">102</a>     }
+<a class="jxr_linenumber" name="L103" href="#L103">103</a> 
+<a class="jxr_linenumber" name="L104" href="#L104">104</a>     params.put(DBTYPE.key, c.getDbtype().getValue());
+<a class="jxr_linenumber" name="L105" href="#L105">105</a>     params.put(HOST.key, c.getHost());
+<a class="jxr_linenumber" name="L106" href="#L106">106</a>     params.put(PORT.key, c.getPort() != <strong class="jxr_keyword">null</strong> ? c.getPort() : defaultPorts.get(c.getDbtype()));
+<a class="jxr_linenumber" name="L107" href="#L107">107</a>     params.put(DATABASE.key, c.getDatabase() + connectionOpts);
+<a class="jxr_linenumber" name="L108" href="#L108">108</a>     params.put(SCHEMA.key, c.getSchema());
+<a class="jxr_linenumber" name="L109" href="#L109">109</a>     params.put(USER.key, tmfs.getAuthentication().getUsername());
+<a class="jxr_linenumber" name="L110" href="#L110">110</a>     params.put(PASSWD.key, tmfs.getAuthentication().getPassword());
+<a class="jxr_linenumber" name="L111" href="#L111">111</a>     params.put(FETCHSIZE.key, c.getFetchSize());
+<a class="jxr_linenumber" name="L112" href="#L112">112</a>     params.put(EXPOSE_PK.key, <strong class="jxr_keyword">true</strong>);
+<a class="jxr_linenumber" name="L113" href="#L113">113</a>     params.put(PK_METADATA_TABLE.key, c.getPrimaryKeyMetadataTable());
+<a class="jxr_linenumber" name="L114" href="#L114">114</a>     params.put(MAXWAIT.key, timeout);
+<a class="jxr_linenumber" name="L115" href="#L115">115</a> 
+<a class="jxr_linenumber" name="L116" href="#L116">116</a>     <strong class="jxr_keyword">return</strong> openDatastore(params, PASSWD.key);
+<a class="jxr_linenumber" name="L117" href="#L117">117</a>   }
+<a class="jxr_linenumber" name="L118" href="#L118">118</a> }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>
