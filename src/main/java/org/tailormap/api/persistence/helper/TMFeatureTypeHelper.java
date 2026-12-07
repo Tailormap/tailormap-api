@@ -12,6 +12,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -24,6 +25,7 @@ import org.tailormap.api.persistence.json.AppLayerSettings;
 import org.tailormap.api.persistence.json.AppTreeLayerNode;
 import org.tailormap.api.persistence.json.AttachmentAttributeType;
 import org.tailormap.api.persistence.json.AttributeSettings;
+import org.tailormap.api.persistence.json.CombinationList;
 import org.tailormap.api.persistence.json.TMAttributeDescriptor;
 
 @Service
@@ -154,6 +156,27 @@ public class TMFeatureTypeHelper {
     return getNonHiddenAttributes(featureType, appLayerSettings).stream()
         .map(TMAttributeDescriptor::getName)
         .collect(Collectors.toSet());
+  }
+
+  /**
+   * Get the combination lists of which all attributes are visible for the app layer: not hidden in the feature type
+   * or app layer settings, and still in the feature type. All attributes of a combination list should have the same
+   * visibility; this makes sure values of hidden attributes never reach the viewer.
+   *
+   * @param featureType The feature type
+   * @param appLayerSettings The app layer settings
+   * @return The visible combination lists, in the configured order
+   */
+  public static List<CombinationList> getVisibleCombinationLists(
+      @NotNull TMFeatureType featureType, @NotNull AppLayerSettings appLayerSettings) {
+    List<CombinationList> combinationLists = featureType.getSettings().getCombinationLists();
+    if (combinationLists == null || combinationLists.isEmpty()) {
+      return List.of();
+    }
+    Set<String> visibleAttributes = getNonHiddenAttributeNames(featureType, appLayerSettings);
+    return combinationLists.stream()
+        .filter(combinationList -> visibleAttributes.containsAll(combinationList.getAttributes()))
+        .toList();
   }
 
   public Set<@Valid AttachmentAttributeType> getAttachmentAttributesWithMaxFileUploadSize(TMFeatureType featureType) {

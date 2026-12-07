@@ -587,6 +587,31 @@ components:
           type: boolean
           default: false
 
+    CombinationList:
+      description: |
+        Allowed combinations of values of two or more attributes of a feature type. Each row is one valid combination.
+        An attribute can be in more than one combination list. Values are compared as strings and an empty value always
+        matches.
+      type: object
+      required:
+        - attributes
+        - rows
+      properties:
+        attributes:
+          description: |
+            Attribute names, the columns of the rows. Forms fill them in this order. No two combination lists of a
+            feature type have the same set of attributes.
+          type: array
+          items:
+            type: string
+        rows:
+          description: Each row has a non-empty value for every attribute, in the order of attributes.
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+
     HiddenLayerFunctionality:
       description: Functionality that should be hidden for a layer in the UI. The functionality is still available in the backend, so not a "security" setting.
       type: array
