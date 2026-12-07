@@ -10,6 +10,7 @@ import static ch.rasc.sse.eventbus.SseEvent.DEFAULT_EVENT;
 import ch.rasc.sse.eventbus.SseEvent;
 import ch.rasc.sse.eventbus.SseEventBus;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -24,13 +25,17 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.geotools.api.data.ServiceInfo;
 import org.geotools.data.ows.AbstractOpenWebService;
 import org.geotools.data.ows.Capabilities;
 import org.geotools.data.ows.OperationType;
+import org.geotools.http.HTTPClient;
 import org.geotools.http.HTTPClientFinder;
+import org.geotools.http.HTTPResponse;
 import org.geotools.ows.ServiceException;
 import org.geotools.ows.wms.Layer;
 import org.geotools.ows.wms.WMSCapabilities;
@@ -61,6 +66,7 @@ import org.tailormap.api.persistence.json.TMServiceInfo;
 import org.tailormap.api.persistence.json.WMSStyle;
 import org.tailormap.api.viewer.model.Service.ServerTypeEnum;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 @Service
@@ -70,6 +76,15 @@ public class GeoServiceHelper implements CapabilitiesLoadingProgressReporting {
   private final TailormapConfig tailormapConfig;
   private final SseEventBus eventBus;
   private final JsonMapper mapper;
+
+  /**
+   * The forms of an EPSG CRS that can be in an OGC API tileset: an OGC CRS URI
+   * ({@code http://www.opengis.net/def/crs/EPSG/0/28992}), a URN ({@code urn:ogc:def:crs:EPSG::28992}, possibly with
+   * a version) or a code ({@code EPSG:28992}).
+   */
+  private static final Pattern OGC_API_EPSG_CRS_PATTERN = Pattern.compile(
+      "^(?:https?://www\\.opengis\\.net/def/crs/EPSG/[^/]+/|urn:ogc:def:crs:EPSG:[^:]*:|EPSG:)(\\d+)$",
+      Pattern.CASE_INSENSITIVE);
 
   public GeoServiceHelper(TailormapConfig tailormapConfig, SseEventBus eventBus, JsonMapper mapper) {
     this.tailormapConfig = tailormapConfig;
@@ -142,6 +157,12 @@ public class GeoServiceHelper implements CapabilitiesLoadingProgressReporting {
       return geoService;
     }
 
+    if (geoService.getProtocol() == GeoServiceProtocol.OGCAPITILES) {
+      // Before the client below is created, because that one sends the login details of the service
+      loadOgcApiTilesCapabilities(geoService, event, startedAt);
+      return geoService;
+    }
+
     ResponseTeeingHTTPClient client = new ResponseTeeingHTTPClient(
         HTTPClientFinder.createClient(), null, Set.of("Access-Control-Allow-Origin"));
 
@@ -151,11 +172,7 @@ public class GeoServiceHelper implements CapabilitiesLoadingProgressReporting {
       client.setPassword(auth.getPassword());
     }
 
-    // tailormap-api.timeout is in milliseconds, the GeoTools HTTPClient timeouts are in seconds
-    int timeoutSeconds = Math.max(1, Math.round(this.tailormapConfig.getTimeout() / 1000f));
-    client.setReadTimeout(timeoutSeconds);
-    client.setConnectTimeout(timeoutSeconds);
-    client.setTryGzip(true);
+    setTimeoutsAndGzip(client);
 
     logger.info(
         "Get capabilities for {} {} from URL {}",
@@ -208,6 +225,142 @@ public class GeoServiceHelper implements CapabilitiesLoadingProgressReporting {
         .crs(Set.of(geoService.getSettings().getXyzCrs()))
         .virtual(false)
         .queryable(false)));
+  }
+
+  private void setTimeoutsAndGzip(HTTPClient client) {
+    // tailormap-api.timeout is in milliseconds, the GeoTools HTTPClient timeouts are in seconds
+    int timeoutSeconds = Math.max(1, Math.round(this.tailormapConfig.getTimeout() / 1000f));
+    client.setReadTimeout(timeoutSeconds);
+    client.setConnectTimeout(timeoutSeconds);
+    client.setTryGzip(true);
+  }
+
+  /**
+   * Load the CRS of an OGC API - Tiles tileset and set a single layer with that CRS. The service URL is the URL of a
+   * tileset. Only the {@code crs} property is read, nothing else is stored. The service login details are not sent,
+   * because the viewer loads the tileset and tiles directly from the service.
+   */
+  private void loadOgcApiTilesCapabilities(GeoService geoService, CapabilitiesLoadingEvent event, Instant startedAt)
+      throws IOException, URISyntaxException {
+
+    logger.info(
+        "Get OGC API - Tiles tileset for {} from URL {}",
+        geoService.getId() == null ? "(new)" : "id " + geoService.getId(),
+        geoService.getUrl());
+    reportCapabilitiesLoadingProgress(event.message("Getting OGC API - Tiles tileset for " + event.getTitle()));
+
+    HTTPClient client = HTTPClientFinder.createClient();
+    setTimeoutsAndGzip(client);
+
+    JsonNode tileset;
+    HTTPResponse response = null;
+    try {
+      response = client.get(
+          new URI(geoService.getUrl()).toURL(), Map.of("Accept", MediaType.APPLICATION_JSON_VALUE));
+      try (InputStream in = response.getResponseStream()) {
+        tileset = mapper.readTree(in);
+      }
+    } catch (JacksonException e) {
+      throw new IOException("Not an OGC API - Tiles tileset: the response is not JSON", e);
+    } catch (IOException e) {
+      throw new IOException("Error loading OGC API - Tiles tileset: " + e, e);
+    } finally {
+      if (response != null) {
+        response.dispose();
+      }
+    }
+
+    if (tileset == null || !tileset.isObject()) {
+      throw new IOException("Not an OGC API - Tiles tileset: the response is not a JSON object");
+    }
+
+    if (tileset.path("tilesets").isArray()) {
+      throw new IOException(getOgcApiTilesetListMessage(tileset.get("tilesets")));
+    }
+
+    String crs = getOgcApiTilesetCrs(tileset.get("crs"));
+    if (crs == null) {
+      throw new IOException("Not an OGC API - Tiles tileset: no crs property with a URI");
+    }
+    String epsgCode = toEpsgCode(crs);
+    if (epsgCode == null) {
+      throw new IOException("Unsupported CRS in OGC API - Tiles tileset, only EPSG CRSes are supported: " + crs);
+    }
+
+    geoService.setLayers(List.of(new GeoServiceLayer()
+        .id("0")
+        .root(true)
+        .name("ogcapitiles")
+        .title(StringUtils.isNotBlank(geoService.getTitle()) ? geoService.getTitle() : geoService.getUrl())
+        .crs(Set.of(epsgCode))
+        .virtual(false)
+        .queryable(false)));
+
+    logger.info("Loaded OGC API - Tiles tileset with CRS {} ({})", epsgCode, crs);
+    reportCapabilitiesLoadingProgress(event.message("Finished loading OGC API - Tiles tileset in "
+            + (Instant.now().toEpochMilli() - startedAt.toEpochMilli()) + " ms")
+        .progress(1));
+  }
+
+  /**
+   * Get the CRS URI from the {@code crs} property of a tileset, which is a URI string or an object with a {@code uri}
+   * (or a {@code wkt}, which is not supported).
+   */
+  private static String getOgcApiTilesetCrs(JsonNode crsNode) {
+    if (crsNode == null) {
+      return null;
+    }
+    if (crsNode.isString()) {
+      return crsNode.stringValue();
+    }
+    if (crsNode.isObject() && crsNode.path("uri").isString()) {
+      return crsNode.get("uri").stringValue();
+    }
+    return null;
+  }
+
+  /**
+   * Get the error message for a tileset list ({@code {datasetAPI}/tiles} or {@code {datasetAPI}/map/tiles}) instead
+   * of a tileset, with the URLs of the tilesets in the list.
+   */
+  private static String getOgcApiTilesetListMessage(JsonNode tilesets) {
+    List<String> urls = new ArrayList<>();
+    for (JsonNode tilesetLink : tilesets) {
+      for (JsonNode link : tilesetLink.path("links")) {
+        if (link.path("rel").isString()
+            && "self".equals(link.get("rel").stringValue())
+            && link.path("href").isString()) {
+          urls.add(link.get("href").stringValue());
+        }
+      }
+    }
+    String message = "Not an OGC API - Tiles tileset but a list of tilesets";
+    return urls.isEmpty()
+        ? message
+        : message + ", use the URL of one of these tilesets: " + String.join(", ", urls);
+  }
+
+  /**
+   * Convert an EPSG CRS from an OGC API (a URI such as {@code http://www.opengis.net/def/crs/EPSG/0/28992}, a URN
+   * such as {@code urn:ogc:def:crs:EPSG::28992} or a code such as {@code EPSG:28992}) to an {@code EPSG:xxxx} code.
+   * The GeoServer Web Mercator gridset code {@code EPSG:900913} becomes {@code EPSG:3857}.
+   *
+   * @param crs the CRS from the OGC API
+   * @return the EPSG code, or null if the CRS is not an EPSG CRS in a supported form
+   */
+  public static String toEpsgCode(String crs) {
+    if (crs == null) {
+      return null;
+    }
+    Matcher matcher = OGC_API_EPSG_CRS_PATTERN.matcher(crs.trim());
+    if (!matcher.matches()) {
+      return null;
+    }
+    String code = matcher.group(1);
+    if ("900913".equals(code)) {
+      code = "3857";
+    }
+    return "EPSG:" + code;
   }
 
   private static void set3DTilesCapabilities(GeoService geoService) {

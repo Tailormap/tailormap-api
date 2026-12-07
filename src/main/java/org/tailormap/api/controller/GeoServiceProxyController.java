@@ -272,6 +272,12 @@ public class GeoServiceProxyController {
       throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "XYZ proxying not implemented");
     }
 
+    // Check the protocol of the service and not the protocol from the request path, so legend requests are refused
+    // too
+    if (service.getProtocol() == GeoServiceProtocol.OGCAPITILES) {
+      throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "OGC API - Tiles proxying not implemented");
+    }
+
     if (!(service.getProtocol().equals(protocol) || GeoServiceProtocol.LEGEND.equals(protocol))) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid proxy protocol: " + protocol);
     }

@@ -261,4 +261,69 @@ class GeoServiceAdminControllerIntegrationTest {
           .andExpect(jsonPath("$.serviceCapabilities.corsAllowOrigin").value("https://my-origin"));
     }
   }
+
+  @Test
+  @WithMockUser(
+      username = "admin",
+      authorities = {Group.ADMIN})
+  void create_ogc_api_tiles_service() throws Exception {
+    MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(context).build(); // Required for Spring Data Rest APIs
+
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(new MockResponse.Builder()
+          .headers(new Headers(new String[] {"Content-Type", "application/json"}))
+          .body("""
+{"dataType": "map", "crs": "http://www.opengis.net/def/crs/EPSG/0/28992", "links": []}
+""")
+          .build());
+      server.start();
+
+      String url = server.url("/collections/test/map/tiles/NetherlandsRDNewQuad")
+          .toString();
+
+      // Saving also writes a row in the history table, which needs the protocol in its check constraint
+      MvcResult result = mockMvc.perform(post(adminBasePath + "/geo-services/new")
+              .param("catalogNodeId", "GeoServiceAdminController")
+              .contentType(MediaType.APPLICATION_JSON)
+              .content(json(Map.of("protocol", "ogcapitiles", "title", "test tiles", "url", url))))
+          .andExpect(status().isCreated())
+          .andReturn();
+
+      assertNotNull(result.getResponse().getRedirectedUrl());
+
+      mockMvc.perform(get(result.getResponse().getRedirectedUrl()).accept(MediaType.APPLICATION_JSON))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.protocol").value("ogcapitiles"))
+          .andExpect(jsonPath("$.layers.length()").value(1))
+          .andExpect(jsonPath("$.layers[0].name").value("ogcapitiles"))
+          .andExpect(jsonPath("$.layers[0].title").value("test tiles"))
+          .andExpect(jsonPath("$.layers[0].crs[0]").value("EPSG:28992"));
+    }
+  }
+
+  @Test
+  @WithMockUser(
+      username = "admin",
+      authorities = {Group.ADMIN})
+  void create_ogc_api_tiles_service_not_a_tileset() throws Exception {
+    MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(context).build(); // Required for Spring Data Rest APIs
+
+    try (MockWebServer server = new MockWebServer()) {
+      server.enqueue(new MockResponse.Builder()
+          .headers(new Headers(new String[] {"Content-Type", "application/json"}))
+          .body("{\"title\": \"A landing page\", \"links\": []}")
+          .build());
+      server.start();
+
+      String url = server.url("/ogc/tiles/v1").toString();
+
+      mockMvc.perform(post(adminBasePath + "/geo-services/new")
+              .param("catalogNodeId", "GeoServiceAdminController")
+              .contentType(MediaType.APPLICATION_JSON)
+              .content(json(Map.of("protocol", "ogcapitiles", "title", "test tiles", "url", url))))
+          .andExpect(status().isInternalServerError())
+          .andExpect(
+              jsonPath("$.message").value("Not an OGC API - Tiles tileset: no crs property with a URI"));
+    }
+  }
 }

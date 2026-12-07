@@ -35,6 +35,7 @@ components:
         - xyz
         - tiles3d
         - quantizedmesh
+        - ogcapitiles
         - legend
       # force the enum variable names to be uppercase without underscores
       # see:
@@ -46,6 +47,7 @@ components:
         - XYZ
         - TILES3D
         - QUANTIZEDMESH
+        - OGCAPITILES
         - LEGEND
 
     TileLayerHiDpiMode:

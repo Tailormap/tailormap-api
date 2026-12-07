@@ -315,7 +315,12 @@ public class GeoService extends AuditMetadata {
     Service s = new Service()
         .id(this.id)
         .title(this.title)
-        .url(Boolean.TRUE.equals(this.getSettings().getUseProxy()) ? null : this.url)
+        // OGC API - Tiles is never proxied, see ApplicationHelper
+        .url(
+            Boolean.TRUE.equals(this.getSettings().getUseProxy())
+                    && this.protocol != GeoServiceProtocol.OGCAPITILES
+                ? null
+                : this.url)
         .protocol(this.protocol)
         .serverType(getResolvedServerType());
 

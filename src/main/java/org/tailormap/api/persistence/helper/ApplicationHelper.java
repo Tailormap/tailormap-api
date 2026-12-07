@@ -9,6 +9,7 @@ import static java.util.stream.Collectors.toSet;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.tailormap.api.persistence.helper.GeoServiceHelper.getWmsRequest;
 import static org.tailormap.api.persistence.json.GeoServiceProtocol.LEGEND;
+import static org.tailormap.api.persistence.json.GeoServiceProtocol.OGCAPITILES;
 import static org.tailormap.api.persistence.json.GeoServiceProtocol.QUANTIZEDMESH;
 import static org.tailormap.api.persistence.json.GeoServiceProtocol.TILES3D;
 import static org.tailormap.api.persistence.json.GeoServiceProtocol.XYZ;
@@ -424,7 +425,10 @@ public class ApplicationHelper {
 
       TMFeatureType tmft = service.findFeatureTypeForLayer(serviceLayer, featureSourceRepository);
 
-      boolean proxied = service.getSettings().getUseProxy();
+      // OGC API - Tiles layers are always loaded directly from the service by the viewer, proxying is not
+      // supported
+      boolean proxied = service.getProtocol() != OGCAPITILES
+          && service.getSettings().getUseProxy();
 
       String legendImageUrl = serviceLayerSettings.getLegendImageId();
       AppLayer.LegendTypeEnum legendType = AppLayer.LegendTypeEnum.STATIC;
@@ -566,7 +570,10 @@ public class ApplicationHelper {
       if (service.getProtocol() == XYZ) {
         return DEFAULT_WEB_MERCATOR_CRS.equals(service.getSettings().getXyzCrs());
       }
-      if (service.getProtocol() == TILES3D || service.getProtocol() == QUANTIZEDMESH) {
+      if (service.getProtocol() == TILES3D
+          || service.getProtocol() == QUANTIZEDMESH
+          || service.getProtocol() == OGCAPITILES) {
+        // OGC API - Tiles: the tileset has a single CRS, 3D has not been tested yet
         return false;
       }
       if (hiDpiSubstituteLayer != null) {

@@ -46,6 +46,7 @@ import org.tailormap.api.persistence.Application;
 import org.tailormap.api.persistence.GeoService;
 import org.tailormap.api.persistence.TMFeatureType;
 import org.tailormap.api.persistence.json.AppLayerSettings;
+import org.tailormap.api.persistence.json.AppTreeLayerNode;
 import org.tailormap.api.persistence.json.FeatureTypeSettings;
 import org.tailormap.api.persistence.json.GeoServiceLayer;
 import org.tailormap.api.persistence.json.GeoServiceLayerSettings;
@@ -1060,5 +1061,28 @@ class GeoServiceProxyControllerTest {
         "https://example.com:8443/geoserver/wms",
         GeoServiceProxyController.withoutUserInfoAndQuery(
             URI.create("https://user:pass@example.com:8443/geoserver/wms?apikey=secret#frag")));
+  }
+
+  @Test
+  void ogc_api_tiles_proxy_refused() {
+    GeoService ogcApiTilesService = new GeoService()
+        .setProtocol(GeoServiceProtocol.OGCAPITILES)
+        .setUrl("https://example.com/collections/test/map/tiles/NetherlandsRDNewQuad")
+        .setSettings(new GeoServiceSettings().useProxy(true));
+    GeoServiceLayer ogcApiTilesLayer = new GeoServiceLayer().name("ogcapitiles");
+
+    // Also the legend proxy, which checks the service protocol and not the protocol from the request path
+    for (GeoServiceProtocol protocol : List.of(GeoServiceProtocol.OGCAPITILES, GeoServiceProtocol.LEGEND)) {
+      ResponseStatusException e = assertThrows(
+          ResponseStatusException.class,
+          () -> controller.proxy(
+              new Application(),
+              new AppTreeLayerNode(),
+              ogcApiTilesService,
+              ogcApiTilesLayer,
+              protocol,
+              new MockHttpServletRequest()));
+      assertEquals(HttpStatus.NOT_IMPLEMENTED, e.getStatusCode(), "protocol " + protocol);
+    }
   }
 }
