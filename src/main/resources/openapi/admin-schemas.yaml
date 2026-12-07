@@ -169,3 +169,112 @@ components:
           description: 'Error message if the task failed. Check the status field of the search index.'
           type: string
           nullable: true
+
+    CrsInfo:
+      description: 'Summary of a coordinate reference system (CRS) known to GeoTools.'
+      type: object
+      required:
+        - code
+        - name
+        - type
+      properties:
+        code:
+          description: 'The CRS identifier.'
+          type: string
+          example: 'EPSG:3447'
+        name:
+          description: 'The name of the CRS.'
+          type: string
+          example: 'ETRS89 / Belgian Lambert 2005'
+        type:
+          description: 'The type of the CRS.'
+          type: string
+          enum: [ 'projected', 'geographic' ]
+          example: 'projected'
+        unit:
+          description: 'The unit if all axes use the same unit, null otherwise.'
+          type: string
+          nullable: true
+          example: 'm'
+        areaOfUse:
+          description: 'Description of the area where this CRS is valid.'
+          type: string
+          nullable: true
+          example: 'Belgium - onshore.'
+
+    CrsPage:
+      description: 'A page of coordinate reference systems, matching a filter.'
+      type: object
+      required:
+        - total
+        - page
+        - size
+        - items
+      properties:
+        total:
+          description: 'Total number of CRSes matching the filter.'
+          type: integer
+          format: int32
+        page:
+          description: 'Zero-based page number.'
+          type: integer
+          format: int32
+        size:
+          description: 'Requested page size.'
+          type: integer
+          format: int32
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrsInfo'
+
+    CrsDetails:
+      description: 'Details of a coordinate reference system (CRS) known to GeoTools.'
+      type: object
+      required:
+        - code
+        - name
+        - type
+        - definition
+        - hasDatumShift
+      properties:
+        code:
+          description: 'The CRS identifier.'
+          type: string
+          example: 'EPSG:3447'
+        name:
+          description: 'The name of the CRS.'
+          type: string
+          example: 'ETRS89 / Belgian Lambert 2005'
+        type:
+          description: 'The type of the CRS.'
+          type: string
+          enum: [ 'projected', 'geographic' ]
+          example: 'projected'
+        unit:
+          description: 'The unit if all axes use the same unit, null otherwise.'
+          type: string
+          nullable: true
+          example: 'm'
+        areaOfUse:
+          description: 'Description of the area where this CRS is valid.'
+          type: string
+          nullable: true
+          example: 'Belgium - onshore.'
+        bounds:
+          description: 'Area of validity in CRS units, with x as easting/longitude and y as northing/latitude.'
+          nullable: true
+          $ref: './common-schemas.yaml#/components/schemas/Bounds'
+        wgs84Bounds:
+          description: 'Area of validity in WGS84 longitude/latitude degrees.'
+          nullable: true
+          $ref: './common-schemas.yaml#/components/schemas/Bounds'
+        definition:
+          description: 'CRS definition in WKT format (lenient WKT1, including TOWGS84 where available).'
+          type: string
+        hasDatumShift:
+          description: >-
+            Whether the CRS can be transformed to WGS84 without a grid: true when the datum is WGS84 or the definition
+            includes TOWGS84 parameters. When false, coordinates may be off by tens to hundreds of meters in a
+            client-side (proj4js) transformation to WGS84 or web mercator.
+          type: boolean

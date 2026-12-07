@@ -1168,6 +1168,8 @@ SPDX-License-Identifier: MIT
                             <generatorName>spring</generatorName>
                             <modelPackage>org.tailormap.api.admin.model</modelPackage>
                             <library>spring-boot</library>
+                            <importMappings>Bounds=org.tailormap.api.persistence.json.Bounds</importMappings>
+                            <ignoreFileOverride>${project.basedir}/src/main/resources/openapi/common-schemas-openapi-ignore</ignoreFileOverride>
                             <configOptions>
                                 <dateLibrary>java8</dateLibrary>
                                 <hideGenerationTimestamp>true</hideGenerationTimestamp>
