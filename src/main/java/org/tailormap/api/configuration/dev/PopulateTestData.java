@@ -2059,11 +2059,42 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
   }
 
   private void createConfigurationTestData() throws JacksonException {
+    JsonMapper jsonMapper = new JsonMapper();
     Configuration config = new Configuration();
     config.setKey("test");
     config.setAvailableForViewer(true);
     config.setValue("test value");
-    config.setJsonValue(new JsonMapper().readTree("{ \"someProperty\": 1, \"nestedObject\": { \"num\": 42 } }"));
+    config.setJsonValue(jsonMapper.readTree("{ \"someProperty\": 1, \"nestedObject\": { \"num\": 42 } }"));
+    configurationRepository.save(config);
+
+    config = new Configuration();
+    config.setKey("selected-coordinate-reference-systems");
+    config.setAvailableForViewer(true);
+    config.setValue(null);
+    List<Map<String, String>> crsList = List.of(
+        Map.of(
+            "code",
+            "EPSG:28992",
+            "name",
+            "Amersfoort / RD New",
+            "type",
+            "projected",
+            "unit",
+            "m",
+            "areaOfUse",
+            "Netherlands - onshore, including Waddenzee, Dutch Wadden Islands and 12-mile offshore coastal zone."),
+        Map.of(
+            "code",
+            "EPSG:3857",
+            "name",
+            "WGS 84 / Pseudo-Mercator",
+            "type",
+            "projected",
+            "unit",
+            "m",
+            "areaOfUse",
+            "World between 85.06°S and 85.06°N."));
+    config.setJsonValue(jsonMapper.valueToTree(crsList));
     configurationRepository.save(config);
   }
 
