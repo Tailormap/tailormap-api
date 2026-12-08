@@ -204,7 +204,8 @@ from  `IntegrationTestOrdering` to avoid test order dependencies.
 
 Run the following command to run the integration tests. The application is started with the
 `populate-testdata` profile automatically, so if you've modified your configuration it will be 
-lost!
+lost! Use a separate database for manual testing, for example by running the application with
+`SPRING_DATASOURCE_URL=jdbc:postgresql:tailormap_dev`.
 ```
 mvn -Pdeveloping,postgresql verify -Dspring-boot.run.profiles=dev,populate-testdata,postgresql -Dspring-boot.run.arguments=--spatial.dbs.connect=true
 ```
