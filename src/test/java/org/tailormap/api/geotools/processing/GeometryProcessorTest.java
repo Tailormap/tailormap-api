@@ -138,4 +138,22 @@ class GeometryProcessorTest extends StaticTestData {
         testData.getProperty("RDpointWkt"),
         GeometryProcessor.geometryToWKT(GeometryProcessor.wktToGeometry(testData.getProperty("RDpointWkt"))));
   }
+
+  @Test
+  void geometry_to_wkt_linearizes_curve_polygon() {
+    assertEquals(
+        testData.getProperty("curvePolygonLinearized"),
+        GeometryProcessor.geometryToWKT(GeometryProcessor.wktToGeometry(testData.getProperty("curvePolygon"))),
+        "geometry should be linearized");
+  }
+
+  @Test
+  void geometry_to_wkt_same_as_processed_geometry_for_multi_surface() throws ParseException {
+    final Geometry multiSurface = new WKTReader2()
+        .read(testData.getProperty("multiPolygon").replaceFirst("^MULTIPOLYGON", "MULTISURFACE"));
+    assertEquals(testData.getProperty("multiPolygon"), GeometryProcessor.geometryToWKT(multiSurface));
+    assertEquals(
+        GeometryProcessor.processGeometry(multiSurface, false, true, null),
+        GeometryProcessor.geometryToWKT(multiSurface));
+  }
 }
