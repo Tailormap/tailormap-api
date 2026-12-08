@@ -36,6 +36,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+import org.tailormap.api.persistence.json.Bounds;
 
 /**
  * In-memory catalogue of the two-dimensional projected and geographic coordinate reference systems from the GeoTools
@@ -82,13 +83,15 @@ public class CoordinateReferenceSystemCatalog {
    * @param type projected or geographic
    * @param unit the unit if all axes use the same unit, otherwise {@code null}
    * @param areaOfUse description of the area of use, may be {@code null}
+   * @param bounds area of use in CRS units, may be {@code null}
    */
   public record Entry(
       String code,
       String name,
       CrsType type,
       @Nullable String unit,
-      @Nullable String areaOfUse) {
+      @Nullable String areaOfUse,
+      @Nullable Bounds bounds) {
     private boolean matches(String lowerCaseFilter) {
       return code.toLowerCase(Locale.ROOT).contains(lowerCaseFilter)
           || name.toLowerCase(Locale.ROOT).contains(lowerCaseFilter);
@@ -164,7 +167,7 @@ public class CoordinateReferenceSystemCatalog {
         if (type == null || crs.getCoordinateSystem().getDimension() != 2) {
           continue;
         }
-        entries.add(new Entry(code, name, type, getUnit(crs), getAreaOfUse(crs)));
+        entries.add(new Entry(code, name, type, getUnit(crs), getAreaOfUse(crs), getBounds(crs)));
       } catch (Exception e) {
         // Some CRSes use projections that GeoTools does not support, those can not be used anyway
         logger.trace("Skipping CRS {}: {}", code, e.getMessage());
@@ -251,6 +254,25 @@ public class CoordinateReferenceSystemCatalog {
       return null;
     }
     return extent.getDescription().toString(Locale.ROOT);
+  }
+
+  /** Bounds of the area of use in CRS units, with x as easting/longitude regardless of the axis order of the CRS. */
+  public static org.tailormap.api.persistence.json.@Nullable Bounds getBounds(CoordinateReferenceSystem crs) {
+    org.geotools.api.geometry.Bounds envelope = CRS.getEnvelope(crs);
+    if (envelope == null) {
+      return null;
+    }
+    int x = 0;
+    int y = 1;
+    if (CRS.getAxisOrder(crs) == CRS.AxisOrder.NORTH_EAST) {
+      x = 1;
+      y = 0;
+    }
+    return new org.tailormap.api.persistence.json.Bounds()
+        .minx(envelope.getMinimum(x))
+        .miny(envelope.getMinimum(y))
+        .maxx(envelope.getMaximum(x))
+        .maxy(envelope.getMaximum(y));
   }
 
   private static boolean hasIdentifier(CoordinateReferenceSystem crs, String code) {
