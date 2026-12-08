@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn *)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && if git status --porcelain -- '*.java' | grep -q .; then mvn -q -B spotless:apply >/dev/null 2>&1 || echo '{\"systemMessage\":\"spotless:apply failed, run mvn spotless:apply to see why\"}'; fi",
+            "timeout": 120,
+            "statusMessage": "Formatting Java with Spotless"
+          }
+        ]
+      }
+    ]
+  }
+}
