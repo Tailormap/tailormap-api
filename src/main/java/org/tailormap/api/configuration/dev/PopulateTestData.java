@@ -81,6 +81,7 @@ import org.tailormap.api.persistence.json.AuthorizationRule;
 import org.tailormap.api.persistence.json.AuthorizationRuleDecision;
 import org.tailormap.api.persistence.json.Bounds;
 import org.tailormap.api.persistence.json.CatalogNode;
+import org.tailormap.api.persistence.json.CombinationList;
 import org.tailormap.api.persistence.json.FeatureTypeRef;
 import org.tailormap.api.persistence.json.FeatureTypeTemplate;
 import org.tailormap.api.persistence.json.Filter;
@@ -844,8 +845,7 @@ public class PopulateTestData {
                 .host(connectToSpatialDbsAtLocalhost ? "127.0.0.1" : "postgis")
                 .port(connectToSpatialDbsAtLocalhost ? 54322 : 5432)
                 .database("geodata")
-                .schema("public")
-                .additionalProperties(Map.of("connectionOptions", "?ApplicationName=tailormap-api")))
+                .schema("public"))
             .setAuthentication(new ServiceAuthentication()
                 .method(ServiceAuthentication.MethodEnum.PASSWORD)
                 .username("geodata")
@@ -859,8 +859,21 @@ public class PopulateTestData {
                 .host(connectToSpatialDbsAtLocalhost ? "127.0.0.1" : "postgis")
                 .port(connectToSpatialDbsAtLocalhost ? 54322 : 5432)
                 .database("geodata")
-                .schema("osm")
-                .additionalProperties(Map.of("connectionOptions", "?ApplicationName=tailormap-api")))
+                .schema("osm"))
+            .setAuthentication(new ServiceAuthentication()
+                .method(ServiceAuthentication.MethodEnum.PASSWORD)
+                .username("geodata")
+                .password(geodataPassword)),
+        "postgis_forms",
+        new TMFeatureSource()
+            .setProtocol(TMFeatureSource.Protocol.JDBC)
+            .setTitle("PostGIS forms")
+            .setJdbcConnection(new JDBCConnectionProperties()
+                .dbtype(JDBCConnectionProperties.DbtypeEnum.POSTGIS)
+                .host(connectToSpatialDbsAtLocalhost ? "127.0.0.1" : "postgis")
+                .port(connectToSpatialDbsAtLocalhost ? 54322 : 5432)
+                .database("geodata")
+                .schema("forms"))
             .setAuthentication(new ServiceAuthentication()
                 .method(ServiceAuthentication.MethodEnum.PASSWORD)
                 .username("geodata")
@@ -1094,7 +1107,16 @@ https://upload.wikimedia.org/wikipedia/commons/6/69/Microsoft_SQL_Server_Logo.pn
                           .featureSourceId(featureSources
                               .get("postgis_osm")
                               .getId())
-                          .featureTypeName("osm_polygon")))));
+                          .featureTypeName("osm_polygon")),
+                  "postgis:observation",
+                  new GeoServiceLayerSettings()
+                      .description(
+                          "Observations for testing edit forms, such as combination lists.")
+                      .featureType(new FeatureTypeRef()
+                          .featureSourceId(featureSources
+                              .get("postgis_forms")
+                              .getId())
+                          .featureTypeName("observation")))));
     }
 
     bestuurlijkeGebiedenWfs.getFeatureTypes().stream()
@@ -1291,6 +1313,59 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
           ft.getSettings().addEditableAttributesItem("osm_id");
           ft.getSettings().addEditableAttributesItem("building");
           ft.getSettings().addEditableAttributesItem("z_order");
+        });
+
+    featureSources.get("postgis_forms").getFeatureTypes().stream()
+        .filter(ft -> ft.getName().equals("observation"))
+        .findFirst()
+        .ifPresent(ft -> {
+          List.of(
+                  "species_group",
+                  "species",
+                  "behaviour",
+                  "stage",
+                  "material",
+                  "surveyor",
+                  "surveyor_email",
+                  "amount",
+                  "remark")
+              .forEach(ft.getSettings()::addEditableAttributesItem);
+          // Allowed combinations of values. The feature with the remark "Stored values that do not match a
+          // combination list" has a species which does not match its species group.
+          ft.getSettings()
+              .setCombinationLists(List.of(
+                  new CombinationList()
+                      .attributes(List.of("species_group", "species"))
+                      .rows(List.of(
+                          List.of("Birds", "House sparrow"),
+                          List.of("Birds", "Great tit"),
+                          List.of("Mammals", "Badger"),
+                          List.of("Mammals", "Hedgehog"),
+                          List.of("Survey", "Badger"))),
+                  new CombinationList()
+                      .attributes(List.of("species_group", "behaviour"))
+                      .rows(List.of(
+                          List.of("Birds", "Singing"),
+                          List.of("Birds", "Nesting"),
+                          List.of("Mammals", "Tracks"),
+                          List.of("Mammals", "Burrow"))),
+                  new CombinationList()
+                      .attributes(List.of("species_group", "stage"))
+                      .rows(List.of(
+                          List.of("Birds", "Egg"),
+                          List.of("Birds", "Juvenile"),
+                          List.of("Birds", "Adult"),
+                          List.of("Mammals", "Juvenile"),
+                          List.of("Mammals", "Adult"))),
+                  new CombinationList()
+                      .attributes(List.of("species_group", "material"))
+                      .rows(List.of(List.of("Survey", "Camera"), List.of("Survey", "Trap"))),
+                  new CombinationList()
+                      .attributes(List.of("surveyor", "surveyor_email"))
+                      .rows(List.of(
+                          List.of("Surveyor One", "one@example.com"),
+                          List.of("Surveyor Four", "four@example.com"),
+                          List.of("Surveyor Four", "survey@example.com")))));
         });
   }
 
@@ -2165,6 +2240,43 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .serviceId("bgr-boden-bodengefaehrdungen")
                 .layerName("5")));
 
+    applicationRepository.save(app);
+
+    // For testing edit forms. Added last, so the ids of the other apps stay the same.
+    app = new Application()
+        .setName("forms")
+        .setTitle("Edit forms")
+        .setCrs("EPSG:28992")
+        .setAuthorizationRules(ruleAnonymousRead)
+        .setInitialExtent(
+            new Bounds().minx(132700d).miny(457500d).maxx(133250d).maxy(457950d))
+        .setMaxExtent(
+            new Bounds().minx(-285401d).miny(22598d).maxx(595401d).maxy(903401d))
+        .setContentRoot(new AppContent()
+            .addBaseLayerNodesItem(new AppTreeLevelNode()
+                .objectType("AppTreeLevelNode")
+                .id("root-base-layers")
+                .root(true)
+                .title("Base layers")
+                .childrenIds(
+                    List.of("lyr:openbasiskaart:osm", "lyr:pdok-hwh-luchtfotorgb:Actueel_orthoHR")))
+            .addLayerNodesItem(new AppTreeLevelNode()
+                .objectType("AppTreeLevelNode")
+                .id("root")
+                .root(true)
+                .title("Application layers")
+                .childrenIds(List.of("lyr:snapshot-geoserver:postgis:observation")))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:snapshot-geoserver:postgis:observation")
+                .serviceId("snapshot-geoserver")
+                .layerName("postgis:observation")
+                .visible(true)))
+        .setSettings(new AppSettings()
+            .putLayerSettingsItem(
+                "lyr:snapshot-geoserver:postgis:observation",
+                new AppLayerSettings().title("Observations").editable(true)));
+    app.getContentRoot().getBaseLayerNodes().addAll(baseNodes);
     applicationRepository.save(app);
 
     Configuration config = new Configuration();
