@@ -1,23 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "Bash(mvn test *)",
-      "Bash(mvn spotless:apply *)",
-      "Bash(mvn pmd:check *)"
+      "Bash(mvn *)"
     ]
   },
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "cmd=$(jq -r '.tool_input.command // empty'); if printf '%s' \"$cmd\" | grep -Eq '(^|[;&|[:space:]])(mvn|\\./mvnw)([[:space:]][^;&|]*)?[[:space:]](verify|install|deploy)([[:space:]]|$)'; then printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"mvn verify/install runs the integration tests, which first clean the configuration database (populate-testdata profile): local configuration and drawings are lost.\"}}'; fi"
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [

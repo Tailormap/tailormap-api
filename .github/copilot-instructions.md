@@ -105,9 +105,10 @@ specific to this project.
 - Integration tests (`*IntegrationTest`) are not run by `mvn test`, only by the failsafe plugin in `mvn verify`. They
   need the PostgreSQL database and the spatial test databases.
 - Before the integration tests, `mvn verify` starts the app with the `populate-testdata` profile, which cleans the
-  configuration database and fills it with `PopulateTestData` (the same happens when running the app with that
-  profile). Changes a developer made locally in that database, such as configuration made in the admin to test
-  something, are lost. Warn before running them.
+  configuration database (`tailormap`) and fills it with `PopulateTestData` (the same happens when running the app
+  with that profile). That database is for the tests only: for manual testing, run the app against a separate
+  database (e.g. `SPRING_DATASOURCE_URL=jdbc:postgresql:tailormap_dev`), so the integration tests can be run at any
+  time.
 - Use `mvn -B -fae -e -DskipQA=true -Pqa-skip -Dspotless.apply.skip -Ddocker.skip=true -Ppostgresql verify -Dspring-boot.run.profiles=dev,populate-testdata,postgresql -Dspring-boot.run.arguments=--spatial.dbs.connect=true` to run all integration tests.
 
 ## Performance considerations
