@@ -12,7 +12,6 @@ import org.geotools.api.referencing.operation.MathTransform;
 import org.geotools.api.referencing.operation.TransformException;
 import org.geotools.geometry.jts.JTS;
 import org.geotools.geometry.jts.WKTReader2;
-import org.geotools.geometry.jts.WKTWriter2;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.PrecisionModel;
@@ -146,10 +145,16 @@ public final class GeometryProcessor {
     }
   }
 
+  /**
+   * Write a geometry as linearized WKT, the same way as the feature geometry from {@link #processGeometry(Object,
+   * Boolean, Boolean, MathTransform)}. Curved geometries such as a MULTISURFACE are written as their linear type
+   * (MULTIPOLYGON), which clients such as OpenLayers can parse.
+   *
+   * @param geom the geometry
+   * @return linearized WKT
+   */
   public static String geometryToWKT(@NotNull Geometry geom) {
-    final int dimension = geom.getDimension() > 1 ? geom.getDimension() : 2;
-    WKTWriter2 writer = new WKTWriter2(dimension);
-    return writer.write(geom);
+    return linearizeGeomToWKT(geom);
   }
 
   public static Geometry wktToGeometry(String wkt) {
