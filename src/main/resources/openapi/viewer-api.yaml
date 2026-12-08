@@ -637,6 +637,49 @@ paths:
               schema:
                 $ref: './status-responses.yaml#/components/schemas/ErrorResponse'
 
+  /projection/{code}:
+    summary: 'get the WKT definition of a projection'
+    get:
+      operationId: 'getProjectionWKT'
+      summary: 'Gets the Well-Known Text (WKT) definition of a single projection (coordinate reference system)'
+      description: |
+        Returns the WKT (version 1) definition of the projection as provided by GeoTools. This is the same WKT format
+        as the `definition` of the `TMCoordinateReferenceSystem` in the map response, but it can be retrieved
+        independent of any application, layer or user credentials. The response is a `ConfigResponse` with the
+        requested projection code as `key` and the WKT as `value`. The response may be cached by clients.
+      parameters:
+        - in: path
+          name: code
+          description: 'The projection code including the authority, for example `EPSG:28992`.'
+          required: true
+          schema:
+            type: string
+          example: 'EPSG:28992'
+      security: [ ]
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigResponse'
+              example:
+                key: 'EPSG:28992'
+                value: 'PROJCS["Amersfoort / RD New", GEOGCS["Amersfoort", DATUM["Amersfoort", ...], ...], ..., AUTHORITY["EPSG","28992"]]'
+                object: null
+        '404':
+          description: 'Projection is unknown'
+          content:
+            application/json:
+              schema:
+                $ref: './status-responses.yaml#/components/schemas/ErrorResponse'
+        '500':
+          description: 'Internal server error'
+          content:
+            application/json:
+              schema:
+                $ref: './status-responses.yaml#/components/schemas/ErrorResponse'
+
   /app:
     get:
       operationId: getDefaultApp

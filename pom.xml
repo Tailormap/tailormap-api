@@ -1611,7 +1611,7 @@ SPDX-License-Identifier: MIT
                     <scmBranch>gh-pages</scmBranch>
                     <tryUpdate>true</tryUpdate>
                     <addUniqueDirectory>true</addUniqueDirectory>
-                    <checkoutDirectory>/tmp/gh-pages</checkoutDirectory>
+                    <checkoutDirectory>/tmp/gh-pages-${project.artifactId}</checkoutDirectory>
                 </configuration>
                 <executions>
                     <execution>

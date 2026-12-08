@@ -345,7 +345,7 @@ public class GeoServiceProxyController {
           HttpStatus.BAD_REQUEST, "GetFeatureInfo not allowed for proxied layer with a feature type");
     }
     String filter = getSingleParam(params, "CQL_FILTER");
-    if (filter != null) {
+    if (StringUtils.isNotBlank(filter)) {
       try {
         FilterUtil.parseFilter(filter, featureType, appLayerSettings);
       } catch (CQLException e) {
@@ -404,7 +404,8 @@ public class GeoServiceProxyController {
 
     // The viewer only sends a CQL_FILTER to GeoServer. Other servers may support CQL_FILTER with other functions,
     // so don't allow it for them.
-    if (hasParam(params, "CQL_FILTER")) {
+    String filter = getSingleParam(params, "CQL_FILTER");
+    if (StringUtils.isNotBlank(filter)) {
       if (service.getResolvedServerType() != ServerTypeEnum.GEOSERVER) {
         throw new ResponseStatusException(
             HttpStatus.BAD_REQUEST, "CQL_FILTER parameter only allowed for GeoServer");
@@ -415,7 +416,6 @@ public class GeoServiceProxyController {
         // allowlist for functions not needed.
         // We don't want to allow these functions as they may allow access to other feature types that the
         // service account Tailormap uses has access to, but the Tailormap user may not.
-        String filter = getSingleParam(params, "CQL_FILTER");
         FilterUtil.parseFilter(filter);
       } catch (CQLException e) {
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CQL_FILTER parameter is invalid");

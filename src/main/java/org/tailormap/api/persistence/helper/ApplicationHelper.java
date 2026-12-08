@@ -155,7 +155,7 @@ public class ApplicationHelper {
 
     TMCoordinateReferenceSystem crs = new TMCoordinateReferenceSystem()
         .code(a.getCrs())
-        .definition(((Formattable) gtCrs).toWKT(0))
+        .definition(((Formattable) gtCrs).toWKT(0, false))
         .bounds(GeoToolsHelper.fromCRS(gtCrs))
         .unit(Optional.ofNullable(CRSUtilities.getUnit(gtCrs.getCoordinateSystem()))
             .map(Objects::toString)
