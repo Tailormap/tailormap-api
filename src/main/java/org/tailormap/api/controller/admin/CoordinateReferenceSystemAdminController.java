@@ -10,7 +10,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import java.lang.invoke.MethodHandles;
 import java.time.Duration;
 import java.util.List;
-import org.geotools.api.geometry.Bounds;
 import org.geotools.api.metadata.extent.GeographicBoundingBox;
 import org.geotools.api.referencing.FactoryException;
 import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
@@ -40,6 +39,7 @@ import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog;
 import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog.CatalogUnavailableException;
 import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog.CrsType;
 import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog.Entry;
+import org.tailormap.api.persistence.json.Bounds;
 import org.tailormap.api.viewer.model.ErrorResponse;
 
 /** Admin controller to search the coordinate reference systems (CRSes) known to GeoTools. */
@@ -145,7 +145,7 @@ public class CoordinateReferenceSystemAdminController {
         .type(CrsDetails.TypeEnum.fromValue(entry.type().getValue()))
         .unit(entry.unit())
         .areaOfUse(entry.areaOfUse())
-        .bounds(getBounds(crs))
+        .bounds(entry.bounds())
         .wgs84Bounds(getWgs84Bounds(crs))
         // lenient, because strict WKT1 can not be formatted for some CRSes, such as polar ones (EPSG:3031)
         .definition(formattable.toWKT(0, false))
@@ -158,7 +158,8 @@ public class CoordinateReferenceSystemAdminController {
         .name(entry.name())
         .type(CrsInfo.TypeEnum.fromValue(entry.type().getValue()))
         .unit(entry.unit())
-        .areaOfUse(entry.areaOfUse());
+        .areaOfUse(entry.areaOfUse())
+        .bounds(entry.bounds());
   }
 
   private static ResponseStatusException unavailable(CatalogUnavailableException e) {
@@ -168,31 +169,12 @@ public class CoordinateReferenceSystemAdminController {
     return ex;
   }
 
-  /** Bounds of the area of use in CRS units, with x as easting/longitude regardless of the axis order of the CRS. */
-  private static org.tailormap.api.persistence.json.@Nullable Bounds getBounds(CoordinateReferenceSystem crs) {
-    Bounds envelope = CRS.getEnvelope(crs);
-    if (envelope == null) {
-      return null;
-    }
-    int x = 0;
-    int y = 1;
-    if (CRS.getAxisOrder(crs) == CRS.AxisOrder.NORTH_EAST) {
-      x = 1;
-      y = 0;
-    }
-    return new org.tailormap.api.persistence.json.Bounds()
-        .minx(envelope.getMinimum(x))
-        .miny(envelope.getMinimum(y))
-        .maxx(envelope.getMaximum(x))
-        .maxy(envelope.getMaximum(y));
-  }
-
-  private static org.tailormap.api.persistence.json.@Nullable Bounds getWgs84Bounds(CoordinateReferenceSystem crs) {
+  private static @Nullable Bounds getWgs84Bounds(CoordinateReferenceSystem crs) {
     GeographicBoundingBox bbox = CRS.getGeographicBoundingBox(crs);
     if (bbox == null) {
       return null;
     }
-    return new org.tailormap.api.persistence.json.Bounds()
+    return new Bounds()
         .minx(bbox.getWestBoundLongitude())
         .miny(bbox.getSouthBoundLatitude())
         .maxx(bbox.getEastBoundLongitude())

@@ -201,6 +201,10 @@ components:
           type: string
           nullable: true
           example: 'Belgium - onshore.'
+        bounds:
+          description: 'Area of validity in CRS units, with x as easting/longitude and y as northing/latitude.'
+          nullable: true
+          $ref: './common-schemas.yaml#/components/schemas/Bounds'
 
     CrsPage:
       description: 'A page of coordinate reference systems, matching a filter.'

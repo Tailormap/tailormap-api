@@ -2071,7 +2071,7 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
     config.setKey("selected-coordinate-reference-systems");
     config.setAvailableForViewer(true);
     config.setValue(null);
-    List<Map<String, String>> crsList = List.of(
+    List<Map<String, Object>> crsList = List.of(
         Map.of(
             "code",
             "EPSG:28992",
@@ -2082,7 +2082,13 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
             "unit",
             "m",
             "areaOfUse",
-            "Netherlands - onshore, including Waddenzee, Dutch Wadden Islands and 12-mile offshore coastal zone."),
+            "Netherlands - onshore, including Waddenzee, Dutch Wadden Islands and 12-mile offshore coastal zone.",
+            "bounds",
+            Map.of(
+                "minx", 635,
+                "miny", 306595,
+                "maxx", 284300,
+                "maxy", 636982)),
         Map.of(
             "code",
             "EPSG:3857",
@@ -2093,7 +2099,13 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
             "unit",
             "m",
             "areaOfUse",
-            "World between 85.06°S and 85.06°N."));
+            "World between 85.06°S and 85.06°N.",
+            "bounds",
+            Map.of(
+                "minx", -20037508,
+                "miny", -20048966,
+                "maxx", 20037508,
+                "maxy", 20048966)));
     config.setJsonValue(jsonMapper.valueToTree(crsList));
     configurationRepository.save(config);
   }
