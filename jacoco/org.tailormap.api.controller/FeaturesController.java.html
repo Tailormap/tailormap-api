@@ -1,0 +1,609 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FeaturesController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Aggregate Test Coverage</a> &gt; <a href="index.source.html" class="el_package">org.tailormap.api.controller</a> &gt; <span class="el_source">FeaturesController.java</span></div><h1>FeaturesController.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2022 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+package org.tailormap.api.controller;
+
+import static org.springframework.web.bind.annotation.RequestMethod.GET;
+import static org.springframework.web.bind.annotation.RequestMethod.POST;
+import static org.tailormap.api.persistence.helper.TMAttributeTypeHelper.isGeometry;
+import static org.tailormap.api.persistence.helper.TMFeatureTypeHelper.getConfiguredAttributes;
+
+import io.micrometer.core.annotation.Timed;
+import jakarta.validation.constraints.NotNull;
+import java.io.IOException;
+import java.io.Serializable;
+import java.lang.invoke.MethodHandles;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.geotools.api.data.Query;
+import org.geotools.api.data.SimpleFeatureSource;
+import org.geotools.api.feature.simple.SimpleFeature;
+import org.geotools.api.filter.Filter;
+import org.geotools.api.filter.FilterFactory;
+import org.geotools.api.filter.sort.SortOrder;
+import org.geotools.api.referencing.FactoryException;
+import org.geotools.api.referencing.operation.MathTransform;
+import org.geotools.api.referencing.operation.TransformException;
+import org.geotools.data.simple.SimpleFeatureIterator;
+import org.geotools.data.wfs.WFSDataStore;
+import org.geotools.factory.CommonFactoryFinder;
+import org.geotools.filter.text.cql2.CQLException;
+import org.geotools.geometry.jts.JTS;
+import org.geotools.util.factory.GeoTools;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.util.GeometricShapeFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+import org.tailormap.api.annotation.AppRestController;
+import org.tailormap.api.geotools.FilterUtil;
+import org.tailormap.api.geotools.TransformationUtil;
+import org.tailormap.api.geotools.featuresources.AttachmentsHelper;
+import org.tailormap.api.geotools.featuresources.FeatureSourceFactoryHelper;
+import org.tailormap.api.geotools.featuresources.WFSFeatureSourceHelper;
+import org.tailormap.api.geotools.processing.GeometryProcessor;
+import org.tailormap.api.geotools.wfs.WFSCountDefaultUtil;
+import org.tailormap.api.geotools.wfs.WFSHitsCountUtil;
+import org.tailormap.api.persistence.Application;
+import org.tailormap.api.persistence.GeoService;
+import org.tailormap.api.persistence.TMFeatureSource;
+import org.tailormap.api.persistence.TMFeatureType;
+import org.tailormap.api.persistence.helper.TMFeatureTypeHelper;
+import org.tailormap.api.persistence.json.AppLayerSettings;
+import org.tailormap.api.persistence.json.AppTreeLayerNode;
+import org.tailormap.api.persistence.json.FeatureTypeTemplate;
+import org.tailormap.api.persistence.json.GeoServiceLayer;
+import org.tailormap.api.persistence.json.TMAttributeDescriptor;
+import org.tailormap.api.persistence.json.TMAttributeType;
+import org.tailormap.api.repository.FeatureSourceRepository;
+import org.tailormap.api.util.Constants;
+import org.tailormap.api.viewer.model.AttachmentMetadata;
+import org.tailormap.api.viewer.model.ColumnMetadata;
+import org.tailormap.api.viewer.model.Feature;
+import org.tailormap.api.viewer.model.FeaturesResponse;
+
+@AppRestController
+@Validated
+@RequestMapping(
+    path = &quot;${tailormap-api.base-path}/{viewerKind}/{viewerName}/layer/{appLayerId}/features&quot;,
+    produces = MediaType.APPLICATION_JSON_VALUE)
+public class FeaturesController implements Constants {
+<span class="nc" id="L87">  private static final Logger logger =</span>
+<span class="nc" id="L88">      LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());</span>
+
+  private final FeatureSourceFactoryHelper featureSourceFactoryHelper;
+  private final TMFeatureTypeHelper featureTypeHelper;
+  private final FeatureSourceRepository featureSourceRepository;
+<span class="nc" id="L93">  private final FilterFactory ff = CommonFactoryFinder.getFilterFactory(GeoTools.getDefaultHints());</span>
+
+  @Value(&quot;${tailormap-api.default-page-size:100}&quot;)
+  private int defaultPageSize;
+
+  @Value(&quot;${tailormap-api.max-page-size:500}&quot;)
+  private int maxPageSize;
+
+  @Value(&quot;${tailormap-api.feature.info.maxitems:30}&quot;)
+  private int maxFeatures;
+
+  @Value(&quot;${tailormap-api.features.wfs-hits-timeout:3s}&quot;)
+  private Duration wfsHitsTimeout;
+
+  @Value(&quot;${tailormap-api.features.wfs-slow-hits-ttl:4h}&quot;)
+  private Duration wfsSlowHitsTtl;
+
+  public FeaturesController(
+      FeatureSourceFactoryHelper featureSourceFactoryHelper,
+      TMFeatureTypeHelper featureTypeHelper,
+<span class="nc" id="L113">      FeatureSourceRepository featureSourceRepository) {</span>
+<span class="nc" id="L114">    this.featureSourceFactoryHelper = featureSourceFactoryHelper;</span>
+<span class="nc" id="L115">    this.featureTypeHelper = featureTypeHelper;</span>
+<span class="nc" id="L116">    this.featureSourceRepository = featureSourceRepository;</span>
+<span class="nc" id="L117">  }</span>
+
+  @Transactional
+  @RequestMapping(method = {GET, POST})
+  @Timed(value = &quot;get_features&quot;, description = &quot;time spent to process get features call&quot;)
+  public ResponseEntity&lt;Serializable&gt; getFeatures(
+      @ModelAttribute AppTreeLayerNode appTreeLayerNode,
+      @ModelAttribute GeoService service,
+      @ModelAttribute GeoServiceLayer layer,
+      @ModelAttribute Application application,
+      @RequestParam(required = false) Double x,
+      @RequestParam(required = false) Double y,
+      @RequestParam(defaultValue = &quot;4&quot;) Double distance,
+      @RequestParam(required = false) String __fid,
+      @RequestParam(defaultValue = &quot;false&quot;) Boolean simplify,
+      @RequestParam(required = false) String filter,
+      @RequestParam(required = false) Integer page,
+      @RequestParam(required = false) Integer pageSize,
+      @RequestParam(required = false) String sortBy,
+      @RequestParam(required = false, defaultValue = &quot;asc&quot;) String sortOrder,
+      @RequestParam(defaultValue = &quot;false&quot;) boolean onlyGeometries,
+      @RequestParam(defaultValue = &quot;false&quot;) boolean geometryInAttributes,
+      @RequestParam(defaultValue = &quot;false&quot;) boolean withAttachments) {
+
+<span class="nc bnc" id="L141" title="All 2 branches missed.">    if (layer == null) {</span>
+<span class="nc" id="L142">      throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Can't find layer &quot; + appTreeLayerNode);</span>
+    }
+
+<span class="nc" id="L145">    TMFeatureType tmft = service.findFeatureTypeForLayer(layer, featureSourceRepository);</span>
+<span class="nc bnc" id="L146" title="All 2 branches missed.">    if (tmft == null) {</span>
+<span class="nc" id="L147">      throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Layer does not have feature type&quot;);</span>
+    }
+<span class="nc" id="L149">    AppLayerSettings appLayerSettings = application.getAppLayerSettings(appTreeLayerNode);</span>
+
+<span class="nc bnc" id="L151" title="All 2 branches missed.">    if (onlyGeometries) {</span>
+<span class="nc" id="L152">      geometryInAttributes = true;</span>
+    }
+
+    FeaturesResponse featuresResponse;
+
+<span class="nc bnc" id="L157" title="All 2 branches missed.">    if (null != __fid) {</span>
+<span class="nc bnc" id="L158" title="All 2 branches missed.">      featuresResponse =</span>
+<span class="nc" id="L159">          getFeatureByFID(tmft, appLayerSettings, __fid, application, !geometryInAttributes, withAttachments);</span>
+<span class="nc bnc" id="L160" title="All 4 branches missed.">    } else if (null != x &amp;&amp; null != y) {</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">      featuresResponse = getFeaturesByXY(</span>
+          tmft,
+          appLayerSettings,
+          filter,
+          x,
+          y,
+          application,
+          distance,
+          simplify,
+          !geometryInAttributes,
+          withAttachments);
+<span class="nc bnc" id="L172" title="All 4 branches missed.">    } else if (null != page &amp;&amp; page &gt; 0) {</span>
+<span class="nc" id="L173">      featuresResponse = getAllFeatures(</span>
+          tmft,
+          application,
+          appLayerSettings,
+          page,
+          pageSize,
+          filter,
+          sortBy,
+          sortOrder,
+<span class="nc bnc" id="L182" title="All 2 branches missed.">          simplify,</span>
+          onlyGeometries,
+          !geometryInAttributes,
+          withAttachments);
+    } else {
+<span class="nc" id="L187">      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Unsupported combination of request parameters&quot;);</span>
+    }
+
+<span class="nc" id="L190">    return ResponseEntity.status(HttpStatus.OK).body(featuresResponse);</span>
+  }
+
+  @NotNull private FeaturesResponse getAllFeatures(
+      @NotNull TMFeatureType tmft,
+      @NotNull Application application,
+      @NotNull AppLayerSettings appLayerSettings,
+      Integer page,
+      Integer pageSize,
+      String filterECQL,
+      String sortBy,
+      String sortOrder,
+      boolean simplifyGeometry,
+      boolean onlyGeometries,
+      boolean skipGeometryOutput,
+      boolean withAttachments) {
+<span class="nc bnc" id="L206" title="All 2 branches missed.">    int requestedPageSize = pageSize != null ? pageSize : defaultPageSize;</span>
+<span class="nc" id="L207">    requestedPageSize = Math.max(1, requestedPageSize);</span>
+<span class="nc" id="L208">    int requestPageSize = Math.min(maxPageSize, requestedPageSize);</span>
+<span class="nc" id="L209">    FeaturesResponse featuresResponse = new FeaturesResponse().page(page).pageSize(requestPageSize);</span>
+
+<span class="nc" id="L211">    SimpleFeatureSource fs = null;</span>
+    try {
+<span class="nc" id="L213">      fs = featureSourceFactoryHelper.openGeoToolsFeatureSource(tmft);</span>
+
+      // A WFS 1.x has no offset: GeoTools only sends MAXFEATURES and skips the start index in memory, so a
+      // next page would silently be empty. Use WFS 2.0.0 for paging.
+<span class="nc bnc" id="L217" title="All 2 branches missed.">      if (page &gt; 1</span>
+<span class="nc bnc" id="L218" title="All 2 branches missed.">          &amp;&amp; fs.getDataStore() instanceof WFSDataStore wfsDataStore</span>
+<span class="nc bnc" id="L219" title="All 2 branches missed.">          &amp;&amp; !wfsDataStore.getWfsClient().canOffset()) {</span>
+<span class="nc" id="L220">        throw new ResponseStatusException(</span>
+            HttpStatus.BAD_REQUEST,
+            &quot;Paging is not supported for this WFS version, only the first page can be retrieved. Use WFS 2.0.0&quot;);
+      }
+
+      // A WFS returns at most its CountDefault features. Use that as the page size (returned in the response so
+      // the client uses it too), otherwise the start index of the next page would skip features, and a client
+      // that does not know the total would think a page with fewer features than the page size is the last page.
+<span class="nc" id="L228">      Integer wfsCountDefault = WFSCountDefaultUtil.getCountDefault(fs.getDataStore());</span>
+<span class="nc bnc" id="L229" title="All 4 branches missed.">      if (wfsCountDefault != null &amp;&amp; wfsCountDefault &lt; requestPageSize) {</span>
+<span class="nc" id="L230">        requestPageSize = wfsCountDefault;</span>
+<span class="nc" id="L231">        featuresResponse.setPageSize(requestPageSize);</span>
+      }
+
+      // Property names for sorting: only non-geometry attributes that aren't hidden
+<span class="nc" id="L235">      List&lt;String&gt; propNames = getConfiguredAttributes(tmft, appLayerSettings).values().stream()</span>
+<span class="nc" id="L236">          .map(TMFeatureTypeHelper.AttributeWithSettings::attributeDescriptor)</span>
+<span class="nc bnc" id="L237" title="All 2 branches missed.">          .filter(a -&gt; !isGeometry(a.getType()))</span>
+<span class="nc" id="L238">          .map(TMAttributeDescriptor::getName)</span>
+<span class="nc" id="L239">          .collect(Collectors.toList());</span>
+
+      String sortAttrName;
+<span class="nc bnc" id="L242" title="All 2 branches missed.">      if (onlyGeometries) {</span>
+<span class="nc" id="L243">        propNames = List.of(tmft.getDefaultGeometryAttribute());</span>
+        // do not try to sort by geometry
+<span class="nc" id="L245">        sortAttrName = null;</span>
+      } else {
+<span class="nc bnc" id="L247" title="All 2 branches missed.">        if (propNames.isEmpty()) {</span>
+<span class="nc" id="L248">          return featuresResponse;</span>
+        }
+        // Default sorting attribute if sortBy not specified or not a configured attribute
+<span class="nc bnc" id="L251" title="All 4 branches missed.">        if (tmft.getPrimaryKeyAttribute() != null &amp;&amp; propNames.contains(tmft.getPrimaryKeyAttribute())) {</span>
+          // There is a primary key and it is known, use that for sorting
+<span class="nc" id="L253">          sortAttrName = tmft.getPrimaryKeyAttribute();</span>
+<span class="nc bnc" id="L254" title="All 2 branches missed.">        } else if (tmft.getFeatureSource().getProtocol() == TMFeatureSource.Protocol.WFS</span>
+            &amp;&amp; &quot;2.0.0&quot;
+<span class="nc bnc" id="L256" title="All 2 branches missed.">                .equals(WFSFeatureSourceHelper.getWFSVersion(</span>
+<span class="nc" id="L257">                    tmft.getFeatureSource().getUrl()))) {</span>
+          // A WFS has no known primary key (only detected for JDBC) and the first attribute need not be
+          // unique, so use the natural order of the server. WFS 2.0 (ISO 19142) 7.9.2.5.4.4 requires a server
+          // to keep the order of a query without a sorting clause the same across executions, so it is stable
+          // across pages (MapServer with PostGIS doesn't strictly do this: no ORDER BY with LIMIT/OFFSET).
+          // Sorting on gml:id is not possible (PDOK and GeoServer reject it).
+          // Not for WFS 1.x: GeoTools then sends the NATURAL_ORDER it adds when paging as a SortProperty
+          // without a PropertyName, which GeoServer rejects.
+<span class="nc" id="L265">          sortAttrName = null;</span>
+        } else {
+          // A database has no guaranteed order without ORDER BY. For WFS 1.x, sort on the first attribute
+<span class="nc" id="L268">          sortAttrName = propNames.getFirst();</span>
+        }
+
+<span class="nc bnc" id="L271" title="All 2 branches missed.">        if (null != sortBy) {</span>
+          // Only use sortBy attribute if it is in the list of configured attributes and not a
+          // geometry type (propNames does not contain geometry attributes, see above)
+<span class="nc bnc" id="L274" title="All 2 branches missed.">          if (propNames.contains(sortBy)) {</span>
+<span class="nc" id="L275">            sortAttrName = sortBy;</span>
+          } else {
+<span class="nc" id="L277">            logger.warn(</span>
+                &quot;Requested sortBy attribute {} was not found in configured attributes or is a geometry attribute&quot;,
+                sortBy);
+          }
+        }
+      }
+
+<span class="nc" id="L284">      SortOrder _sortOrder = SortOrder.ASCENDING;</span>
+<span class="nc bnc" id="L285" title="All 6 branches missed.">      if (null != sortOrder &amp;&amp; (sortOrder.equalsIgnoreCase(&quot;desc&quot;) || sortOrder.equalsIgnoreCase(&quot;asc&quot;))) {</span>
+<span class="nc" id="L286">        _sortOrder = SortOrder.valueOf(sortOrder.toUpperCase(Locale.ROOT));</span>
+      }
+
+      // setup query, attributes and filter
+<span class="nc" id="L290">      Query q = new Query(fs.getName().toString());</span>
+
+      // add default geometry attribute to the property names for query
+<span class="nc bnc" id="L293" title="All 4 branches missed.">      if (!skipGeometryOutput &amp;&amp; !onlyGeometries) {</span>
+<span class="nc" id="L294">        propNames.add(tmft.getDefaultGeometryAttribute());</span>
+      }
+<span class="nc" id="L296">      q.setPropertyNames(propNames);</span>
+
+      // count can be -1 if too costly or unknown, eg. some WFS, or a WFS which counts slowly
+      int featureCount;
+<span class="nc bnc" id="L300" title="All 2 branches missed.">      if (null != filterECQL) {</span>
+<span class="nc" id="L301">        Filter filter = parseFilter(filterECQL, application, fs, tmft, appLayerSettings);</span>
+<span class="nc" id="L302">        q.setFilter(filter);</span>
+<span class="nc" id="L303">        featureCount = WFSHitsCountUtil.getCount(fs, q, wfsHitsTimeout, wfsSlowHitsTtl);</span>
+<span class="nc" id="L304">      } else {</span>
+<span class="nc" id="L305">        featureCount = WFSHitsCountUtil.getCount(fs, Query.ALL, wfsHitsTimeout, wfsSlowHitsTtl);</span>
+      }
+<span class="nc" id="L307">      featuresResponse.setTotal(featureCount);</span>
+
+      // setup page query
+<span class="nc bnc" id="L310" title="All 2 branches missed.">      if (sortAttrName != null) {</span>
+<span class="nc" id="L311">        q.setSortBy(ff.sort(sortAttrName, _sortOrder));</span>
+      }
+<span class="nc" id="L313">      q.setMaxFeatures(requestPageSize);</span>
+      // Only set a start index for pages after the first. With a start index and no sort order, GeoTools adds
+      // SortBy.NATURAL_ORDER, which a WFS 1.1.0 client sends to the server as a SortProperty without a
+      // PropertyName that GeoServer and MapServer reject. Without a sort order this happens for onlyGeometries.
+<span class="nc bnc" id="L317" title="All 2 branches missed.">      if (page &gt; 1) {</span>
+<span class="nc" id="L318">        q.setStartIndex((page - 1) * requestPageSize);</span>
+      }
+<span class="nc" id="L320">      logger.debug(&quot;Attribute query: {}&quot;, q);</span>
+
+<span class="nc" id="L322">      executeQueryOnFeatureSourceAndClose(</span>
+          simplifyGeometry,
+          featuresResponse,
+          tmft,
+          appLayerSettings,
+          onlyGeometries,
+          fs,
+          q,
+          application,
+          skipGeometryOutput,
+          withAttachments);
+<span class="nc" id="L333">    } catch (ResponseStatusException e) {</span>
+<span class="nc" id="L334">      throw e;</span>
+<span class="nc" id="L335">    } catch (IOException | RuntimeException e) {</span>
+<span class="nc" id="L336">      throw featuresReadError(tmft, e);</span>
+    } finally {
+<span class="nc bnc" id="L338" title="All 2 branches missed.">      if (fs != null) {</span>
+<span class="nc" id="L339">        fs.getDataStore().dispose();</span>
+      }
+    }
+
+<span class="nc" id="L343">    return featuresResponse;</span>
+  }
+
+  /**
+   * Parse an ECQL filter from the request.
+   *
+   * @throws ResponseStatusException with status 400 if the filter is invalid
+   */
+  private static Filter parseFilter(
+      String filterECQL,
+      Application application,
+      SimpleFeatureSource fs,
+      TMFeatureType tmFeatureType,
+      AppLayerSettings appLayerSettings) {
+    try {
+<span class="nc" id="L358">      return FilterUtil.parseFilter(filterECQL, application, fs, tmFeatureType, appLayerSettings);</span>
+<span class="nc" id="L359">    } catch (CQLException | FactoryException | UnsupportedOperationException e) {</span>
+<span class="nc" id="L360">      throw new ResponseStatusException(</span>
+<span class="nc" id="L361">          HttpStatus.BAD_REQUEST, &quot;Could not parse requested filter: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Log an error that occurred while reading features and create an exception to report it to the client, instead of
+   * returning an empty response or a server error without a message.
+   */
+  private static ResponseStatusException featuresReadError(TMFeatureType tmFeatureType, Exception e) {
+<span class="nc" id="L370">    logger.error(&quot;Error reading features of feature type {}&quot;, tmFeatureType.getName(), e);</span>
+<span class="nc" id="L371">    return new ResponseStatusException(</span>
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        &quot;Error reading features of feature type \&quot;%s\&quot;: %s&quot;
+<span class="nc" id="L374">            .formatted(</span>
+<span class="nc" id="L375">                tmFeatureType.getName(),</span>
+<span class="nc bnc" id="L376" title="All 2 branches missed.">                e.getMessage() != null</span>
+<span class="nc" id="L377">                    ? e.getMessage()</span>
+<span class="nc" id="L378">                    : e.getClass().getName()),</span>
+        e);
+  }
+
+  @NotNull private FeaturesResponse getFeatureByFID(
+      @NotNull TMFeatureType tmFeatureType,
+      @NotNull AppLayerSettings appLayerSettings,
+      @NotNull String fid,
+      @NotNull Application application,
+      boolean skipGeometryOutput,
+      boolean withAttachments) {
+<span class="nc" id="L389">    FeaturesResponse featuresResponse = new FeaturesResponse();</span>
+
+<span class="nc" id="L391">    SimpleFeatureSource fs = null;</span>
+    try {
+<span class="nc" id="L393">      fs = featureSourceFactoryHelper.openGeoToolsFeatureSource(tmFeatureType);</span>
+<span class="nc" id="L394">      Query q = new Query(fs.getName().toString());</span>
+<span class="nc" id="L395">      q.setFilter(ff.id(ff.featureId(fid)));</span>
+<span class="nc" id="L396">      q.setMaxFeatures(1);</span>
+<span class="nc" id="L397">      logger.debug(&quot;FID query: {}&quot;, q);</span>
+
+<span class="nc" id="L399">      executeQueryOnFeatureSourceAndClose(</span>
+          false,
+          featuresResponse,
+          tmFeatureType,
+          appLayerSettings,
+          false,
+          fs,
+          q,
+          application,
+          skipGeometryOutput,
+          withAttachments);
+<span class="nc" id="L410">    } catch (ResponseStatusException e) {</span>
+<span class="nc" id="L411">      throw e;</span>
+<span class="nc" id="L412">    } catch (IOException | RuntimeException e) {</span>
+<span class="nc" id="L413">      throw featuresReadError(tmFeatureType, e);</span>
+    } finally {
+<span class="nc bnc" id="L415" title="All 2 branches missed.">      if (fs != null) {</span>
+<span class="nc" id="L416">        fs.getDataStore().dispose();</span>
+      }
+    }
+
+<span class="nc" id="L420">    return featuresResponse;</span>
+  }
+
+  @NotNull private FeaturesResponse getFeaturesByXY(
+      @NotNull TMFeatureType tmFeatureType,
+      @NotNull AppLayerSettings appLayerSettings,
+      String filterECQL,
+      @NotNull Double x,
+      @NotNull Double y,
+      @NotNull Application application,
+      @NotNull Double distance,
+      @NotNull Boolean simplifyGeometry,
+      boolean skipGeometryOutput,
+      boolean withAttachments) {
+
+<span class="nc bnc" id="L435" title="All 4 branches missed.">    if (null != distance &amp;&amp; 0d &gt;= distance) {</span>
+<span class="nc" id="L436">      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Buffer distance must be greater than 0&quot;);</span>
+    }
+
+<span class="nc" id="L439">    FeaturesResponse featuresResponse = new FeaturesResponse();</span>
+
+<span class="nc" id="L441">    SimpleFeatureSource fs = null;</span>
+    try {
+<span class="nc" id="L443">      GeometricShapeFactory shapeFact = new GeometricShapeFactory();</span>
+<span class="nc" id="L444">      shapeFact.setNumPoints(32);</span>
+<span class="nc" id="L445">      shapeFact.setCentre(new Coordinate(x, y));</span>
+      //noinspection ConstantConditions
+<span class="nc" id="L447">      shapeFact.setSize(distance * 2d);</span>
+<span class="nc" id="L448">      Geometry p = shapeFact.createCircle();</span>
+<span class="nc" id="L449">      logger.trace(&quot;created selection geometry: {}&quot;, p);</span>
+
+<span class="nc" id="L451">      MathTransform transform = null;</span>
+<span class="nc" id="L452">      fs = featureSourceFactoryHelper.openGeoToolsFeatureSource(tmFeatureType);</span>
+      try {
+<span class="nc" id="L454">        transform = TransformationUtil.getTransformationToDataSource(application, fs);</span>
+<span class="nc" id="L455">      } catch (FactoryException e) {</span>
+<span class="nc" id="L456">        logger.warn(&quot;Unable to find transformation from query geometry to desired datasource&quot;, e);</span>
+<span class="nc" id="L457">      }</span>
+<span class="nc bnc" id="L458" title="All 2 branches missed.">      if (null != transform) {</span>
+        try {
+<span class="nc" id="L460">          p = JTS.transform(p, transform);</span>
+<span class="nc" id="L461">          logger.trace(&quot;reprojected selection geometry to: {}&quot;, p);</span>
+<span class="nc" id="L462">        } catch (TransformException e) {</span>
+<span class="nc" id="L463">          logger.warn(&quot;Unable to transform query geometry to desired CRS, trying with original CRS&quot;);</span>
+<span class="nc" id="L464">        }</span>
+      }
+<span class="nc" id="L466">      logger.trace(&quot;using selection geometry: {}&quot;, p);</span>
+<span class="nc" id="L467">      Filter spatialFilter =</span>
+<span class="nc" id="L468">          ff.intersects(ff.property(tmFeatureType.getDefaultGeometryAttribute()), ff.literal(p));</span>
+
+<span class="nc" id="L470">      Filter finalFilter = spatialFilter;</span>
+<span class="nc bnc" id="L471" title="All 2 branches missed.">      if (null != filterECQL) {</span>
+<span class="nc" id="L472">        Filter filter = parseFilter(filterECQL, application, fs, tmFeatureType, appLayerSettings);</span>
+<span class="nc" id="L473">        finalFilter = ff.and(spatialFilter, filter);</span>
+      }
+<span class="nc" id="L475">      Query q = new Query(fs.getName().toString());</span>
+<span class="nc" id="L476">      q.setFilter(finalFilter);</span>
+<span class="nc" id="L477">      q.setMaxFeatures(maxFeatures);</span>
+
+<span class="nc" id="L479">      executeQueryOnFeatureSourceAndClose(</span>
+<span class="nc" id="L480">          simplifyGeometry,</span>
+          featuresResponse,
+          tmFeatureType,
+          appLayerSettings,
+          false,
+          fs,
+          q,
+          application,
+          skipGeometryOutput,
+          withAttachments);
+<span class="nc" id="L490">    } catch (ResponseStatusException e) {</span>
+<span class="nc" id="L491">      throw e;</span>
+<span class="nc" id="L492">    } catch (IOException | RuntimeException e) {</span>
+<span class="nc" id="L493">      throw featuresReadError(tmFeatureType, e);</span>
+    } finally {
+<span class="nc bnc" id="L495" title="All 2 branches missed.">      if (fs != null) {</span>
+        // Normally executeQueryOnFeatureSourceAndClose() will close the datastore, but when filterECQL is
+        // invalid the datastore will be left open, so close here to make sure (disposing twice won't hurt)
+<span class="nc" id="L498">        fs.getDataStore().dispose();</span>
+      }
+    }
+<span class="nc" id="L501">    return featuresResponse;</span>
+  }
+
+  private void executeQueryOnFeatureSourceAndClose(
+      boolean simplifyGeometry,
+      @NotNull FeaturesResponse featuresResponse,
+      @NotNull TMFeatureType tmFeatureType,
+      @NotNull AppLayerSettings appLayerSettings,
+      boolean onlyGeometries,
+      @NotNull SimpleFeatureSource featureSource,
+      @NotNull Query selectQuery,
+      @NotNull Application application,
+      boolean skipGeometryOutput,
+      boolean withAttachments)
+      throws IOException {
+<span class="nc" id="L516">    boolean addFields = false;</span>
+
+<span class="nc" id="L518">    MathTransform transform = null;</span>
+    try {
+<span class="nc" id="L520">      transform = TransformationUtil.getTransformationToApplication(application, featureSource);</span>
+<span class="nc" id="L521">    } catch (FactoryException e) {</span>
+<span class="nc" id="L522">      logger.error(&quot;Can not transform geometry to desired CRS&quot;, e);</span>
+<span class="nc" id="L523">    }</span>
+
+<span class="nc bnc" id="L525" title="All 2 branches missed.">    boolean ftSupportsAttachments = tmFeatureType.getSettings().getAttachmentAttributes() != null</span>
+<span class="nc bnc" id="L526" title="All 2 branches missed.">        &amp;&amp; !tmFeatureType.getSettings().getAttachmentAttributes().isEmpty();</span>
+
+<span class="nc" id="L528">    List&lt;Object&gt; featurePKs = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L529">    Map&lt;String, TMFeatureTypeHelper.AttributeWithSettings&gt; configuredAttributes =</span>
+<span class="nc" id="L530">        getConfiguredAttributes(tmFeatureType, appLayerSettings);</span>
+
+    // send request to attribute source
+<span class="nc" id="L533">    try (SimpleFeatureIterator feats =</span>
+<span class="nc" id="L534">        featureSource.getFeatures(selectQuery).features()) {</span>
+<span class="nc bnc" id="L535" title="All 2 branches missed.">      while (feats.hasNext()) {</span>
+<span class="nc" id="L536">        addFields = true;</span>
+        // transform found simplefeatures to list of Feature
+<span class="nc" id="L538">        SimpleFeature feature = feats.next();</span>
+
+        // processedGeometry can be null
+<span class="nc" id="L541">        String processedGeometry = GeometryProcessor.processGeometry(</span>
+<span class="nc" id="L542">            feature.getAttribute(tmFeatureType.getDefaultGeometryAttribute()),</span>
+<span class="nc" id="L543">            simplifyGeometry,</span>
+<span class="nc" id="L544">            true,</span>
+            transform);
+<span class="nc" id="L546">        Feature newFeat = new Feature().fid(feature.getID()).geometry(processedGeometry);</span>
+
+<span class="nc bnc" id="L548" title="All 2 branches missed.">        if (!onlyGeometries) {</span>
+<span class="nc bnc" id="L549" title="All 2 branches missed.">          for (String attName : configuredAttributes.keySet()) {</span>
+<span class="nc" id="L550">            Object value = feature.getAttribute(attName);</span>
+<span class="nc bnc" id="L551" title="All 2 branches missed.">            if (value instanceof Geometry geometry) {</span>
+<span class="nc bnc" id="L552" title="All 2 branches missed.">              if (skipGeometryOutput) {</span>
+<span class="nc" id="L553">                value = null;</span>
+              } else {
+<span class="nc" id="L555">                value = GeometryProcessor.geometryToWKT(geometry);</span>
+              }
+            }
+<span class="nc" id="L558">            newFeat.putAttributesItem(attName, value);</span>
+<span class="nc" id="L559">          }</span>
+<span class="nc bnc" id="L560" title="All 4 branches missed.">          if (withAttachments &amp;&amp; ftSupportsAttachments) {</span>
+            // Just add the PK as is, no conversion needed
+<span class="nc" id="L562">            featurePKs.add(feature.getAttribute(tmFeatureType.getPrimaryKeyAttribute()));</span>
+          }
+        }
+<span class="nc" id="L565">        featuresResponse.addFeaturesItem(newFeat);</span>
+<span class="nc" id="L566">      }</span>
+    } finally {
+<span class="nc" id="L568">      featureSource.getDataStore().dispose();</span>
+    }
+<span class="nc" id="L570">    FeatureTypeTemplate ftt = tmFeatureType.getSettings().getTemplate();</span>
+<span class="nc bnc" id="L571" title="All 2 branches missed.">    if (ftt != null) {</span>
+<span class="nc" id="L572">      featuresResponse.setTemplate(ftt.getTemplate());</span>
+    }
+<span class="nc bnc" id="L574" title="All 2 branches missed.">    if (addFields) {</span>
+<span class="nc" id="L575">      configuredAttributes.values().stream()</span>
+<span class="nc" id="L576">          .map(attributeWithSettings -&gt; {</span>
+<span class="nc" id="L577">            TMAttributeType type =</span>
+<span class="nc" id="L578">                attributeWithSettings.attributeDescriptor().getType();</span>
+<span class="nc" id="L579">            return new ColumnMetadata()</span>
+<span class="nc" id="L580">                .name(attributeWithSettings</span>
+<span class="nc" id="L581">                    .attributeDescriptor()</span>
+<span class="nc" id="L582">                    .getName())</span>
+<span class="nc" id="L583">                .alias(attributeWithSettings.settings().getTitle())</span>
+<span class="nc bnc" id="L584" title="All 2 branches missed.">                .type(isGeometry(type) ? TMAttributeType.GEOMETRY : type);</span>
+          })
+<span class="nc" id="L586">          .forEach(featuresResponse::addColumnMetadataItem);</span>
+    }
+<span class="nc bnc" id="L588" title="All 2 branches missed.">    if (ftSupportsAttachments) {</span>
+      //  add attachment metadata
+<span class="nc" id="L590">      featuresResponse.setAttachmentMetadata(</span>
+<span class="nc" id="L591">          featureTypeHelper.getAttachmentAttributesWithMaxFileUploadSize(tmFeatureType));</span>
+
+<span class="nc bnc" id="L593" title="All 2 branches missed.">      if (withAttachments) {</span>
+        //  fetch all attachments for all features, grouped by feature fid
+<span class="nc" id="L595">        Map&lt;String, List&lt;AttachmentMetadata&gt;&gt; attachmentsByFeatureId =</span>
+<span class="nc" id="L596">            AttachmentsHelper.listAttachmentsForFeaturesByFeatureId(tmFeatureType, featurePKs);</span>
+        //  add attachment data to features using the feature FID to match
+<span class="nc bnc" id="L598" title="All 2 branches missed.">        for (Feature feature : featuresResponse.getFeatures()) {</span>
+<span class="nc" id="L599">          String primaryKey = feature.getFid();</span>
+<span class="nc" id="L600">          List&lt;AttachmentMetadata&gt; attachments = attachmentsByFeatureId.get(primaryKey);</span>
+<span class="nc bnc" id="L601" title="All 2 branches missed.">          if (attachments != null) {</span>
+<span class="nc" id="L602">            feature.setAttachments(attachments);</span>
+          }
+<span class="nc" id="L604">        }</span>
+      }
+    }
+<span class="nc" id="L607">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

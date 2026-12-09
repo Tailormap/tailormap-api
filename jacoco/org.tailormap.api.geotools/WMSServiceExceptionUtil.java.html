@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WMSServiceExceptionUtil.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Aggregate Test Coverage</a> &gt; <a href="index.source.html" class="el_package">org.tailormap.api.geotools</a> &gt; <span class="el_source">WMSServiceExceptionUtil.java</span></div><h1>WMSServiceExceptionUtil.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2023 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+package org.tailormap.api.geotools;
+
+import java.io.ByteArrayInputStream;
+import javax.xml.parsers.DocumentBuilder;
+import org.apache.commons.lang3.StringUtils;
+import org.tailormap.api.util.SecureXmlFactories;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+<span class="nc" id="L18">public class WMSServiceExceptionUtil {</span>
+
+  /**
+   * Tries to parse a WMS service exception XML response of any WMS version and extract an error message.
+   *
+   * @param body The response body from a text/xml WMS response
+   * @return A service exception message or null if it can't be extracted
+   */
+  public static String tryGetServiceExceptionMessage(byte[] body) {
+    try {
+      // Hardened against XXE, the response is from a possibly malicious WMS
+      DocumentBuilder builder =
+<span class="fc" id="L30">          SecureXmlFactories.newDocumentBuilderFactory().newDocumentBuilder();</span>
+<span class="fc" id="L31">      Document doc = builder.parse(new ByteArrayInputStream(body));</span>
+
+<span class="fc" id="L33">      String code = null;</span>
+<span class="fc" id="L34">      String locator = null;</span>
+<span class="fc" id="L35">      String text = null;</span>
+
+<span class="fc bfc" id="L37" title="All 2 branches covered.">      if (&quot;ServiceExceptionReport&quot;.equals(doc.getDocumentElement().getNodeName())) {</span>
+        // WMS 1.3.0
+
+<span class="fc" id="L40">        NodeList exceptions = doc.getDocumentElement().getElementsByTagName(&quot;ServiceException&quot;);</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if (exceptions.getLength() &gt; 0) {</span>
+<span class="fc" id="L42">          Element exception = (Element) exceptions.item(0);</span>
+<span class="fc" id="L43">          code = exception.getAttribute(&quot;code&quot;);</span>
+<span class="fc" id="L44">          locator = exception.getAttribute(&quot;locator&quot;);</span>
+<span class="fc" id="L45">          text = exception.getTextContent().trim();</span>
+        }
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">      } else if (doc.getDocumentElement().getNodeName().contains(&quot;:ExceptionReport&quot;)) {</span>
+        // WMS 1.0.0 and 1.1.0
+
+<span class="fc" id="L50">        NodeList children = doc.getDocumentElement().getChildNodes();</span>
+<span class="fc" id="L51">        Element exception = null;</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        for (int i = 0; i &lt; children.getLength(); i++) {</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">          if (children.item(i).getNodeType() == Node.ELEMENT_NODE) {</span>
+<span class="fc" id="L54">            exception = (Element) children.item(i);</span>
+<span class="fc" id="L55">            break;</span>
+          }
+        }
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (exception != null) {</span>
+<span class="fc" id="L59">          code = exception.getAttribute(&quot;exceptionCode&quot;);</span>
+<span class="fc" id="L60">          locator = exception.getAttribute(&quot;locator&quot;);</span>
+<span class="fc" id="L61">          children = exception.getChildNodes();</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">          for (int i = 0; i &lt; children.getLength(); i++) {</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">            if (children.item(i).getNodeType() == Node.ELEMENT_NODE) {</span>
+<span class="fc" id="L64">              text = children.item(i).getTextContent().trim();</span>
+<span class="fc" id="L65">              break;</span>
+            }
+          }
+        }
+      }
+
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">      if (text != null) {</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (StringUtils.isNotBlank(locator)) {</span>
+<span class="fc" id="L73">          text = &quot;locator: &quot; + locator + &quot;: &quot; + text;</span>
+        }
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (StringUtils.isNotBlank(code)) {</span>
+<span class="fc" id="L76">          text = &quot;code: &quot; + code + &quot;: &quot; + text;</span>
+        }
+<span class="fc" id="L78">        return text;</span>
+      } else {
+<span class="nc" id="L80">        return null;</span>
+      }
+<span class="fc" id="L82">    } catch (Exception e) {</span>
+<span class="fc" id="L83">      return null;</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
