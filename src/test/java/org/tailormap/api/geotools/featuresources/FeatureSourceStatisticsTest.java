@@ -30,7 +30,6 @@ import org.geotools.feature.SchemaException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junitpioneer.jupiter.RetryingTest;
 import org.tailormap.api.StaticTestData;
 import org.tailormap.api.viewer.model.AttributeStatisticsResponse;
 
@@ -79,7 +78,7 @@ class FeatureSourceStatisticsTest {
     assertThat(randomFeatureCount, is(greaterThanOrEqualTo(progressCount.get())));
   }
 
-  @RetryingTest(3)
+  @Test
   void get_number_statistics_with_filter() {
     AtomicInteger progressCount = new AtomicInteger(0);
     AttributeStatisticsResponse statistics = FeatureSourceStatistics.getFeatureSourceStatistics(

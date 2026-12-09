@@ -50,7 +50,8 @@ public class StaticTestData {
 
   /**
    * Create a random feature source with the given number of features, within the given (EPSG:28992) bounds and date
-   * range.
+   * range. The random generator uses a fixed seed, so the features are the same in every run and tests on them can't
+   * fail by chance.
    *
    * @param randomFeatureCount the number of random features to create
    * @param minX the minimum X coordinate, the maximum X coordinate will be 10000 greater
@@ -64,7 +65,7 @@ public class StaticTestData {
   public static SimpleFeatureSource createRandomFeatureSource(
       int randomFeatureCount, int minX, int minY, long minEpochMillis, long maxEpochMillis)
       throws IOException, SchemaException {
-    final Random random = new Random();
+    final Random random = new Random(42);
     SimpleFeatureType inputType = DataUtilities.createType(
         "test",
         "id:Integer,randomNumber:Long,date:Date,localdate:java.time.LocalDate,*location:Point:srid=28992");
