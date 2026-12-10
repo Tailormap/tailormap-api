@@ -174,6 +174,38 @@ class FeatureSourceAdminControllerIntegrationTest {
   @WithMockUser(
       username = "admin",
       authorities = {Group.ADMIN})
+  void create_and_refresh_ogc_api_features_source_without_reading_the_service() throws Exception {
+    MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(context).build(); // Required for Spring Data Rest APIs
+
+    // The host doesn't exist, so creating or refreshing would fail if the service was read. Creating also stores a
+    // revision in the history table, which checks the protocol.
+    MvcResult result = mockMvc.perform(post(adminBasePath + "/feature-sources/new")
+            .param("catalogNodeId", "FeatureSourceAdminController")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of(
+                "title", "OGC API - Features",
+                "protocol", "OGCAPIFEATURES",
+                "url", "https://ogc-api.invalid/features/v1/?f=json"))))
+        .andExpect(status().isCreated())
+        .andReturn();
+    String selfLink = result.getResponse().getRedirectedUrl();
+    assertNotNull(selfLink);
+    String featureSourceId = selfLink.substring(selfLink.lastIndexOf("/") + 1);
+
+    mockMvc.perform(post(adminBasePath + "/feature-sources/%s/refresh-capabilities".formatted(featureSourceId)))
+        .andExpect(status().isFound());
+
+    mockMvc.perform(get(selfLink).accept(MediaType.APPLICATION_JSON))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.protocol").value("OGCAPIFEATURES"))
+        .andExpect(jsonPath("$.url").value("https://ogc-api.invalid/features/v1"))
+        .andExpect(jsonPath("$.allFeatureTypes").isEmpty());
+  }
+
+  @Test
+  @WithMockUser(
+      username = "admin",
+      authorities = {Group.ADMIN})
   void create_feature_source_with_invalid_catalog_node_id() throws Exception {
     MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(context).build(); // Required for Spring Data Rest APIs
 

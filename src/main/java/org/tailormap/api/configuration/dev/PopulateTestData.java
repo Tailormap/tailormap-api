@@ -607,6 +607,17 @@ public class PopulateTestData {
                 .serverType(GeoServiceSettings.ServerTypeEnum.MAPSERVER))
             .setPublished(true)
             .setTitle("PDOK Kadaster bestuurlijke gebieden (WFS 1.1.0)"),
+        // The same WMS service, with layers linked to collections of an OGC API - Features service
+        new GeoService()
+            .setId("pdok-bestuurlijkegebieden-ogcapifeatures")
+            .setProtocol(WMS)
+            .setUrl("https://service.pdok.nl/kadaster/brk-bestuurlijke-gebieden/wms/v1_0?service=WMS")
+            .setAuthorizationRules(ruleAnonymousRead)
+            .setSettings(new GeoServiceSettings()
+                // No attribution required: service is CC0
+                .serverType(GeoServiceSettings.ServerTypeEnum.MAPSERVER))
+            .setPublished(true)
+            .setTitle("PDOK Kadaster bestuurlijke gebieden (OGC API - Features)"),
         new GeoService()
             .setId("geoserver-wfs11")
             .setProtocol(WMS)
@@ -854,6 +865,44 @@ public class PopulateTestData {
                 .username("geodata")
                 .password(geodataPassword)));
     featureSourceRepository.saveAll(featureSources.values());
+
+    // The viewer reads an OGC API - Features service directly, so no capabilities are loaded
+    TMFeatureSource bestuurlijkeGebiedenOgcApiFeatures = new TMFeatureSource()
+        .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
+        .setUrl("https://api.pdok.nl/kadaster/brk-bestuurlijke-gebieden/ogc/v1")
+        .setTitle("PDOK bestuurlijke gebieden (OGC API Features)");
+    featureSourceRepository.save(bestuurlijkeGebiedenOgcApiFeatures);
+    CatalogNode ogcApiFeaturesFeatureSourceCatalogNode = new CatalogNode()
+        .id("ogcapifeatures_feature_sources")
+        .title("OGC API - Features feature sources")
+        .addItemsItem(new TailormapObjectRef()
+            .kind(TailormapObjectRef.KindEnum.FEATURE_SOURCE)
+            .id(bestuurlijkeGebiedenOgcApiFeatures.getId().toString()));
+    rootCatalogNode.addChildrenItem(ogcApiFeaturesFeatureSourceCatalogNode.getId());
+    catalog.getNodes().add(ogcApiFeaturesFeatureSourceCatalogNode);
+
+    // The WMS layer names differ in case from the collection ids, so the collection ids are set explicitly
+    geoServiceRepository
+        .findById("pdok-bestuurlijkegebieden-ogcapifeatures")
+        .ifPresent(geoService -> {
+          geoService
+              .getSettings()
+              .putLayerSettingsItem(
+                  "Gemeentegebied",
+                  new GeoServiceLayerSettings()
+                      .featureType(new FeatureTypeRef()
+                          .featureSourceId(bestuurlijkeGebiedenOgcApiFeatures.getId())
+                          .featureTypeName("gemeentegebied"))
+                      .title("Gemeentegebied (OGC API - Features)"))
+              .putLayerSettingsItem(
+                  "Provinciegebied",
+                  new GeoServiceLayerSettings()
+                      .featureType(new FeatureTypeRef()
+                          .featureSourceId(bestuurlijkeGebiedenOgcApiFeatures.getId())
+                          .featureTypeName("provinciegebied"))
+                      .title("Provinciegebied (OGC API - Features)"));
+          geoServiceRepository.save(geoService);
+        });
 
     geoServiceRepository.findById("pdok-kadaster-bestuurlijkegebieden").ifPresent(geoService -> {
       geoService
@@ -1357,7 +1406,8 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .id("root")
                 .root(true)
                 .title("Layers")
-                .childrenIds(List.of("lvl:wfs", "lvl:jdbc", "lvl:proxied", "lvl:archeo")))
+                .childrenIds(List.of(
+                    "lvl:wfs", "lvl:ogcapifeatures", "lvl:jdbc", "lvl:proxied", "lvl:archeo")))
             // WFS feature sources for testing paging, counting and sorting
             .addLayerNodesItem(new AppTreeLevelNode()
                 .objectType("AppTreeLevelNode")
@@ -1413,6 +1463,20 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .id("lyr:geoserver-wfs20:postgis:begroeidterreindeel")
                 .serviceId("geoserver-wfs20")
                 .layerName("postgis:begroeidterreindeel")
+                .visible(false))
+            // OGC API - Features, read by the viewer directly from the service
+            .addLayerNodesItem(new AppTreeLevelNode()
+                .objectType("AppTreeLevelNode")
+                .id("lvl:ogcapifeatures")
+                .title("OGC API - Features")
+                .description(
+                    "Layers with an OGC API - Features feature source, read directly by the viewer.")
+                .childrenIds(List.of("lyr:pdok-bestuurlijkegebieden-ogcapifeatures:Gemeentegebied")))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:pdok-bestuurlijkegebieden-ogcapifeatures:Gemeentegebied")
+                .serviceId("pdok-bestuurlijkegebieden-ogcapifeatures")
+                .layerName("Gemeentegebied")
                 .visible(false))
             // JDBC feature sources for testing the different spatial databases
             .addLayerNodesItem(new AppTreeLevelNode()

@@ -65,6 +65,7 @@ import org.tailormap.api.viewer.model.AppLayer;
 import org.tailormap.api.viewer.model.LayerSearchIndex;
 import org.tailormap.api.viewer.model.LayerTreeNode;
 import org.tailormap.api.viewer.model.MapResponse;
+import org.tailormap.api.viewer.model.OgcApiFeaturesLayerSource;
 import org.tailormap.api.viewer.model.TMCoordinateReferenceSystem;
 
 @Service
@@ -423,6 +424,16 @@ public class ApplicationHelper {
       String hiDpiSubstituteLayer = serviceLayerSettings.getHiDpiSubstituteLayer();
 
       TMFeatureType tmft = service.findFeatureTypeForLayer(serviceLayer, featureSourceRepository);
+      OgcApiFeaturesLayerSource ogcApiFeatures = null;
+      if (tmft == null) {
+        GeoService.OgcApiFeaturesCollection collection =
+            service.findOgcApiFeaturesCollectionForLayer(serviceLayer, featureSourceRepository);
+        if (collection != null) {
+          ogcApiFeatures = new OgcApiFeaturesLayerSource()
+              .url(collection.featureSource().getUrl())
+              .collectionId(collection.collectionId());
+        }
+      }
 
       boolean proxied = service.getSettings().getUseProxy();
 
@@ -510,7 +521,8 @@ public class ApplicationHelper {
           .webMercatorAvailable(webMercatorAvailable)
           .tileset3dStyle(appLayerSettings.getTileset3dStyle())
           .hiddenFunctionality(appLayerSettings.getHiddenFunctionality())
-          .styles(legendStyles));
+          .styles(legendStyles)
+          .ogcApiFeatures(ogcApiFeatures));
 
       return true;
     }

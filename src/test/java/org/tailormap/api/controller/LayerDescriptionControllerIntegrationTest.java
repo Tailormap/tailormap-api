@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.tailormap.api.TestRequestProcessor.setServletPath;
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelPostgis;
+import static org.tailormap.api.controller.TestUrls.layerGemeentegebiedOgcApiFeatures;
 import static org.tailormap.api.controller.TestUrls.layerProxiedWithAuthInPublicApp;
 
 import org.junit.jupiter.api.Test;
@@ -97,6 +98,14 @@ class LayerDescriptionControllerIntegrationTest {
         .andExpect(jsonPath("$.attributes[?(@.name == 'bronhouder')].primaryKey")
             .value(false))
         .andExpect(jsonPath("$.editable").value(false));
+  }
+
+  @Test
+  void ogc_api_features_layer_has_no_feature_type() throws Exception {
+    final String path = apiBasePath + layerGemeentegebiedOgcApiFeatures + "/describe";
+    mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.message").value("Layer does not have feature type"));
   }
 
   @Test
