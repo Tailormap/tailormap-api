@@ -308,6 +308,7 @@ components:
             - generic
             - geoserver
             - mapserver
+            - qgis
           nullable: false
           default: auto
         useProxy:

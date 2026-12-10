@@ -378,6 +378,46 @@ public class PopulateTestData {
 
     Collection<GeoService> services = List.of(
         new GeoService()
+            .setId("omniscale")
+            .setProtocol(WMS)
+            .setTitle("Omniscale OpenStreetMap WMS (EPSG:3034)")
+            .setNotes(
+                "Omniscale WMS service for OpenStreetMap data in EPSG:3034 (ETRS89-extended / LCC Europe) projection."
+                    + "\nThis service is used for testing and development purposes.")
+            .setPublished(true)
+            .setAuthorizationRules(ruleAnonymousRead)
+            .setUrl(
+                "https://maps.omniscale.net/v2/demo/style.default/map?epsg=3034&request=getcapabilities&version=1.1.1")
+            .setSettings(
+                new GeoServiceSettings()
+                    .serverType(GeoServiceSettings.ServerTypeEnum.QGIS)
+                    .layerSettings(
+                        Map.of(
+                            "world",
+                            new GeoServiceLayerSettings()
+                                .title("Omniscale OpenStreetMap WMS")
+                                // qgis allows passing a DPI parameter to get a higher
+                                // resolution image, see
+                                // https://docs.qgis.org/3.44/en/docs/server_manual/services/wms.html#wms-dpi
+                                .hiDpiDisabled(false)
+                                .attribution(
+                                    "© 2026 [Omniscale](https://maps.omniscale.com/) · Map data: [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL)")))),
+        new GeoService()
+            .setId("bgr-boden-bodengefaehrdungen")
+            .setProtocol(WMS)
+            .setTitle("BGR Boden: Bodengefährdungen")
+            .setNotes("supports EPSG:3034")
+            .setPublished(true)
+            .setAuthorizationRules(ruleAnonymousRead)
+            .setUrl(
+                "https://services.bgr.de/arcgis/services/boden/bodengefaehrdungen/MapServer/WMSServer?request=GetCapabilities&service=WMS")
+            .setSettings(new GeoServiceSettings()
+                .layerSettings(Map.of(
+                    "bgr",
+                    new GeoServiceLayerSettings()
+                        .title("Gefährdung der Böden in Deutschland")
+                        .hiDpiDisabled(true)))),
+        new GeoService()
             .setId("demo")
             .setProtocol(WMS)
             .setTitle("Demo")
@@ -2048,6 +2088,85 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
 
     applicationRepository.save(app);
 
+    app = new Application()
+        .setName("europe")
+        .setTitle("Europe")
+        .setCrs("EPSG:3034")
+        .setInitialExtent(new Bounds()
+            .minx(3558422d)
+            .miny(2292984d)
+            .maxx(4332156d)
+            .maxy(3117655d))
+        .setMaxExtent(new Bounds()
+            .minx(-587060d)
+            .miny(-207470d)
+            .maxx(7600887d)
+            .maxy(6860717d))
+        .setAuthorizationRules(ruleAnonymousRead)
+        .setContentRoot(new AppContent()
+            .addBaseLayerNodesItem(new AppTreeLevelNode()
+                .objectType("AppTreeLevelNode")
+                .id("root-base-layers")
+                .root(true)
+                .title("Base layers")
+                .childrenIds(List.of("lyr:omniscale:world")))
+            .addBaseLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:omniscale:world")
+                .serviceId("omniscale")
+                .layerName("world")
+                .visible(false))
+            .addLayerNodesItem(new AppTreeLevelNode()
+                .objectType("AppTreeLevelNode")
+                .id("root")
+                .root(true)
+                .title("Application layers")
+                .childrenIds(List.of(
+                    "lyr:bgr-boden-bodengefaehrdungen:0",
+                    "lyr:bgr-boden-bodengefaehrdungen:1",
+                    "lyr:bgr-boden-bodengefaehrdungen:2",
+                    "lyr:bgr-boden-bodengefaehrdungen:3",
+                    "lyr:bgr-boden-bodengefaehrdungen:4",
+                    "lyr:bgr-boden-bodengefaehrdungen:5")))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:bgr-boden-bodengefaehrdungen:0")
+                .visible(true)
+                .serviceId("bgr-boden-bodengefaehrdungen")
+                .layerName("0"))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:bgr-boden-bodengefaehrdungen:1")
+                .visible(false)
+                .serviceId("bgr-boden-bodengefaehrdungen")
+                .layerName("1"))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:bgr-boden-bodengefaehrdungen:2")
+                .visible(false)
+                .serviceId("bgr-boden-bodengefaehrdungen")
+                .layerName("2"))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:bgr-boden-bodengefaehrdungen:3")
+                .visible(false)
+                .serviceId("bgr-boden-bodengefaehrdungen")
+                .layerName("3"))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:bgr-boden-bodengefaehrdungen:4")
+                .visible(false)
+                .serviceId("bgr-boden-bodengefaehrdungen")
+                .layerName("4"))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:bgr-boden-bodengefaehrdungen:5")
+                .visible(false)
+                .serviceId("bgr-boden-bodengefaehrdungen")
+                .layerName("5")));
+
+    applicationRepository.save(app);
+
     Configuration config = new Configuration();
     config.setKey(Configuration.DEFAULT_APP);
     config.setValue("default");
@@ -2090,6 +2209,27 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 "miny", -20048966,
                 "maxx", 20037508,
                 "maxy", 20048966)),
+        Map.of(
+            "code",
+            "EPSG:3034",
+            "name",
+            "ETRS89-extended / LCC Europe",
+            "type",
+            "projected",
+            "unit",
+            "m",
+            "areaOfUse",
+            "Europe - European Union (EU) countries and candidates. Europe - onshore and offshore: Albania; Andorra; Austria; Belgium; Bosnia and Herzegovina; Bulgaria; Croatia; Cyprus; Czechia; Denmark; Estonia; Faroe Islands; Finland; France; Germany; Gibraltar; Greece; Hungary; Iceland; Ireland; Italy; Kosovo; Latvia; Liechtenstein; Lithuania; Luxembourg; Malta; Monaco; Montenegro; Netherlands; North Macedonia; Norway including Svalbard and Jan Mayen; Poland; Portugal including Madeira and Azores; Romania; San Marino; Serbia; Slovakia; Slovenia; Spain including Canary Islands; Sweden; Switzerland; Türkiye (Turkey); United Kingdom (UK) including Channel Islands and Isle of Man; Vatican City State.",
+            "bounds",
+            Map.of(
+                "maxx",
+                7600887.12868903,
+                "maxy",
+                6860717.592827123,
+                "minx",
+                -587060.1593063148,
+                "miny",
+                -207470.41144626169)),
         Map.of(
             "code",
             "EPSG:28992",
