@@ -2067,28 +2067,12 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
     config.setJsonValue(jsonMapper.readTree("{ \"someProperty\": 1, \"nestedObject\": { \"num\": 42 } }"));
     configurationRepository.save(config);
 
-    config = new Configuration();
-    config.setKey("selected-coordinate-reference-systems");
+    config = configurationRepository
+        .findByKey("selected-coordinate-reference-systems")
+        .orElse(new Configuration());
     config.setAvailableForViewer(true);
     config.setValue(null);
     List<Map<String, Object>> crsList = List.of(
-        Map.of(
-            "code",
-            "EPSG:28992",
-            "name",
-            "Amersfoort / RD New",
-            "type",
-            "projected",
-            "unit",
-            "m",
-            "areaOfUse",
-            "Netherlands - onshore, including Waddenzee, Dutch Wadden Islands and 12-mile offshore coastal zone.",
-            "bounds",
-            Map.of(
-                "minx", 635,
-                "miny", 306595,
-                "maxx", 284300,
-                "maxy", 636982)),
         Map.of(
             "code",
             "EPSG:3857",
@@ -2105,7 +2089,24 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 "minx", -20037508,
                 "miny", -20048966,
                 "maxx", 20037508,
-                "maxy", 20048966)));
+                "maxy", 20048966)),
+        Map.of(
+            "code",
+            "EPSG:28992",
+            "name",
+            "Amersfoort / RD New",
+            "type",
+            "projected",
+            "unit",
+            "m",
+            "areaOfUse",
+            "Netherlands - onshore, including Waddenzee, Dutch Wadden Islands and 12-mile offshore coastal zone.",
+            "bounds",
+            Map.of(
+                "minx", 635,
+                "miny", 306595,
+                "maxx", 284300,
+                "maxy", 636982)));
     config.setJsonValue(jsonMapper.valueToTree(crsList));
     configurationRepository.save(config);
   }
