@@ -283,7 +283,7 @@ class ViewerControllerIntegrationTest {
         .andExpect(jsonPath("$.appLayers[0]").isMap())
         // Note: if the testdata was created with MAP5_URL set, the appLayers array will have 4 more
         // layers
-        .andExpect(jsonPath("$.appLayers.length()").value(21))
+        .andExpect(jsonPath("$.appLayers.length()").value(22))
         .andExpect(jsonPath("$.appLayers[?(@.id == 'lyr:openbasiskaart-tms:xyz')].hasAttributes")
             .value(false))
         .andExpect(jsonPath("$.appLayers[?(@.id == 'lyr:b3p-mapproxy-luchtfoto:xyz')].hasAttributes")
@@ -297,6 +297,23 @@ class ViewerControllerIntegrationTest {
         .andExpect(
             jsonPath(appLayerLufoPath + "[0].hiDpiSubstituteLayer").isEmpty())
         .andExpect(jsonPath("$.crs.code").value("EPSG:28992"));
+  }
+
+  @Test
+  void should_return_ogc_api_features_collection_for_layer() throws Exception {
+    final String path = apiBasePath + "/app/default/map";
+    final String layerPath =
+        "$.appLayers[?(@.id == 'lyr:pdok-bestuurlijkegebieden-ogcapifeatures:Gemeentegebied')]";
+    mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath(layerPath + ".hasAttributes").value(false))
+        .andExpect(jsonPath(layerPath + ".ogcApiFeatures.url")
+            .value("https://api.pdok.nl/kadaster/brk-bestuurlijke-gebieden/ogc/v1"))
+        .andExpect(jsonPath(layerPath + ".ogcApiFeatures.collectionId").value("gemeentegebied"))
+        // A layer linked to a WFS has no OGC API - Features collection
+        .andExpect(jsonPath("$.appLayers[?(@.id == 'lyr:pdok-kadaster-bestuurlijkegebieden:Gemeentegebied')][0]"
+                + ".ogcApiFeatures")
+            .isEmpty());
   }
 
   @Test

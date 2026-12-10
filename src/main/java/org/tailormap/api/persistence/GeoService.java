@@ -32,6 +32,7 @@ import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -364,9 +365,14 @@ public class GeoService extends AuditMetadata {
     return title;
   }
 
-  public TMFeatureType findFeatureTypeForLayer(
-      GeoServiceLayer layer, FeatureSourceRepository featureSourceRepository) {
+  /**
+   * The feature source and feature type name configured for a layer: the layer settings, then the default feature
+   * source of the service. The name defaults to the layer name; the feature type name of the service default is
+   * ignored.
+   */
+  private record LayerFeatureTypeRef(@Nullable Long featureSourceId, String featureTypeName) {}
 
+  private @Nullable LayerFeatureTypeRef getLayerFeatureTypeRef(GeoServiceLayer layer) {
     GeoServiceDefaultLayerSettings defaultLayerSettings = getSettings().getDefaultLayerSettings();
     GeoServiceLayerSettings layerSettings = getLayerSettings(layer.getName());
 
@@ -388,6 +394,18 @@ public class GeoService extends AuditMetadata {
     if (featureTypeName == null) {
       return null;
     }
+    return new LayerFeatureTypeRef(featureSourceId, featureTypeName);
+  }
+
+  public TMFeatureType findFeatureTypeForLayer(
+      GeoServiceLayer layer, FeatureSourceRepository featureSourceRepository) {
+
+    LayerFeatureTypeRef ref = getLayerFeatureTypeRef(layer);
+    if (ref == null) {
+      return null;
+    }
+    Long featureSourceId = ref.featureSourceId();
+    String featureTypeName = ref.featureTypeName();
 
     TMFeatureSource tmfs = null;
     TMFeatureType tmft = null;
@@ -427,6 +445,31 @@ public class GeoService extends AuditMetadata {
       }
     }
     return tmft;
+  }
+
+  /** An OGC API - Features collection the viewer reads the features of a layer from. */
+  public record OgcApiFeaturesCollection(TMFeatureSource featureSource, String collectionId) {}
+
+  /**
+   * Find the OGC API - Features collection linked to a layer, with the same settings as
+   * {@link #findFeatureTypeForLayer(GeoServiceLayer, FeatureSourceRepository)}: the feature type name is the
+   * collection id. Unlike that method, a name with a workspace prefix is not retried without it, because GeoServer's
+   * global collection ids keep the prefix, like the global WMS layer names.
+   *
+   * @return the collection, or {@code null} if the layer isn't linked to a feature source with protocol
+   *     {@link TMFeatureSource.Protocol#OGCAPIFEATURES}
+   */
+  public @Nullable OgcApiFeaturesCollection findOgcApiFeaturesCollectionForLayer(
+      GeoServiceLayer layer, FeatureSourceRepository featureSourceRepository) {
+    LayerFeatureTypeRef ref = getLayerFeatureTypeRef(layer);
+    if (ref == null || ref.featureSourceId() == null) {
+      return null;
+    }
+    return featureSourceRepository
+        .findById(ref.featureSourceId())
+        .filter(fs -> fs.getProtocol() == TMFeatureSource.Protocol.OGCAPIFEATURES)
+        .map(fs -> new OgcApiFeaturesCollection(fs, ref.featureTypeName()))
+        .orElse(null);
   }
 
   /**

@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -64,6 +65,9 @@ public class TMFeatureSourceHelper implements CapabilitiesLoadingProgressReporti
     switch (featureSource.getProtocol()) {
       case WFS -> new WFSFeatureSourceHelper().loadCapabilities(featureSource, timeout, this, event);
       case JDBC -> new JDBCFeatureSourceHelper().loadCapabilities(featureSource, timeout, this, event);
+      case OGCAPIFEATURES -> {
+        // Nothing to load: the viewer reads the service directly
+      }
       default -> throw new UnsupportedOperationException("Unsupported protocol: " + featureSource.getProtocol());
     }
 
@@ -76,19 +80,10 @@ public class TMFeatureSourceHelper implements CapabilitiesLoadingProgressReporti
   public TMFeatureSource createFeatureSource(TMFeatureSource featureSource)
       throws IOException, IllegalArgumentException {
     switch (featureSource.getProtocol()) {
-      case WFS -> {
-        if (StringUtils.isBlank(featureSource.getUrl())) {
-          throw new IllegalArgumentException("WFS feature source requires a URL");
-        }
-        URI uri;
-        try {
-          uri = new URI(featureSource.getUrl());
-        } catch (URISyntaxException | NullPointerException e) {
-          throw new IllegalArgumentException("Invalid URI");
-        }
-        if (!"https".equals(uri.getScheme()) && !"http".equals(uri.getScheme())) {
-          throw new IllegalArgumentException("Invalid URI scheme");
-        }
+      case WFS -> validateUrl(featureSource);
+      case OGCAPIFEATURES -> {
+        validateUrl(featureSource);
+        featureSource.setUrl(normalizeLandingPageUrl(featureSource.getUrl()));
       }
       case JDBC -> {
         if (featureSource.getJdbcConnection() == null) {
@@ -101,6 +96,29 @@ public class TMFeatureSourceHelper implements CapabilitiesLoadingProgressReporti
     }
 
     return loadCapabilities(featureSource);
+  }
+
+  private static void validateUrl(TMFeatureSource featureSource) {
+    if (StringUtils.isBlank(featureSource.getUrl())) {
+      throw new IllegalArgumentException(featureSource.getProtocol().name() + " feature source requires a URL");
+    }
+    URI uri;
+    try {
+      uri = new URI(featureSource.getUrl());
+    } catch (URISyntaxException e) {
+      throw new IllegalArgumentException("Invalid URI", e);
+    }
+    if (!"https".equals(uri.getScheme()) && !"http".equals(uri.getScheme())) {
+      throw new IllegalArgumentException("Invalid URI scheme");
+    }
+  }
+
+  /**
+   * Normalize an OGC API landing page URL, so the viewer can append paths such as {@code /collections} to it: strip
+   * the query string (such as {@code ?f=json}) and a trailing {@code /}.
+   */
+  private static String normalizeLandingPageUrl(String url) {
+    return Strings.CS.removeEnd(StringUtils.substringBefore(url, "?"), "/");
   }
 
   @Override
