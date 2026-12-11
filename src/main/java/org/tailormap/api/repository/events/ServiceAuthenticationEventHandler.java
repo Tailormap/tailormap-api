@@ -16,8 +16,8 @@ import org.tailormap.api.persistence.TMFeatureSource;
 import org.tailormap.api.persistence.json.ServiceAuthentication;
 
 /**
- * Passwords are never returned to the client (see {@link org.tailormap.api.security.ServiceAuthenticationMixin}), so
- * a client can't send the current password back on update. An empty password on update keeps the stored password.
+ * Passwords are never returned to the client (see {@link org.tailormap.api.security.ServiceAuthenticationMixin}), so a
+ * client can't send the current password back on update. An empty password on update keeps the stored password.
  */
 @Component
 @RepositoryEventHandler
