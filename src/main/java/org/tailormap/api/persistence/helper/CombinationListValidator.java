@@ -35,9 +35,10 @@ public final class CombinationListValidator {
 
   /**
    * Validates the changed values against the combination lists that contain a changed attribute: in each such list
-   * with at least two filled values, a row must match all filled values. An empty value always matches. Lists without
-   * a changed attribute are not checked, so a feature with stored values that do not fit a list can still be edited
-   * as long as those values are not changed.
+   * with at least two filled values, a row must match all filled values. An empty value always matches; a filled
+   * value never matches an empty cell of a row ("not applicable"). Lists without a changed attribute are not checked,
+   * so a feature with stored values that do not fit a list can still be edited as long as those values are not
+   * changed.
    *
    * @param lists the combination lists to validate against
    * @param changedValues the attribute values from the request
