@@ -74,6 +74,21 @@ class LayerDescriptionControllerIntegrationTest {
   }
 
   @Test
+  void combination_lists() throws Exception {
+    final String path = apiBasePath + "/app/forms/layer/lyr:snapshot-geoserver:postgis:observation/describe";
+    mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))
+        .andExpect(status().isOk())
+        .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+        .andExpect(jsonPath("$.featureTypeName").value("observation"))
+        .andExpect(jsonPath("$.editable").value(true))
+        .andExpect(jsonPath("$.combinationLists.length()").value(5))
+        .andExpect(jsonPath("$.combinationLists[0].attributes[0]").value("species_group"))
+        .andExpect(jsonPath("$.combinationLists[0].attributes[1]").value("species"))
+        .andExpect(jsonPath("$.combinationLists[0].rows[0][0]").value("Birds"))
+        .andExpect(jsonPath("$.combinationLists[0].rows[0][1]").value("House sparrow"));
+  }
+
+  @Test
   void app_layer_with_feature_type_but_no_editable_setting() throws Exception {
     final String path =
         apiBasePath + "/app/default/layer/lyr:snapshot-geoserver-proxied:postgis:begroeidterreindeel/describe";
