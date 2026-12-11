@@ -107,6 +107,29 @@ class CombinationListValidatorTest {
         new CombinationList().attributes(List.of("code", "amount")).rows(List.of(List.of("A", "3")));
     assertTrue(validate(List.of(numbers), values("code", "A", "amount", 3), values())
         .isEmpty());
+    // Row values of an integer attribute must be canonical: "03" is not 3
+    CombinationList leadingZero =
+        new CombinationList().attributes(List.of("code", "amount")).rows(List.of(List.of("A", "03")));
+    assertTrue(validate(List.of(leadingZero), values("code", "A", "amount", 3), values())
+        .isPresent());
+  }
+
+  @Test
+  void filled_value_does_not_match_empty_cell() {
+    CombinationList tree = new CombinationList()
+        .attributes(List.of("present", "opening", "outcome"))
+        .rows(List.of(
+            List.of("No", "", "Absent"),
+            List.of("Yes", "Yes", "Unsuitable"),
+            List.of("Yes", "No", "Suitable")));
+    assertTrue(validate(List.of(tree), values("present", "No", "outcome", "Absent"), values())
+        .isEmpty());
+    assertTrue(validate(List.of(tree), values("present", "No", "opening", null), values())
+        .isEmpty());
+    assertEquals(
+        Optional.of("Combination of values not allowed by combination list (present, opening, outcome): present"
+            + " \"No\", opening \"Yes\""),
+        validate(List.of(tree), values("opening", "Yes"), values("present", "No")));
   }
 
   @Test
