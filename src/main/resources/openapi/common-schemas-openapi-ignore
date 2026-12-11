@@ -12,5 +12,6 @@
 **/FormField.java
 **/ChoiceList.java
 **/ChoiceListValue.java
+**/CombinationList.java
 **/HiddenLayerFunctionalityEnum.java
 **/ExpandOnStartup.java

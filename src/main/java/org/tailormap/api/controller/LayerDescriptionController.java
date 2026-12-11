@@ -94,6 +94,7 @@ public class LayerDescriptionController {
             .toList());
 
     AppLayerSettings appLayerSettings = application.getAppLayerSettings(appTreeLayerNode);
+    r.setCombinationLists(TMFeatureTypeHelper.getVisibleCombinationLists(tmft, appLayerSettings));
 
     Form form;
     if (appLayerSettings.getFormId() != null) {
