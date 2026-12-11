@@ -8,6 +8,8 @@ package org.tailormap.api.repository;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.history.RevisionRepository;
@@ -21,6 +23,16 @@ import org.tailormap.api.persistence.Group;
 @RepositoryRestResource(path = "geo-services", collectionResourceRel = "geo-services", itemResourceRel = "geo-service")
 public interface GeoServiceRepository
     extends JpaRepository<GeoService, String>, RevisionRepository<GeoService, String, Long> {
+  @Override
+  @NonNull @PreAuthorize("hasAnyAuthority('"
+      + Group.ADMIN
+      + "', '"
+      + Group.REFRESH_CAPABILITIES
+      + "', '"
+      + Group.STORIES_ADMIN
+      + "')")
+  Page<GeoService> findAll(@NonNull Pageable pageable);
+
   @Override
   @NonNull @PreAuthorize("permitAll()")
   Optional<GeoService> findById(@NonNull String id);

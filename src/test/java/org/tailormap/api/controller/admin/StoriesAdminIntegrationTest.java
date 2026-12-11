@@ -1,0 +1,178 @@
+/*
+ * Copyright (C) 2026 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+package org.tailormap.api.controller.admin;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.tailormap.api.TestJson.json;
+
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+import org.tailormap.api.annotation.PostgresIntegrationTest;
+import org.tailormap.api.persistence.Group;
+import tools.jackson.databind.json.JsonMapper;
+
+/** A stories admin can only use what the stories editor needs and only change stories applications. */
+@PostgresIntegrationTest
+@AutoConfigureMockMvc
+class StoriesAdminIntegrationTest {
+  @Autowired
+  private MockMvc mockMvc;
+
+  @Autowired
+  private JdbcTemplate jdbcTemplate;
+
+  @Value("${tailormap-api.admin.base-path}")
+  private String adminBasePath;
+
+  private long createApplication(String name, String applicationType) throws Exception {
+    String response = mockMvc.perform(post(adminBasePath + "/applications")
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of("name", name, "crs", "EPSG:3857", "applicationType", applicationType))))
+        .andExpect(status().isCreated())
+        .andReturn()
+        .getResponse()
+        .getContentAsString();
+    return JsonMapper.shared().readTree(response).get("id").asLong();
+  }
+
+  private long getApplicationId(String name) {
+    Long id = jdbcTemplate.queryForObject("select id from application where name = ?", Long.class, name);
+    return id == null ? -1 : id;
+  }
+
+  @Test
+  @WithMockUser(
+      username = "stories-admin",
+      authorities = {Group.STORIES_ADMIN})
+  void can_read_what_the_stories_editor_needs() throws Exception {
+    mockMvc.perform(get(adminBasePath + "/catalogs/main")).andExpect(status().isOk());
+    mockMvc.perform(get(adminBasePath + "/groups").param("size", "1000")).andExpect(status().isOk());
+    mockMvc.perform(get(adminBasePath + "/applications").param("size", "1000"))
+        .andExpect(status().isOk());
+    mockMvc.perform(get(adminBasePath + "/geo-services").param("projection", "summary"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$._embedded['geo-services']").isNotEmpty());
+    mockMvc.perform(get(adminBasePath + "/feature-sources").param("projection", "summary"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$._embedded['feature-sources']").isNotEmpty());
+    // Passwords are never returned (HTM-2273)
+    mockMvc.perform(get(adminBasePath + "/geo-services/openbasiskaart-proxied"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.authentication.password").doesNotExist());
+    mockMvc.perform(get(adminBasePath + "/feature-sources"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$._embedded['feature-sources'][*].authentication.password")
+            .isEmpty());
+  }
+
+  @Test
+  @WithMockUser(
+      username = "stories-admin",
+      authorities = {Group.STORIES_ADMIN})
+  void cannot_use_other_admin_endpoints() throws Exception {
+    mockMvc.perform(patch(adminBasePath + "/geo-services/snapshot-geoserver")
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of("title", "Changed by stories admin"))))
+        .andExpect(status().isForbidden());
+    mockMvc.perform(get(adminBasePath + "/groups/admin")).andExpect(status().isForbidden());
+    mockMvc.perform(get(adminBasePath + "/groups/admin/members")).andExpect(status().isForbidden());
+    mockMvc.perform(get(adminBasePath + "/users")).andExpect(status().isForbidden());
+    mockMvc.perform(get(adminBasePath + "/events/stories-admin-test")).andExpect(status().isForbidden());
+    mockMvc.perform(put(adminBasePath + "/catalogs/main")
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of("nodes", List.of()))))
+        .andExpect(status().isForbidden());
+    mockMvc.perform(post(adminBasePath + "/groups")
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of("name", "stories-admin-test"))))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
+  @WithMockUser(
+      username = "stories-admin",
+      authorities = {Group.STORIES_ADMIN})
+  void can_manage_stories_application() throws Exception {
+    long id = createApplication("stories-admin-test-story", "stories");
+    String url = adminBasePath + "/applications/" + id;
+
+    mockMvc.perform(patch(url)
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of(
+                "title",
+                "My story",
+                "authorizationRules",
+                List.of(Map.of(
+                    "groupName", Group.AUTHENTICATED, "decisions", Map.of("read", "allow")))))))
+        .andExpect(status().is2xxSuccessful());
+    mockMvc.perform(get(url))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.title").value("My story"))
+        .andExpect(jsonPath("$.authorizationRules[0].groupName").value(Group.AUTHENTICATED));
+
+    // A stories application can't be turned into a regular application
+    mockMvc.perform(patch(url)
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of("applicationType", "application"))))
+        .andExpect(status().isForbidden());
+
+    mockMvc.perform(delete(url).with(csrf())).andExpect(status().isNoContent());
+  }
+
+  @Test
+  @WithMockUser(
+      username = "stories-admin",
+      authorities = {Group.STORIES_ADMIN})
+  void cannot_manage_other_applications() throws Exception {
+    mockMvc.perform(post(adminBasePath + "/applications")
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of("name", "stories-admin-test-app", "crs", "EPSG:3857"))))
+        .andExpect(status().isForbidden());
+
+    String url = adminBasePath + "/applications/" + getApplicationId("default");
+    mockMvc.perform(patch(url)
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of("title", "Changed by stories admin"))))
+        .andExpect(status().isForbidden());
+    // Also not by changing the type to stories
+    mockMvc.perform(patch(url)
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of("applicationType", "stories"))))
+        .andExpect(status().isForbidden());
+    mockMvc.perform(delete(url).with(csrf())).andExpect(status().isForbidden());
+
+    mockMvc.perform(get(url))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.title")
+            .value(jdbcTemplate.queryForObject(
+                "select title from application where name = 'default'", String.class)))
+        .andExpect(jsonPath("$.applicationType").value("application"));
+  }
+}

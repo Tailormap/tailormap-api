@@ -17,6 +17,7 @@ import org.springframework.boot.web.server.Cookie;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationEventPublisher;
 import org.springframework.security.authentication.DefaultAuthenticationEventPublisher;
@@ -153,6 +154,22 @@ public class ApiSecurityConfiguration {
           authorize
               .requestMatchers(adminApiBasePath + "/geo-services/*/refresh-capabilities")
               .hasAnyAuthority(Group.ADMIN, Group.REFRESH_CAPABILITIES);
+          // What the stories editor needs. Changes are limited to stories applications in
+          // ApplicationEventHandler.
+          authorize
+              .requestMatchers(adminApiBasePath + "/applications/**")
+              .hasAnyAuthority(Group.ADMIN, Group.STORIES_ADMIN);
+          authorize
+              .requestMatchers(
+                  HttpMethod.GET,
+                  adminApiBasePath + "/catalogs/main",
+                  adminApiBasePath + "/groups",
+                  adminApiBasePath + "/geo-services/**",
+                  adminApiBasePath + "/feature-sources/**")
+              .hasAnyAuthority(Group.ADMIN, Group.STORIES_ADMIN);
+          authorize
+              .requestMatchers(HttpMethod.POST, adminApiBasePath + "/uploads")
+              .hasAnyAuthority(Group.ADMIN, Group.STORIES_ADMIN);
           authorize.requestMatchers(adminApiBasePath + "/**").hasAuthority(Group.ADMIN);
           authorize.requestMatchers(apiBasePath + "/**").permitAll();
         })

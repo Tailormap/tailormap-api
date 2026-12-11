@@ -18,10 +18,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.rest.core.annotation.HandleAfterDelete;
+import org.springframework.data.rest.core.annotation.HandleBeforeCreate;
+import org.springframework.data.rest.core.annotation.HandleBeforeDelete;
 import org.springframework.data.rest.core.annotation.HandleBeforeSave;
 import org.springframework.data.rest.core.annotation.RepositoryEventHandler;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.tailormap.api.persistence.Application;
+import org.tailormap.api.persistence.ApplicationType;
+import org.tailormap.api.persistence.Group;
 import org.tailormap.api.persistence.json.AppTreeLayerNode;
 import org.tailormap.api.prometheus.PrometheusService;
 
@@ -71,8 +78,22 @@ public class ApplicationEventHandler {
     }
   }
 
+  @HandleBeforeCreate
+  public void beforeCreateApplicationEventHandler(Application application) {
+    checkStoriesAdminAccess(application.getApplicationType());
+  }
+
+  @HandleBeforeDelete
+  public void beforeDeleteApplicationEventHandler(Application application) {
+    checkStoriesAdminAccess(application.getApplicationType());
+  }
+
   @HandleBeforeSave
   public void beforeSaveApplicationEventHandler(Application application) {
+    // Check both, so a stories admin can't turn a stories application into another type or the other way round
+    checkStoriesAdminAccess(application.getLoadedApplicationType());
+    checkStoriesAdminAccess(application.getApplicationType());
+
     if (prometheusService.isPrometheusAvailable()) {
       // cleanup any metrics from Prometheus if needed
       Set<String> oldNodeIds = application
@@ -112,6 +133,16 @@ public class ApplicationEventHandler {
               e);
         }
       }
+    }
+  }
+
+  /** Users who are not an admin (but a stories admin) may only create, change or delete stories applications. */
+  private static void checkStoriesAdminAccess(ApplicationType applicationType) {
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    boolean isAdmin = authentication != null
+        && authentication.getAuthorities().stream().anyMatch(a -> Group.ADMIN.equals(a.getAuthority()));
+    if (!isAdmin && applicationType != ApplicationType.STORIES) {
+      throw new AccessDeniedException("Only stories applications can be changed");
     }
   }
 }

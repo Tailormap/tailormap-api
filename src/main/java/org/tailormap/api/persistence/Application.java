@@ -17,6 +17,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PostLoad;
 import jakarta.persistence.Version;
 import jakarta.validation.constraints.NotNull;
 import java.lang.invoke.MethodHandles;
@@ -97,6 +98,10 @@ public class Application extends AuditMetadata {
 
   @JsonIgnore
   private transient AppContent oldContentRoot;
+
+  /** The application type as loaded from the database, to check whether an update changes it. */
+  @JsonIgnore
+  private transient ApplicationType loadedApplicationType;
 
   @JdbcTypeCode(SqlTypes.JSON)
   @Column(columnDefinition = "jsonb")
@@ -224,6 +229,11 @@ public class Application extends AuditMetadata {
     return this.oldContentRoot;
   }
 
+  @JsonIgnore
+  public ApplicationType getLoadedApplicationType() {
+    return loadedApplicationType;
+  }
+
   public AppSettings getSettings() {
     return settings;
   }
@@ -261,6 +271,11 @@ public class Application extends AuditMetadata {
   }
 
   // </editor-fold>
+  @PostLoad
+  void rememberLoadedApplicationType() {
+    this.loadedApplicationType = this.applicationType;
+  }
+
   @JsonIgnore
   public Stream<AppTreeLayerNode> getAllOldAppTreeLayerNode() {
     return this.getAppTreeLayerNodeStream(this.getOldContentRoot());

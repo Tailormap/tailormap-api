@@ -9,6 +9,8 @@ package org.tailormap.api.repository;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.history.RevisionRepository;
@@ -17,6 +19,7 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.tailormap.api.persistence.TMFeatureSource;
 import org.tailormap.api.security.annotation.PreAuthorizeAdmin;
+import org.tailormap.api.security.annotation.PreAuthorizeAdminOrStoriesAdmin;
 
 @PreAuthorizeAdmin
 @RepositoryRestResource(
@@ -26,6 +29,10 @@ import org.tailormap.api.security.annotation.PreAuthorizeAdmin;
 public interface FeatureSourceRepository
     extends JpaRepository<TMFeatureSource, Long>, RevisionRepository<TMFeatureSource, Long, Long> {
   TMFeatureSource findByUrl(String url);
+
+  @PreAuthorizeAdminOrStoriesAdmin
+  @Override
+  @NonNull Page<TMFeatureSource> findAll(@NonNull Pageable pageable);
 
   @Override
   @PreAuthorize(value = "permitAll()")
