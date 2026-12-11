@@ -6920,6 +6920,10 @@ work).</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/controller/ServerSentEventsController.html#keepAlive()" class="member-name-link">keepAlive()</a> - Method in class org.tailormap.api.controller.<a href="org/tailormap/api/controller/ServerSentEventsController.html" title="class in org.tailormap.api.controller">ServerSentEventsController</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html#keepFeatureSourcePassword(org.tailormap.api.persistence.TMFeatureSource)" class="member-name-link">keepFeatureSourcePassword(TMFeatureSource)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html" title="class in org.tailormap.api.repository.events">ServiceAuthenticationEventHandler</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html#keepGeoServicePassword(org.tailormap.api.persistence.GeoService)" class="member-name-link">keepGeoServicePassword(GeoService)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html" title="class in org.tailormap.api.repository.events">ServiceAuthenticationEventHandler</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/security/TailormapAdditionalProperty.html#key()" class="member-name-link">key()</a> - Method in record class org.tailormap.api.security.<a href="org/tailormap/api/security/TailormapAdditionalProperty.html" title="class in org.tailormap.api.security">TailormapAdditionalProperty</a></dt>
 <dd>
 <div class="block">Returns the value of the <code>key</code> record component.</div>
@@ -8113,6 +8117,20 @@ Actuator configprops endpoint, which can include passwords and other confidentia
 <dd>
 <div class="block">Gets or Sets method</div>
 </dd>
+<dt><a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html" class="type-name-link" title="class in org.tailormap.api.repository.events">ServiceAuthenticationEventHandler</a> - Class in <a href="org/tailormap/api/repository/events/package-summary.html">org.tailormap.api.repository.events</a></dt>
+<dd>
+<div class="block">Passwords are never returned to the client (see <a href="org/tailormap/api/security/ServiceAuthenticationMixin.html" title="class in org.tailormap.api.security"><code>ServiceAuthenticationMixin</code></a>), so a
+client can't send the current password back on update.</div>
+</dd>
+<dt><a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html#%3Cinit%3E(org.springframework.jdbc.core.JdbcTemplate)" class="member-name-link">ServiceAuthenticationEventHandler(JdbcTemplate)</a> - Constructor for class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html" title="class in org.tailormap.api.repository.events">ServiceAuthenticationEventHandler</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/security/ServiceAuthenticationMixin.html" class="type-name-link" title="class in org.tailormap.api.security">ServiceAuthenticationMixin</a> - Class in <a href="org/tailormap/api/security/package-summary.html">org.tailormap.api.security</a></dt>
+<dd>
+<div class="block">Passwords of geo services and feature sources are accepted in requests but never returned in API responses or
+server-sent events.</div>
+</dd>
+<dt><a href="org/tailormap/api/security/ServiceAuthenticationMixin.html#%3Cinit%3E()" class="member-name-link">ServiceAuthenticationMixin()</a> - Constructor for class org.tailormap.api.security.<a href="org/tailormap/api/security/ServiceAuthenticationMixin.html" title="class in org.tailormap.api.security">ServiceAuthenticationMixin</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/json/AppTreeLayerNode.html#serviceId(java.lang.String)" class="member-name-link">serviceId(String)</a> - Method in class org.tailormap.api.persistence.json.<a href="org/tailormap/api/persistence/json/AppTreeLayerNode.html" title="class in org.tailormap.api.persistence.json">AppTreeLayerNode</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/AppLayer.html#serviceId(java.lang.String)" class="member-name-link">serviceId(String)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/AppLayer.html" title="class in org.tailormap.api.viewer.model">AppLayer</a></dt>
