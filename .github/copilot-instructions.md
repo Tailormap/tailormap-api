@@ -142,6 +142,10 @@ specific to this project.
 - **Databases**: The `public` schema of the configuration database is mostly configuration, plus some bookkeeping
   (settings, password reset tokens). User data such as drawings is stored in the `data` schema. Attachments are stored
   in the database of the feature source as blobs, next to the features they belong to, not as files.
+- **Migrations**: Changes to `@Audited` entities are kept in the `history` schema (Hibernate Envers). A Flyway
+  migration that changes the schema of an audited table must make the same change to `history.<table>_revisions`, and
+  one that rewrites existing values must rewrite them in the revisions too, so old revisions stay readable. A migration
+  that only inserts rows doesn't touch `history`.
 
 ## Security architecture
 
