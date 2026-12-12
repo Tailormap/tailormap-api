@@ -278,6 +278,11 @@ components:
           uniqueItems: true
           items:
             $ref: './common-schemas.yaml#/components/schemas/AttachmentAttributeType'
+        combinationLists:
+          description: Allowed combinations of values of attributes, see CombinationList.
+          type: array
+          items:
+            $ref: './common-schemas.yaml#/components/schemas/CombinationList'
 
     FeatureTypeTemplate:
       type: object
