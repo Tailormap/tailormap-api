@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -1610,5 +1611,26 @@ class FeaturesControllerIntegrationTest {
             jsonPath("$.message")
                 .value(
                     "Paging is not supported for this WFS version, only the first page can be retrieved. Use WFS 2.0.0"));
+  }
+
+  /**
+   * Test that the expected feature from the EPSG:3857 OSM data can be retrieved through the EPSG:3034 "europe" app.
+   *
+   * @throws Exception if any
+   */
+  @Test
+  void should_return_expected_osm_feature_in_3034_app() throws Exception {
+    final String url = apiBasePath + "/app/europe/layer/lyr:snapshot-geoserver:postgis:osm_polygon/features";
+    mockMvc.perform(get(url).with(setServletPath(url))
+            .param("page", "1")
+            .param("x", "3672632")
+            .param("y", "2828153")
+            .param("distance", "10")
+            .accept(MediaType.APPLICATION_JSON))
+        .andDo(print())
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.features[0].geometry").isNotEmpty())
+        .andExpect(jsonPath("$.features[0].attributes.name").value("Maarssen"))
+        .andExpect(jsonPath("$.features[0].attributes.boundary").value("administrative"));
   }
 }
