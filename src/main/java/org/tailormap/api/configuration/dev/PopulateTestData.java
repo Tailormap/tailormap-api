@@ -54,6 +54,7 @@ import org.tailormap.api.geotools.featuresources.FeatureSourceFactoryHelper;
 import org.tailormap.api.geotools.featuresources.JDBCFeatureSourceHelper;
 import org.tailormap.api.geotools.featuresources.WFSFeatureSourceHelper;
 import org.tailormap.api.persistence.Application;
+import org.tailormap.api.persistence.ApplicationType;
 import org.tailormap.api.persistence.Catalog;
 import org.tailormap.api.persistence.Configuration;
 import org.tailormap.api.persistence.GeoService;
@@ -2219,16 +2220,29 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
         .setTitle("Europe")
         .setCrs("EPSG:3034")
         .setInitialExtent(new Bounds()
-            .minx(3558422d)
-            .miny(2292984d)
-            .maxx(4332156d)
-            .maxy(3117655d))
+            .minx(3382571d)
+            .miny(2444542d)
+            .maxx(4347779d)
+            .maxy(3270576d))
         .setMaxExtent(new Bounds()
             .minx(-587060d)
             .miny(-207470d)
             .maxx(7600887d)
             .maxy(6860717d))
         .setAuthorizationRules(ruleAnonymousRead)
+        .setAdminComments("Europe app with EPSG:3034 CRS")
+        .setApplicationType(ApplicationType.APPLICATION)
+        .setSettings(
+            new AppSettings()
+                .putLayerSettingsItem(
+                    "lyr:snapshot-geoserver:postgis:osm_polygon",
+                    new AppLayerSettings()
+                        .description("OpenStreetMap polygon data in EPSG:3857")
+                        .opacity(60)
+                        .editable(true)
+                        .title("OSM Polygon (EPSG:3857)")
+                        .attribution(
+                            "© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors")))
         .setContentRoot(new AppContent()
             .addBaseLayerNodesItem(new AppTreeLevelNode()
                 .objectType("AppTreeLevelNode")
@@ -2241,19 +2255,26 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .id("lyr:omniscale:world")
                 .serviceId("omniscale")
                 .layerName("world")
-                .visible(false))
+                .visible(true))
             .addLayerNodesItem(new AppTreeLevelNode()
                 .objectType("AppTreeLevelNode")
                 .id("root")
                 .root(true)
                 .title("Application layers")
                 .childrenIds(List.of(
+                    "lyr:snapshot-geoserver:postgis:osm_polygon",
                     "lyr:bgr-boden-bodengefaehrdungen:0",
                     "lyr:bgr-boden-bodengefaehrdungen:1",
                     "lyr:bgr-boden-bodengefaehrdungen:2",
                     "lyr:bgr-boden-bodengefaehrdungen:3",
                     "lyr:bgr-boden-bodengefaehrdungen:4",
                     "lyr:bgr-boden-bodengefaehrdungen:5")))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:snapshot-geoserver:postgis:osm_polygon")
+                .serviceId("snapshot-geoserver")
+                .layerName("postgis:osm_polygon")
+                .visible(true))
             .addLayerNodesItem(new AppTreeLayerNode()
                 .objectType("AppTreeLayerNode")
                 .id("lyr:bgr-boden-bodengefaehrdungen:0")
