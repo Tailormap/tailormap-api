@@ -1230,6 +1230,7 @@ SPDX-License-Identifier: MIT
                                 FormField=org.tailormap.api.persistence.json.FormField,
                                 ChoiceList=org.tailormap.api.persistence.json.ChoiceList,
                                 ChoiceListValue=org.tailormap.api.persistence.json.ChoiceListValue,
+                                CombinationList=org.tailormap.api.persistence.json.CombinationList,
                                 HiddenLayerFunctionalityEnum=org.tailormap.api.persistence.json.HiddenLayerFunctionalityEnum,
                                 AttachmentAttributeType=org.tailormap.api.persistence.json.AttachmentAttributeType,
                                 ExpandOnStartup=org.tailormap.api.persistence.json.ExpandOnStartup</importMappings>
