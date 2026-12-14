@@ -1009,6 +1009,10 @@ RepositoryConstraintViolationException gets converted to JSON.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/LayerDetails.html#combinationLists(java.util.List)" class="member-name-link">combinationLists(List)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/LayerDetails.html" title="class in org.tailormap.api.viewer.model">LayerDetails</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/persistence/helper/CombinationListValidator.html" class="type-name-link" title="class in org.tailormap.api.persistence.helper">CombinationListValidator</a> - Class in <a href="org/tailormap/api/persistence/helper/package-summary.html">org.tailormap.api.persistence.helper</a></dt>
+<dd>
+<div class="block">Validates attribute values against the combination lists of a feature type.</div>
+</dd>
 <dt><a href="org/tailormap/api/persistence/json/TMAttributeDescriptor.html#comment(java.lang.String)" class="member-name-link">comment(String)</a> - Method in class org.tailormap.api.persistence.json.<a href="org/tailormap/api/persistence/json/TMAttributeDescriptor.html" title="class in org.tailormap.api.persistence.json">TMAttributeDescriptor</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/Component.html" class="type-name-link" title="class in org.tailormap.api.viewer.model">Component</a> - Class in <a href="org/tailormap/api/viewer/model/package-summary.html">org.tailormap.api.viewer.model</a></dt>
@@ -4594,6 +4598,10 @@ it, which will be logged (only with stacktrace if loglevel is DEBUG).</div>
 </dd>
 <dt><a href="org/tailormap/api/persistence/TMFeatureSource.html#getLinkedService()" class="member-name-link">getLinkedService()</a> - Method in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/TMFeatureSource.html" title="class in org.tailormap.api.persistence">TMFeatureSource</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/persistence/helper/CombinationListValidator.html#getListsWithAnyAttribute(java.util.List,java.util.Collection)" class="member-name-link">getListsWithAnyAttribute(List, Collection)</a> - Static method in class org.tailormap.api.persistence.helper.<a href="org/tailormap/api/persistence/helper/CombinationListValidator.html" title="class in org.tailormap.api.persistence.helper">CombinationListValidator</a></dt>
+<dd>
+<div class="block">Get the combination lists that contain one of the attributes.</div>
+</dd>
 <dt><a href="org/tailormap/api/controller/UserController.html#getLoginConfiguration()" class="member-name-link">getLoginConfiguration()</a> - Method in class org.tailormap.api.controller.<a href="org/tailormap/api/controller/UserController.html" title="class in org.tailormap.api.controller">UserController</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/AppStyling.html#getLogo()" class="member-name-link">getLogo()</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/AppStyling.html" title="class in org.tailormap.api.viewer.model">AppStyling</a></dt>
@@ -11248,6 +11256,11 @@ time, content length and cache control headers.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/validation/SearchIndexValidator.html#validate(java.lang.Object,org.springframework.validation.Errors)" class="member-name-link">validate(Object, Errors)</a> - Method in class org.tailormap.api.repository.validation.<a href="org/tailormap/api/repository/validation/SearchIndexValidator.html" title="class in org.tailormap.api.repository.validation">SearchIndexValidator</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/persistence/helper/CombinationListValidator.html#validate(java.util.List,java.util.Map,java.util.Map)" class="member-name-link">validate(List, Map, Map)</a> - Static method in class org.tailormap.api.persistence.helper.<a href="org/tailormap/api/persistence/helper/CombinationListValidator.html" title="class in org.tailormap.api.persistence.helper">CombinationListValidator</a></dt>
+<dd>
+<div class="block">Validates the changed values against the combination lists that contain a changed attribute: in each such list
+with at least two filled values, a row must match all filled values.</div>
+</dd>
 <dt><a href="org/tailormap/api/service/CreateLayerExtractService.html#validateClientId(java.lang.String)" class="member-name-link">validateClientId(String)</a> - Method in class org.tailormap.api.service.<a href="org/tailormap/api/service/CreateLayerExtractService.html" title="class in org.tailormap.api.service">CreateLayerExtractService</a></dt>
 <dd>
 <div class="block">Check that the sse client id is valid and exists.</div>
