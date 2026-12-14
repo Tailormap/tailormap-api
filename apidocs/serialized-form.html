@@ -1101,6 +1101,33 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="serialized-class-details" id="org.tailormap.api.persistence.json.CombinationList">
+<h3>Class&nbsp;<a href="org/tailormap/api/persistence/json/CombinationList.html" title="class in org.tailormap.api.persistence.json">org.tailormap.api.persistence.json.CombinationList</a></h3>
+<div class="type-signature">class CombinationList extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a> implements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" title="class or interface in java.io" class="external-link">Serializable</a></div>
+<dl class="name-value">
+<dt>serialVersionUID:</dt>
+<dd>1L</dd>
+</dl>
+<ul class="block-list">
+<li>
+<section class="detail">
+<h4>Serialized Fields</h4>
+<ul class="block-list">
+<li class="block-list">
+<h5>attributes</h5>
+<pre><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt; attributes</pre>
+</li>
+<li class="block-list">
+<h5>rows</h5>
+<pre><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&gt; rows</pre>
+</li>
+</ul>
+</section>
+</li>
+</ul>
+</section>
+</li>
+<li>
 <section class="serialized-class-details" id="org.tailormap.api.persistence.json.DatePickerFilterConfiguration">
 <h3>Class&nbsp;<a href="org/tailormap/api/persistence/json/DatePickerFilterConfiguration.html" title="class in org.tailormap.api.persistence.json">org.tailormap.api.persistence.json.DatePickerFilterConfiguration</a></h3>
 <div class="type-signature">class DatePickerFilterConfiguration extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a> implements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html" title="class or interface in java.io" class="external-link">Serializable</a></div>
@@ -1182,6 +1209,10 @@ loadScripts(document, 'script');</script>
 <li class="block-list">
 <h5>attributeSettings</h5>
 <pre><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>, @Valid <a href="org/tailormap/api/persistence/json/AttributeSettings.html" title="class in org.tailormap.api.persistence.json">AttributeSettings</a>&gt; attributeSettings</pre>
+</li>
+<li class="block-list">
+<h5>combinationLists</h5>
+<pre><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@Valid <a href="org/tailormap/api/persistence/json/CombinationList.html" title="class in org.tailormap.api.persistence.json">CombinationList</a>&gt; combinationLists</pre>
 </li>
 <li class="block-list">
 <h5>editableAttributes</h5>
@@ -4324,6 +4355,10 @@ the 'additionalProperties' keyword in the OAS document.</div>
 <li class="block-list">
 <h5>attributes</h5>
 <pre><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@Valid <a href="org/tailormap/api/viewer/model/Attribute.html" title="class in org.tailormap.api.viewer.model">Attribute</a>&gt; attributes</pre>
+</li>
+<li class="block-list">
+<h5>combinationLists</h5>
+<pre><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@Valid <a href="org/tailormap/api/persistence/json/CombinationList.html" title="class in org.tailormap.api.persistence.json">CombinationList</a>&gt; combinationLists</pre>
 </li>
 <li class="block-list">
 <h5>editable</h5>

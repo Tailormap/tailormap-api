@@ -102,42 +102,43 @@
 <a class="jxr_linenumber" name="L94" href="#L94">94</a>              .toList());
 <a class="jxr_linenumber" name="L95" href="#L95">95</a>  
 <a class="jxr_linenumber" name="L96" href="#L96">96</a>      AppLayerSettings appLayerSettings = application.getAppLayerSettings(appTreeLayerNode);
-<a class="jxr_linenumber" name="L97" href="#L97">97</a>  
-<a class="jxr_linenumber" name="L98" href="#L98">98</a>      Form form;
-<a class="jxr_linenumber" name="L99" href="#L99">99</a>      <strong class="jxr_keyword">if</strong> (appLayerSettings.getFormId() != <strong class="jxr_keyword">null</strong>) {
-<a class="jxr_linenumber" name="L100" href="#L100">100</a>       form = formRepository.findById(appLayerSettings.getFormId()).orElse(<strong class="jxr_keyword">null</strong>);
-<a class="jxr_linenumber" name="L101" href="#L101">101</a>       <strong class="jxr_keyword">if</strong> (form != <strong class="jxr_keyword">null</strong>) {
-<a class="jxr_linenumber" name="L102" href="#L102">102</a>         <em class="jxr_comment">// Leave out the admin comments</em>
-<a class="jxr_linenumber" name="L103" href="#L103">103</a>         r.setForm(<strong class="jxr_keyword">new</strong> LayerDetailsForm()
-<a class="jxr_linenumber" name="L104" href="#L104">104</a>             .options(<strong class="jxr_keyword">new</strong> FormOptions().tabs(form.getOptions().getTabs()))
-<a class="jxr_linenumber" name="L105" href="#L105">105</a>             .fields(form.getFields()));
-<a class="jxr_linenumber" name="L106" href="#L106">106</a>       }
-<a class="jxr_linenumber" name="L107" href="#L107">107</a>     }
-<a class="jxr_linenumber" name="L108" href="#L108">108</a> 
-<a class="jxr_linenumber" name="L109" href="#L109">109</a>     Set&lt;String&gt; editableAttributes = TMFeatureTypeHelper.getEditableAttributes(tmft, appLayerSettings);
-<a class="jxr_linenumber" name="L110" href="#L110">110</a> 
-<a class="jxr_linenumber" name="L111" href="#L111">111</a>     getConfiguredAttributes(tmft, appLayerSettings).values().stream()
-<a class="jxr_linenumber" name="L112" href="#L112">112</a>         .map(attributeWithSettings -&gt; {
-<a class="jxr_linenumber" name="L113" href="#L113">113</a>           TMAttributeDescriptor a = attributeWithSettings.attributeDescriptor();
-<a class="jxr_linenumber" name="L114" href="#L114">114</a>           <strong class="jxr_keyword">return</strong> <strong class="jxr_keyword">new</strong> Attribute()
-<a class="jxr_linenumber" name="L115" href="#L115">115</a>               .name(a.getName())
-<a class="jxr_linenumber" name="L116" href="#L116">116</a>               .alias(attributeWithSettings.settings().getTitle())
-<a class="jxr_linenumber" name="L117" href="#L117">117</a>               <em class="jxr_comment">// Only return generic 'geometry' type for now, frontend doesn't</em>
-<a class="jxr_linenumber" name="L118" href="#L118">118</a>               <em class="jxr_comment">// handle different geometry types. For the default geometry</em>
-<a class="jxr_linenumber" name="L119" href="#L119">119</a>               <em class="jxr_comment">// attribute there is a specific geometry type set</em>
-<a class="jxr_linenumber" name="L120" href="#L120">120</a>               .type(isGeometry(a.getType()) ? TMAttributeType.GEOMETRY : a.getType())
-<a class="jxr_linenumber" name="L121" href="#L121">121</a>               <em class="jxr_comment">// An editable primary key can only be set when creating a feature, see</em>
-<a class="jxr_linenumber" name="L122" href="#L122">122</a>               <em class="jxr_comment">// EditFeatureController</em>
-<a class="jxr_linenumber" name="L123" href="#L123">123</a>               .editable(editableAttributes.contains(a.getName()))
-<a class="jxr_linenumber" name="L124" href="#L124">124</a>               .primaryKey(a.getName().equals(tmft.getPrimaryKeyAttribute()))
-<a class="jxr_linenumber" name="L125" href="#L125">125</a>               .defaultValue(a.getDefaultValue())
-<a class="jxr_linenumber" name="L126" href="#L126">126</a>               .nullable(a.getNullable());
-<a class="jxr_linenumber" name="L127" href="#L127">127</a>         })
-<a class="jxr_linenumber" name="L128" href="#L128">128</a>         .forEach(r::addAttributesItem);
-<a class="jxr_linenumber" name="L129" href="#L129">129</a> 
-<a class="jxr_linenumber" name="L130" href="#L130">130</a>     <strong class="jxr_keyword">return</strong> ResponseEntity.ok(r);
-<a class="jxr_linenumber" name="L131" href="#L131">131</a>   }
-<a class="jxr_linenumber" name="L132" href="#L132">132</a> }
+<a class="jxr_linenumber" name="L97" href="#L97">97</a>      r.setCombinationLists(TMFeatureTypeHelper.getVisibleCombinationLists(tmft, appLayerSettings));
+<a class="jxr_linenumber" name="L98" href="#L98">98</a>  
+<a class="jxr_linenumber" name="L99" href="#L99">99</a>      Form form;
+<a class="jxr_linenumber" name="L100" href="#L100">100</a>     <strong class="jxr_keyword">if</strong> (appLayerSettings.getFormId() != <strong class="jxr_keyword">null</strong>) {
+<a class="jxr_linenumber" name="L101" href="#L101">101</a>       form = formRepository.findById(appLayerSettings.getFormId()).orElse(<strong class="jxr_keyword">null</strong>);
+<a class="jxr_linenumber" name="L102" href="#L102">102</a>       <strong class="jxr_keyword">if</strong> (form != <strong class="jxr_keyword">null</strong>) {
+<a class="jxr_linenumber" name="L103" href="#L103">103</a>         <em class="jxr_comment">// Leave out the admin comments</em>
+<a class="jxr_linenumber" name="L104" href="#L104">104</a>         r.setForm(<strong class="jxr_keyword">new</strong> LayerDetailsForm()
+<a class="jxr_linenumber" name="L105" href="#L105">105</a>             .options(<strong class="jxr_keyword">new</strong> FormOptions().tabs(form.getOptions().getTabs()))
+<a class="jxr_linenumber" name="L106" href="#L106">106</a>             .fields(form.getFields()));
+<a class="jxr_linenumber" name="L107" href="#L107">107</a>       }
+<a class="jxr_linenumber" name="L108" href="#L108">108</a>     }
+<a class="jxr_linenumber" name="L109" href="#L109">109</a> 
+<a class="jxr_linenumber" name="L110" href="#L110">110</a>     Set&lt;String&gt; editableAttributes = TMFeatureTypeHelper.getEditableAttributes(tmft, appLayerSettings);
+<a class="jxr_linenumber" name="L111" href="#L111">111</a> 
+<a class="jxr_linenumber" name="L112" href="#L112">112</a>     getConfiguredAttributes(tmft, appLayerSettings).values().stream()
+<a class="jxr_linenumber" name="L113" href="#L113">113</a>         .map(attributeWithSettings -&gt; {
+<a class="jxr_linenumber" name="L114" href="#L114">114</a>           TMAttributeDescriptor a = attributeWithSettings.attributeDescriptor();
+<a class="jxr_linenumber" name="L115" href="#L115">115</a>           <strong class="jxr_keyword">return</strong> <strong class="jxr_keyword">new</strong> Attribute()
+<a class="jxr_linenumber" name="L116" href="#L116">116</a>               .name(a.getName())
+<a class="jxr_linenumber" name="L117" href="#L117">117</a>               .alias(attributeWithSettings.settings().getTitle())
+<a class="jxr_linenumber" name="L118" href="#L118">118</a>               <em class="jxr_comment">// Only return generic 'geometry' type for now, frontend doesn't</em>
+<a class="jxr_linenumber" name="L119" href="#L119">119</a>               <em class="jxr_comment">// handle different geometry types. For the default geometry</em>
+<a class="jxr_linenumber" name="L120" href="#L120">120</a>               <em class="jxr_comment">// attribute there is a specific geometry type set</em>
+<a class="jxr_linenumber" name="L121" href="#L121">121</a>               .type(isGeometry(a.getType()) ? TMAttributeType.GEOMETRY : a.getType())
+<a class="jxr_linenumber" name="L122" href="#L122">122</a>               <em class="jxr_comment">// An editable primary key can only be set when creating a feature, see</em>
+<a class="jxr_linenumber" name="L123" href="#L123">123</a>               <em class="jxr_comment">// EditFeatureController</em>
+<a class="jxr_linenumber" name="L124" href="#L124">124</a>               .editable(editableAttributes.contains(a.getName()))
+<a class="jxr_linenumber" name="L125" href="#L125">125</a>               .primaryKey(a.getName().equals(tmft.getPrimaryKeyAttribute()))
+<a class="jxr_linenumber" name="L126" href="#L126">126</a>               .defaultValue(a.getDefaultValue())
+<a class="jxr_linenumber" name="L127" href="#L127">127</a>               .nullable(a.getNullable());
+<a class="jxr_linenumber" name="L128" href="#L128">128</a>         })
+<a class="jxr_linenumber" name="L129" href="#L129">129</a>         .forEach(r::addAttributesItem);
+<a class="jxr_linenumber" name="L130" href="#L130">130</a> 
+<a class="jxr_linenumber" name="L131" href="#L131">131</a>     <strong class="jxr_keyword">return</strong> ResponseEntity.ok(r);
+<a class="jxr_linenumber" name="L132" href="#L132">132</a>   }
+<a class="jxr_linenumber" name="L133" href="#L133">133</a> }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>
