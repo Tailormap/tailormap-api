@@ -37,15 +37,29 @@ public class GeoToolsHelper {
   }
 
   public static Bounds fromCRS(CoordinateReferenceSystem crs) {
-    org.geotools.api.geometry.Bounds envelope = CRS.getEnvelope(crs);
-    return envelope == null
+    final org.geotools.api.geometry.Bounds crsEnvelope = CRS.getEnvelope(crs);
+    final CRS.AxisOrder axisOrder = CRS.getAxisOrder(crs);
+
+    return crsEnvelope == null
         ? null
-        : new Bounds()
-            // ordinate choice may not always be correct...eg. with flipped axis
-            .maxx(envelope.getUpperCorner().getOrdinate(0))
-            .maxy(envelope.getUpperCorner().getOrdinate(1))
-            .minx(envelope.getLowerCorner().getOrdinate(0))
-            .miny(envelope.getLowerCorner().getOrdinate(1));
+        : switch (axisOrder) {
+          case EAST_NORTH, INAPPLICABLE ->
+            // eg. EPSG:3857, EPSG:28992
+            new Bounds()
+                .maxx(crsEnvelope.getUpperCorner().getOrdinate(0))
+                .maxy(crsEnvelope.getUpperCorner().getOrdinate(1))
+                .minx(crsEnvelope.getLowerCorner().getOrdinate(0))
+                .miny(crsEnvelope.getLowerCorner().getOrdinate(1));
+          case NORTH_EAST ->
+            // eg. EPSG:3034, EPSG:4326
+            // EPSG:3034 (ETRS89-extended / LCC Europe) with an authoritative axis order of [Northing,
+            // Easting] (or [Y, X])
+            new Bounds()
+                .maxx(crsEnvelope.getUpperCorner().getOrdinate(1))
+                .maxy(crsEnvelope.getUpperCorner().getOrdinate(0))
+                .minx(crsEnvelope.getLowerCorner().getOrdinate(1))
+                .miny(crsEnvelope.getLowerCorner().getOrdinate(0));
+        };
   }
 
   public static Bounds fromEnvelope(Envelope envelope) {
