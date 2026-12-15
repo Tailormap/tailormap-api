@@ -101,7 +101,7 @@ SPDX-License-Identifier: MIT
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <project.build.outputTimestamp>2026-12-09T09:51:28Z</project.build.outputTimestamp>
-        <geotools.version>35.2</geotools.version>
+        <geotools.version>35.3</geotools.version>
         <jts.version>1.20.0</jts.version>
         <okhttp.version>5.5.1</okhttp.version>
         <greenmail.version>2.1.18</greenmail.version>
@@ -315,7 +315,7 @@ SPDX-License-Identifier: MIT
             <groupId>org.geotools</groupId>
             <artifactId>gt-excel-writer</artifactId>
             <!-- gt-excel-writer is not in the gt-bom, so we need to specify the version here, normally this would be ${geotools.version}-->
-            <version>35.2.1</version>
+            <version>${geotools.version}</version>
         </dependency>
         <dependency>
             <groupId>org.geotools</groupId>
