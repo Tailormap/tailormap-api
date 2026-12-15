@@ -19,7 +19,7 @@ public interface TestUrls {
   String layerGemeentegebiedWfs = "/app/default/layer/lyr:pdok-kadaster-bestuurlijkegebieden:Gemeentegebied";
   String layerNwbWegvakkenWfs = "/app/default/layer/lyr:pdok-rws-nwbwegen:wegvakken";
   String layerGemeentegebiedWfs11 = "/app/default/layer/lyr:pdok-bestuurlijkegebieden-wfs11:Gemeentegebied";
-  String layerGemeentegebiedOgcApiFeatures =
-      "/app/default/layer/lyr:pdok-bestuurlijkegebieden-ogcapifeatures:Gemeentegebied";
+  String layerBegroeidTerreindeelOgcApiFeatures =
+      "/app/default/layer/lyr:snapshot-geoserver-ogcapifeatures:postgis:begroeidterreindeel";
   String layerKadastraalPerceel = "/app/default/layer/lyr:snapshot-geoserver:postgis:kadastraal_perceel";
 }
