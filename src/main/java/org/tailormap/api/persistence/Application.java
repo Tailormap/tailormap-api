@@ -26,13 +26,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
-import org.geotools.referencing.CRS;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.envers.Audited;
 import org.hibernate.type.SqlTypes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import org.tailormap.api.geotools.TransformationUtil;
 import org.tailormap.api.persistence.json.AppContent;
 import org.tailormap.api.persistence.json.AppLayerSettings;
 import org.tailormap.api.persistence.json.AppSettings;
@@ -317,7 +317,7 @@ public class Application extends AuditMetadata {
     CoordinateReferenceSystem gtCrs = null;
     try {
       if (getCrs() != null) {
-        gtCrs = CRS.decode(getCrs());
+        gtCrs = TransformationUtil.decode(getCrs());
       }
     } catch (Exception e) {
       String message = "Application %d: error decoding CRS from code \"%s\": %s: %s"

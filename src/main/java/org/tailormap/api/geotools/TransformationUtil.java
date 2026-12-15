@@ -37,13 +37,24 @@ public class TransformationUtil {
     // utility class
   }
 
+  @SuppressWarnings("PMD.UseTransformationUtil")
+  @NonNull public static CoordinateReferenceSystem decode(@NonNull String crs) throws FactoryException {
+    return CRS.decode(crs, true);
+  }
+
   @Nullable public static MathTransform getTransformation(@NonNull String sourceCrs, @NonNull String targetCrs)
       throws FactoryException {
-    final CoordinateReferenceSystem sourceCRS = CRS.decode(sourceCrs, true);
-    final CoordinateReferenceSystem targetCRS = CRS.decode(targetCrs, true);
+    final CoordinateReferenceSystem sourceCRS = decode(sourceCrs);
+    final CoordinateReferenceSystem targetCRS = decode(targetCrs);
 
-    if (!CRS.isEquivalent(sourceCRS, targetCRS)) {
-      return CRS.findMathTransform(sourceCRS, targetCRS);
+    return getTransformation(sourceCRS, targetCRS);
+  }
+
+  @Nullable public static MathTransform getTransformation(
+      @NonNull CoordinateReferenceSystem sourceCrs, @NonNull CoordinateReferenceSystem targetCrs)
+      throws FactoryException {
+    if (!CRS.isEquivalent(sourceCrs, targetCrs)) {
+      return CRS.findMathTransform(sourceCrs, targetCrs);
     }
 
     return null;
@@ -52,7 +63,7 @@ public class TransformationUtil {
   /**
    * Determine whether we need to transform geometries to the application CRS. Note that this uses the "default
    * geometry" attribute of the feature source, in cases where a feature source has multiple geometry attributes (with
-   * possibly different CRSs) or heterogenous CRSs across a single geometry attribute this may not be accurate.
+   * possibly different CRSs) or heterogeneous CRSs across a single geometry attribute this may not be accurate.
    *
    * @param application the referenced application
    * @param simpleFeatureSource the feature source used in the application
@@ -65,12 +76,8 @@ public class TransformationUtil {
     // this is the CRS of the "default geometry" attribute
     final CoordinateReferenceSystem dataSourceCRS =
         simpleFeatureSource.getSchema().getCoordinateReferenceSystem();
-    final CoordinateReferenceSystem appCRS = CRS.decode(application.getCrs());
-    if (!CRS.isEquivalent(dataSourceCRS, appCRS)) {
-      return CRS.findMathTransform(dataSourceCRS, appCRS);
-    } else {
-      return null;
-    }
+    final CoordinateReferenceSystem appCRS = decode(application.getCrs());
+    return getTransformation(dataSourceCRS, appCRS);
   }
 
   /**
@@ -86,15 +93,11 @@ public class TransformationUtil {
   @Nullable public static MathTransform getTransformationToDataSource(
       @NonNull Application application, @NonNull SimpleFeatureSource simpleFeatureSource)
       throws FactoryException {
-    MathTransform transform = null;
+    final CoordinateReferenceSystem appCRS = decode(application.getCrs());
     // this is the CRS of the "default geometry" attribute
     final CoordinateReferenceSystem dataSourceCRS =
         simpleFeatureSource.getSchema().getCoordinateReferenceSystem();
-    final CoordinateReferenceSystem appCRS = CRS.decode(application.getCrs());
-    if (!CRS.isEquivalent(dataSourceCRS, appCRS)) {
-      transform = CRS.findMathTransform(appCRS, dataSourceCRS);
-    }
-    return transform;
+    return getTransformation(appCRS, dataSourceCRS);
   }
 
   /**
