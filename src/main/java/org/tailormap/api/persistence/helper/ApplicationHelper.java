@@ -430,7 +430,8 @@ public class ApplicationHelper {
             service.findOgcApiFeaturesCollectionForLayer(serviceLayer, featureSourceRepository);
         if (collection != null) {
           ogcApiFeatures = new OgcApiFeaturesLayerSource()
-              .url(collection.featureSource().getUrl())
+              .url(TMFeatureSourceHelper.normalizeLandingPageUrl(
+                  collection.featureSource().getUrl()))
               .collectionId(collection.collectionId());
         }
       }

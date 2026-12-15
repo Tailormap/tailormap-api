@@ -117,7 +117,7 @@ public class TMFeatureSourceHelper implements CapabilitiesLoadingProgressReporti
    * Normalize an OGC API landing page URL, so the viewer can append paths such as {@code /collections} to it: strip
    * the query string (such as {@code ?f=json}) and a trailing {@code /}.
    */
-  private static String normalizeLandingPageUrl(String url) {
+  static String normalizeLandingPageUrl(String url) {
     return Strings.CS.removeEnd(StringUtils.substringBefore(url, "?"), "/");
   }
 
