@@ -1511,7 +1511,7 @@ class FeaturesControllerIntegrationTest {
 
   @Test
   void should_not_find_feature_type_for_ogc_api_features_layer() throws Exception {
-    // The viewer reads an OGC API - Features layer directly from the service, the backend has no feature type
+    // The viewer reads this layer from the service directly
     final String url = apiBasePath + layerBegroeidTerreindeelOgcApiFeatures + controllerPath;
     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
             .with(setServletPath(url))

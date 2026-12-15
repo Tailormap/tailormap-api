@@ -49,8 +49,8 @@ public class TMFeatureSource extends AuditMetadata {
     JDBC("jdbc"),
 
     /**
-     * OGC API - Features. The URL is the landing page. The backend never reads the service: the viewer calls it
-     * directly from the browser, so a source with this protocol has no capabilities and no feature types.
+     * OGC API - Features. The URL is the landing page. The viewer reads the service from the browser, so the
+     * backend loads no capabilities or feature types.
      */
     OGCAPIFEATURES("ogcapifeatures");
 

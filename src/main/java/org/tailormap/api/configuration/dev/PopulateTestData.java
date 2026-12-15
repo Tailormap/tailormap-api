@@ -648,9 +648,8 @@ public class PopulateTestData {
                 .serverType(GeoServiceSettings.ServerTypeEnum.MAPSERVER))
             .setPublished(true)
             .setTitle("PDOK Kadaster bestuurlijke gebieden (WFS 1.1.0)"),
-        // The global WMS of the test GeoServer, with each layer linked to the collection with the same name in
-        // the global OGC API - Features service. GeoServer gets the attribute filters of the viewer as
-        // CQL_FILTER, so the map is filtered too.
+        // Layers linked to the same-named collections of the global OGC API - Features service. GeoServer also
+        // applies the viewer's attribute filters (CQL_FILTER) to the map.
         new GeoService()
             .setId("snapshot-geoserver-ogcapifeatures")
             .setProtocol(WMS)
@@ -659,8 +658,8 @@ public class PopulateTestData {
             .setAuthorizationRules(ruleAnonymousRead)
             .setSettings(new GeoServiceSettings().serverType(GeoServiceSettings.ServerTypeEnum.GEOSERVER))
             .setPublished(true),
-        // The same PDOK WMS as "pdok-rws-nwbwegen", with each layer linked to the collection with the same name
-        // in the PDOK OGC API - Features service. The map isn't filtered, because the WMS is a MapServer.
+        // Same WMS as "pdok-rws-nwbwegen", linked to the PDOK OGC API - Features collections. MapServer doesn't
+        // filter the map.
         new GeoService()
             .setId("pdok-nwbwegen-ogcapifeatures")
             .setProtocol(WMS)
@@ -931,16 +930,16 @@ public class PopulateTestData {
                 .password(geodataPassword)));
     featureSourceRepository.saveAll(featureSources.values());
 
-    // The viewer reads an OGC API - Features service directly, so no capabilities are loaded
+    // Not in featureSources: they have no feature types to load or configure
     TMFeatureSource geoServerOgcApiFeatures = new TMFeatureSource()
         .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
         .setUrl("https://snapshot.tailormap.nl/geoserver/ogc/features/v1")
-        .setTitle("Test GeoServer (OGC API Features)");
+        .setTitle("Test GeoServer (OGC API - Features)");
     featureSourceRepository.save(geoServerOgcApiFeatures);
     TMFeatureSource nwbWegenOgcApiFeatures = new TMFeatureSource()
         .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
         .setUrl("https://api.pdok.nl/rws/nationaal-wegenbestand-wegen/ogc/v1")
-        .setTitle("PDOK RWS Nationaal Wegenbestand (OGC API Features)");
+        .setTitle("PDOK RWS Nationaal Wegenbestand (OGC API - Features)");
     featureSourceRepository.save(nwbWegenOgcApiFeatures);
     CatalogNode ogcApiFeaturesFeatureSourceCatalogNode = new CatalogNode()
         .id("ogcapifeatures_feature_sources")
@@ -1108,9 +1107,7 @@ public class PopulateTestData {
       });
 
       services.stream()
-          // Set layer settings for both the proxied and non-proxied one, but don't overwrite the
-          // authorization rules for the "filtered-snapshot-geoserver" service, and don't link the layers of
-          // "snapshot-geoserver-ogcapifeatures" to these feature types
+          // Set layer settings for both the proxied and non-proxied one
           .filter(s -> Set.of("snapshot-geoserver", "snapshot-geoserver-proxied")
               .contains(s.getId()))
           .forEach(s -> s.getSettings()
@@ -1592,7 +1589,6 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .serviceId("geoserver-wfs20")
                 .layerName("postgis:begroeidterreindeel")
                 .visible(false))
-            // OGC API - Features, read by the viewer directly from the service
             .addLayerNodesItem(new AppTreeLevelNode()
                 .objectType("AppTreeLevelNode")
                 .id("lvl:ogcapifeatures")

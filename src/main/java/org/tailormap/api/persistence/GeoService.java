@@ -365,13 +365,12 @@ public class GeoService extends AuditMetadata {
     return title;
   }
 
-  /**
-   * The feature source and feature type name configured for a layer: the layer settings, then the default feature
-   * source of the service. The name defaults to the layer name; the feature type name of the service default is
-   * ignored.
-   */
   private record LayerFeatureTypeRef(@Nullable Long featureSourceId, String featureTypeName) {}
 
+  /**
+   * The feature source and feature type name of a layer, from its layer settings or else the service default. The
+   * name defaults to the layer name; a feature type name in the service default is ignored.
+   */
   private @Nullable LayerFeatureTypeRef getLayerFeatureTypeRef(GeoServiceLayer layer) {
     GeoServiceDefaultLayerSettings defaultLayerSettings = getSettings().getDefaultLayerSettings();
     GeoServiceLayerSettings layerSettings = getLayerSettings(layer.getName());
