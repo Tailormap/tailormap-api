@@ -65,7 +65,7 @@ class FilterUtilTest {
     SimpleFeatureSource featureSource = mock(SimpleFeatureSource.class);
     SimpleFeatureType schema = mock(SimpleFeatureType.class);
     when(featureSource.getSchema()).thenReturn(schema);
-    when(schema.getCoordinateReferenceSystem()).thenReturn(TransformationUtil.decode(crs));
+    when(schema.getCoordinateReferenceSystem()).thenReturn(TransformationUtil.decodeLongitudeFirst(crs));
     return featureSource;
   }
 
