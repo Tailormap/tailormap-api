@@ -17,10 +17,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.tailormap.api.IntegrationTestOrdering.FIRST_INTEGRATION_TEST_ORDER;
 import static org.tailormap.api.TestRequestProcessor.setServletPath;
+import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelOgcApiFeatures;
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelPostgis;
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelWfs11;
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelWfs20;
-import static org.tailormap.api.controller.TestUrls.layerGemeentegebiedOgcApiFeatures;
 import static org.tailormap.api.controller.TestUrls.layerGemeentegebiedWfs;
 import static org.tailormap.api.controller.TestUrls.layerGemeentegebiedWfs11;
 import static org.tailormap.api.controller.TestUrls.layerNwbWegvakkenWfs;
@@ -1512,7 +1512,7 @@ class FeaturesControllerIntegrationTest {
   @Test
   void should_not_find_feature_type_for_ogc_api_features_layer() throws Exception {
     // The viewer reads an OGC API - Features layer directly from the service, the backend has no feature type
-    final String url = apiBasePath + layerGemeentegebiedOgcApiFeatures + controllerPath;
+    final String url = apiBasePath + layerBegroeidTerreindeelOgcApiFeatures + controllerPath;
     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
             .with(setServletPath(url))
             .param("page", "1"))

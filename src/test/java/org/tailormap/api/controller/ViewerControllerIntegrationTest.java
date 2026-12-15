@@ -283,7 +283,7 @@ class ViewerControllerIntegrationTest {
         .andExpect(jsonPath("$.appLayers[0]").isMap())
         // Note: if the testdata was created with MAP5_URL set, the appLayers array will have 4 more
         // layers
-        .andExpect(jsonPath("$.appLayers.length()").value(22))
+        .andExpect(jsonPath("$.appLayers.length()").value(24))
         .andExpect(jsonPath("$.appLayers[?(@.id == 'lyr:openbasiskaart-tms:xyz')].hasAttributes")
             .value(false))
         .andExpect(jsonPath("$.appLayers[?(@.id == 'lyr:b3p-mapproxy-luchtfoto:xyz')].hasAttributes")
@@ -303,13 +303,20 @@ class ViewerControllerIntegrationTest {
   void should_return_ogc_api_features_collection_for_layer() throws Exception {
     final String path = apiBasePath + "/app/default/map";
     final String layerPath =
-        "$.appLayers[?(@.id == 'lyr:pdok-bestuurlijkegebieden-ogcapifeatures:Gemeentegebied')]";
+        "$.appLayers[?(@.id == 'lyr:snapshot-geoserver-ogcapifeatures:postgis:begroeidterreindeel')]";
+    final String nwbLayerPath = "$.appLayers[?(@.id == 'lyr:pdok-nwbwegen-ogcapifeatures:wegvakken')]";
     mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))
         .andExpect(status().isOk())
+        // Linked by the default layer settings of the service: the collection id is the layer name
         .andExpect(jsonPath(layerPath + ".hasAttributes").value(false))
         .andExpect(jsonPath(layerPath + ".ogcApiFeatures.url")
-            .value("https://api.pdok.nl/kadaster/brk-bestuurlijke-gebieden/ogc/v1"))
-        .andExpect(jsonPath(layerPath + ".ogcApiFeatures.collectionId").value("gemeentegebied"))
+            .value("https://snapshot.tailormap.nl/geoserver/ogc/features/v1"))
+        .andExpect(jsonPath(layerPath + ".ogcApiFeatures.collectionId").value("postgis:begroeidterreindeel"))
+        .andExpect(jsonPath(nwbLayerPath + ".hasAttributes").value(false))
+        .andExpect(jsonPath(nwbLayerPath + ".ogcApiFeatures.url")
+            .value("https://api.pdok.nl/rws/nationaal-wegenbestand-wegen/ogc/v1"))
+        .andExpect(
+            jsonPath(nwbLayerPath + ".ogcApiFeatures.collectionId").value("wegvakken"))
         // A layer linked to a WFS has no OGC API - Features collection
         .andExpect(jsonPath("$.appLayers[?(@.id == 'lyr:pdok-kadaster-bestuurlijkegebieden:Gemeentegebied')][0]"
                 + ".ogcApiFeatures")
