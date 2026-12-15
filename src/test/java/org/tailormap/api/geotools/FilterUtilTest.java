@@ -29,7 +29,6 @@ import org.geotools.api.filter.spatial.Intersects;
 import org.geotools.api.referencing.FactoryException;
 import org.geotools.filter.IsEqualsToImpl;
 import org.geotools.filter.text.cql2.CQLException;
-import org.geotools.referencing.CRS;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -66,7 +65,7 @@ class FilterUtilTest {
     SimpleFeatureSource featureSource = mock(SimpleFeatureSource.class);
     SimpleFeatureType schema = mock(SimpleFeatureType.class);
     when(featureSource.getSchema()).thenReturn(schema);
-    when(schema.getCoordinateReferenceSystem()).thenReturn(CRS.decode(crs));
+    when(schema.getCoordinateReferenceSystem()).thenReturn(TransformationUtil.decode(crs));
     return featureSource;
   }
 

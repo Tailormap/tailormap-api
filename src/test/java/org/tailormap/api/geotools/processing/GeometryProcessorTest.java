@@ -20,6 +20,7 @@ import org.junitpioneer.jupiter.Stopwatch;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.ParseException;
 import org.tailormap.api.StaticTestData;
+import org.tailormap.api.geotools.TransformationUtil;
 
 class GeometryProcessorTest extends StaticTestData {
 
@@ -46,7 +47,8 @@ class GeometryProcessorTest extends StaticTestData {
   @Test
   void reproject_point() throws ParseException, FactoryException {
     final Geometry p = new WKTReader2().read(testData.getProperty("RDpointWkt"));
-    MathTransform transform = CRS.findMathTransform(CRS.decode("EPSG:28992"), CRS.decode("EPSG:4326"), true);
+    MathTransform transform = CRS.findMathTransform(
+        TransformationUtil.decode("EPSG:28992"), TransformationUtil.decode("EPSG:4326"), true);
 
     final Geometry reprojected = new WKTReader2().read(GeometryProcessor.processGeometry(p, true, true, transform));
     final Geometry expected = new WKTReader2().read(testData.getProperty("WGS84pointWkt"));
@@ -66,7 +68,8 @@ class GeometryProcessorTest extends StaticTestData {
   @Test
   void transform_point() throws ParseException, FactoryException {
     final Geometry p = new WKTReader2().read(testData.getProperty("RDpointWkt"));
-    MathTransform transform = CRS.findMathTransform(CRS.decode("EPSG:28992"), CRS.decode("EPSG:4326"), true);
+    MathTransform transform = CRS.findMathTransform(
+        TransformationUtil.decode("EPSG:28992"), TransformationUtil.decode("EPSG:4326"), true);
 
     final Geometry reprojected = GeometryProcessor.transformGeometry(p, transform);
     final Geometry expected = new WKTReader2().read(testData.getProperty("WGS84pointWkt"));

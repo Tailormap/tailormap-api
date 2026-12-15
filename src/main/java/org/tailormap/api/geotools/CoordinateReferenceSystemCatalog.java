@@ -257,7 +257,7 @@ public class CoordinateReferenceSystemCatalog {
   }
 
   /** Bounds of the area of use in CRS units, with x as easting/longitude regardless of the axis order of the CRS. */
-  public static org.tailormap.api.persistence.json.@Nullable Bounds getBounds(CoordinateReferenceSystem crs) {
+  public static @Nullable Bounds getBounds(CoordinateReferenceSystem crs) {
     org.geotools.api.geometry.Bounds envelope = CRS.getEnvelope(crs);
     if (envelope == null) {
       return null;
@@ -268,7 +268,7 @@ public class CoordinateReferenceSystemCatalog {
       x = 1;
       y = 0;
     }
-    return new org.tailormap.api.persistence.json.Bounds()
+    return new Bounds()
         .minx(envelope.getMinimum(x))
         .miny(envelope.getMinimum(y))
         .maxx(envelope.getMaximum(x))

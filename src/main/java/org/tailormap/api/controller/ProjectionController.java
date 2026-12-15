@@ -10,7 +10,6 @@ import java.time.Duration;
 import org.geotools.api.referencing.FactoryException;
 import org.geotools.api.referencing.NoSuchAuthorityCodeException;
 import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
-import org.geotools.referencing.CRS;
 import org.geotools.referencing.wkt.Formattable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +21,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
 import org.tailormap.api.annotation.AppRestController;
+import org.tailormap.api.geotools.TransformationUtil;
 import org.tailormap.api.viewer.model.ConfigResponse;
 
 /**
@@ -40,7 +40,7 @@ public class ProjectionController {
   public ResponseEntity<ConfigResponse> getProjectionWKT(@PathVariable String code) {
     CoordinateReferenceSystem crs;
     try {
-      crs = CRS.decode(code);
+      crs = TransformationUtil.decode(code);
     } catch (NoSuchAuthorityCodeException e) {
       logger.debug("Unknown projection requested: {}", e.getMessage());
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown projection");

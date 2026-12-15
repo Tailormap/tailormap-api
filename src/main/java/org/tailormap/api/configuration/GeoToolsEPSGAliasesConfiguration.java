@@ -14,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import org.geotools.api.referencing.FactoryException;
 import org.geotools.metadata.iso.citation.Citations;
-import org.geotools.referencing.CRS;
 import org.geotools.referencing.ReferencingFactoryFinder;
 import org.geotools.referencing.factory.PropertyAuthorityFactory;
 import org.geotools.referencing.factory.ReferencingFactoryContainer;
@@ -23,6 +22,7 @@ import org.geotools.util.factory.Hints;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Configuration;
+import org.tailormap.api.geotools.TransformationUtil;
 
 @Configuration
 public class GeoToolsEPSGAliasesConfiguration {
@@ -40,7 +40,8 @@ public class GeoToolsEPSGAliasesConfiguration {
     File f = Files.createTempFile("epsg", "properties").toFile();
     try (PrintWriter writer = new PrintWriter(f, StandardCharsets.US_ASCII)) {
       for (int[] alias : EPSG_ALIASES) {
-        writer.printf("%d=%s\n", alias[0], ((Formattable) CRS.decode("EPSG:" + alias[1])).toWKT(0));
+        writer.printf(
+            "%d=%s\n", alias[0], ((Formattable) TransformationUtil.decode("EPSG:" + alias[1])).toWKT(0));
       }
     }
 

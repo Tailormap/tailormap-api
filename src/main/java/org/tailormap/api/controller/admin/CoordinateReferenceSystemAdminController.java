@@ -39,6 +39,7 @@ import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog;
 import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog.CatalogUnavailableException;
 import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog.CrsType;
 import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog.Entry;
+import org.tailormap.api.geotools.TransformationUtil;
 import org.tailormap.api.persistence.json.Bounds;
 import org.tailormap.api.viewer.model.ErrorResponse;
 
@@ -130,7 +131,7 @@ public class CoordinateReferenceSystemAdminController {
     CoordinateReferenceSystem crs;
     try {
       // Same axis order as the CRS of an application, see Application.getGeoToolsCoordinateReferenceSystem()
-      crs = CRS.decode(entry.code());
+      crs = TransformationUtil.decode(entry.code());
     } catch (FactoryException e) {
       logger.error("Error decoding CRS {}", entry.code(), e);
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error decoding CRS");
