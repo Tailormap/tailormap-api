@@ -39,7 +39,16 @@ SPDX-License-Identifier: MIT
         Not a GeoTools CVE
         ]]></notes>
         <packageUrl regex="true">^pkg:maven/org\.geotools/gt-render@.*$</packageUrl>
-        <cve>CVE-2022-37109</cve>
+        <cpe>cpe:/a:camp_project:camp</cpe>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+        file name: gt-shapefile-35.x.jar
+
+        Not a GeoTools CVE
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.geotools/gt-shapefile@.*$</packageUrl>
+        <cpe>cpe:/a:camp_project:camp</cpe>
     </suppress>
     <suppress>
         <notes><![CDATA[
