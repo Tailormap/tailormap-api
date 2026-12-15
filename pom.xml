@@ -101,10 +101,10 @@ SPDX-License-Identifier: MIT
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <project.build.outputTimestamp>2026-12-09T09:51:28Z</project.build.outputTimestamp>
-        <geotools.version>35.2</geotools.version>
+        <geotools.version>35.3</geotools.version>
         <jts.version>1.20.0</jts.version>
         <okhttp.version>5.5.1</okhttp.version>
-        <greenmail.version>2.1.17</greenmail.version>
+        <greenmail.version>2.1.18</greenmail.version>
         <spring.boot.version>${project.parent.version}</spring.boot.version>
         <solr.version>10.1.0</solr.version>
         <!--
@@ -153,7 +153,7 @@ SPDX-License-Identifier: MIT
         <pmd.version>7.30.0</pmd.version>
         <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
-        <dependency-check-maven.version>13.0.0</dependency-check-maven.version>
+        <dependency-check-maven.version>13.1.0</dependency-check-maven.version>
         <modernizer-maven-plugin.version>3.5.0</modernizer-maven-plugin.version>
         <maven-fluido-skin.version>2.1.0</maven-fluido-skin.version>
         <errorProne.version>2.53.0</errorProne.version>
@@ -315,7 +315,7 @@ SPDX-License-Identifier: MIT
             <groupId>org.geotools</groupId>
             <artifactId>gt-excel-writer</artifactId>
             <!-- gt-excel-writer is not in the gt-bom, so we need to specify the version here, normally this would be ${geotools.version}-->
-            <version>35.2.1</version>
+            <version>${geotools.version}</version>
         </dependency>
         <dependency>
             <groupId>org.geotools</groupId>
@@ -826,7 +826,7 @@ SPDX-License-Identifier: MIT
                 <plugin>
                     <groupId>io.github.git-commit-id</groupId>
                     <artifactId>git-commit-id-maven-plugin</artifactId>
-                    <version>10.0.2</version>
+                    <version>10.1.0</version>
                 </plugin>
             </plugins>
         </pluginManagement>
@@ -1168,6 +1168,8 @@ SPDX-License-Identifier: MIT
                             <generatorName>spring</generatorName>
                             <modelPackage>org.tailormap.api.admin.model</modelPackage>
                             <library>spring-boot</library>
+                            <importMappings>Bounds=org.tailormap.api.persistence.json.Bounds</importMappings>
+                            <ignoreFileOverride>${project.basedir}/src/main/resources/openapi/common-schemas-openapi-ignore</ignoreFileOverride>
                             <configOptions>
                                 <dateLibrary>java8</dateLibrary>
                                 <hideGenerationTimestamp>true</hideGenerationTimestamp>
@@ -1228,6 +1230,7 @@ SPDX-License-Identifier: MIT
                                 FormField=org.tailormap.api.persistence.json.FormField,
                                 ChoiceList=org.tailormap.api.persistence.json.ChoiceList,
                                 ChoiceListValue=org.tailormap.api.persistence.json.ChoiceListValue,
+                                CombinationList=org.tailormap.api.persistence.json.CombinationList,
                                 HiddenLayerFunctionalityEnum=org.tailormap.api.persistence.json.HiddenLayerFunctionalityEnum,
                                 AttachmentAttributeType=org.tailormap.api.persistence.json.AttachmentAttributeType,
                                 ExpandOnStartup=org.tailormap.api.persistence.json.ExpandOnStartup</importMappings>

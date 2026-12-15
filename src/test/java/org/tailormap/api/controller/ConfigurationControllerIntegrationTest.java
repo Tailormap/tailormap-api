@@ -63,4 +63,16 @@ class ConfigurationControllerIntegrationTest {
         .andExpect(jsonPath("$.object.someProperty").value(1))
         .andExpect(jsonPath("$.object.nestedObject.num").value(42));
   }
+
+  @Test
+  void get_config_crs() throws Exception {
+    mockMvc.perform(get(apiBasePath + "/config/selected-coordinate-reference-systems"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(jsonPath("$.key").value("selected-coordinate-reference-systems"))
+        .andExpect(jsonPath("$.value").doesNotExist())
+        .andExpect(jsonPath("$.object").isArray())
+        .andExpect(jsonPath("$.object[?(@.code == 'EPSG:28992')]").exists())
+        .andExpect(jsonPath("$.object[?(@.code == 'EPSG:3857')]").exists());
+  }
 }

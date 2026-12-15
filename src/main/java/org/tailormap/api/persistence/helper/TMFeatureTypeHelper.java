@@ -8,15 +8,16 @@ package org.tailormap.api.persistence.helper;
 
 import jakarta.servlet.MultipartConfigElement;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.persistence.TMFeatureType;
@@ -24,6 +25,7 @@ import org.tailormap.api.persistence.json.AppLayerSettings;
 import org.tailormap.api.persistence.json.AppTreeLayerNode;
 import org.tailormap.api.persistence.json.AttachmentAttributeType;
 import org.tailormap.api.persistence.json.AttributeSettings;
+import org.tailormap.api.persistence.json.CombinationList;
 import org.tailormap.api.persistence.json.TMAttributeDescriptor;
 
 @Service
@@ -61,7 +63,7 @@ public class TMFeatureTypeHelper {
   }
 
   public static Set<String> getHiddenAttributes(
-      @NotNull TMFeatureType featureType, @NotNull AppLayerSettings appLayerSettings) {
+      @NonNull TMFeatureType featureType, @NonNull AppLayerSettings appLayerSettings) {
     Set<String> hiddenAttributes = new HashSet<>();
     Optional.ofNullable(featureType.getSettings().getHideAttributes()).ifPresent(hiddenAttributes::addAll);
     Optional.ofNullable(appLayerSettings.getHideAttributes()).ifPresent(hiddenAttributes::addAll);
@@ -69,7 +71,7 @@ public class TMFeatureTypeHelper {
   }
 
   public static Set<String> getEditableAttributes(
-      @NotNull TMFeatureType featureType, @NotNull AppLayerSettings appLayerSettings) {
+      @NonNull TMFeatureType featureType, @NonNull AppLayerSettings appLayerSettings) {
     Set<String> editableAttributes = new HashSet<>();
     Optional.ofNullable(featureType.getSettings().getEditableAttributes()).ifPresent(editableAttributes::addAll);
     Optional.ofNullable(appLayerSettings.getReadOnlyAttributes()).ifPresent(editableAttributes::removeAll);
@@ -88,7 +90,7 @@ public class TMFeatureTypeHelper {
    * @return A sorted map as described
    */
   public static Map<String, AttributeWithSettings> getConfiguredAttributes(
-      @NotNull TMFeatureType featureType, @NotNull AppLayerSettings appLayerSettings) {
+      @NonNull TMFeatureType featureType, @NonNull AppLayerSettings appLayerSettings) {
     LinkedHashMap<String, TMAttributeDescriptor> originalAttributesOrder = new LinkedHashMap<>();
     for (TMAttributeDescriptor attributeDescriptor : featureType.getAttributes()) {
       originalAttributesOrder.put(attributeDescriptor.getName(), attributeDescriptor);
@@ -135,7 +137,7 @@ public class TMFeatureTypeHelper {
    * @return Unordered set of attribute descriptors
    */
   public static Set<TMAttributeDescriptor> getNonHiddenAttributes(
-      @NotNull TMFeatureType featureType, @NotNull AppLayerSettings appLayerSettings) {
+      @NonNull TMFeatureType featureType, @NonNull AppLayerSettings appLayerSettings) {
     Set<String> hiddenAttributes = getHiddenAttributes(featureType, appLayerSettings);
     return featureType.getAttributes().stream()
         .filter(attributeDescriptor -> !hiddenAttributes.contains(attributeDescriptor.getName()))
@@ -150,10 +152,31 @@ public class TMFeatureTypeHelper {
    * @return Unordered set of attribute names
    */
   public static Set<String> getNonHiddenAttributeNames(
-      @NotNull TMFeatureType featureType, @NotNull AppLayerSettings appLayerSettings) {
+      @NonNull TMFeatureType featureType, @NonNull AppLayerSettings appLayerSettings) {
     return getNonHiddenAttributes(featureType, appLayerSettings).stream()
         .map(TMAttributeDescriptor::getName)
         .collect(Collectors.toSet());
+  }
+
+  /**
+   * Get the combination lists of which all attributes are visible for the app layer: not hidden in the feature type
+   * or app layer settings, and still in the feature type. All attributes of a combination list should have the same
+   * visibility; this makes sure values of hidden attributes never reach the viewer.
+   *
+   * @param featureType The feature type
+   * @param appLayerSettings The app layer settings
+   * @return The visible combination lists, in the configured order
+   */
+  public static List<CombinationList> getVisibleCombinationLists(
+      @NonNull TMFeatureType featureType, @NonNull AppLayerSettings appLayerSettings) {
+    List<CombinationList> combinationLists = featureType.getSettings().getCombinationLists();
+    if (combinationLists == null || combinationLists.isEmpty()) {
+      return List.of();
+    }
+    Set<String> visibleAttributes = getNonHiddenAttributeNames(featureType, appLayerSettings);
+    return combinationLists.stream()
+        .filter(combinationList -> visibleAttributes.containsAll(combinationList.getAttributes()))
+        .toList();
   }
 
   public Set<@Valid AttachmentAttributeType> getAttachmentAttributesWithMaxFileUploadSize(TMFeatureType featureType) {

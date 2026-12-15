@@ -8,12 +8,14 @@ package org.tailormap.api.controller;
 import static org.tailormap.api.persistence.helper.TMFeatureTypeHelper.getEditableAttributes;
 import static org.tailormap.api.persistence.helper.TMFeatureTypeHelper.getNonHiddenAttributeNames;
 import static org.tailormap.api.persistence.helper.TMFeatureTypeHelper.getNonHiddenAttributes;
+import static org.tailormap.api.persistence.helper.TMFeatureTypeHelper.getVisibleCombinationLists;
 
 import io.micrometer.core.annotation.Counted;
 import io.micrometer.core.annotation.Timed;
 import java.io.IOException;
 import java.io.Serializable;
 import java.lang.invoke.MethodHandles;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -61,9 +63,11 @@ import org.tailormap.api.geotools.processing.GeometryProcessor;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.persistence.GeoService;
 import org.tailormap.api.persistence.TMFeatureType;
+import org.tailormap.api.persistence.helper.CombinationListValidator;
 import org.tailormap.api.persistence.helper.TMAttributeTypeHelper;
 import org.tailormap.api.persistence.json.AppLayerSettings;
 import org.tailormap.api.persistence.json.AppTreeLayerNode;
+import org.tailormap.api.persistence.json.CombinationList;
 import org.tailormap.api.persistence.json.GeoServiceLayer;
 import org.tailormap.api.util.Constants;
 import org.tailormap.api.util.EditUtil;
@@ -103,6 +107,35 @@ public class EditFeatureController implements Constants {
     }
   }
 
+  /**
+   * Check the values in the request against the combination lists the viewer gets for the app layer, see
+   * {@link CombinationListValidator#validate(List, Map, Map)}.
+   *
+   * @param existing the feature being edited, for the current values of the attributes of the lists that are not in
+   *     the request; null for a new feature
+   * @throws ResponseStatusException with status 400 when a combination of values is not allowed
+   */
+  private static void checkCombinationLists(
+      TMFeatureType tmFeatureType,
+      AppLayerSettings appLayerSettings,
+      Map<String, Object> attributesMap,
+      SimpleFeature existing) {
+    List<CombinationList> lists = CombinationListValidator.getListsWithAnyAttribute(
+        getVisibleCombinationLists(tmFeatureType, appLayerSettings), attributesMap.keySet());
+    if (lists.isEmpty()) {
+      return;
+    }
+    Map<String, Object> currentValues = new HashMap<>();
+    if (existing != null) {
+      lists.stream()
+          .flatMap(list -> list.getAttributes().stream())
+          .forEach(attribute -> currentValues.put(attribute, existing.getAttribute(attribute)));
+    }
+    CombinationListValidator.validate(lists, attributesMap, currentValues).ifPresent(message -> {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+    });
+  }
+
   @Transactional
   @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
   @Timed(value = "create_feature", description = "time spent to process create feature call")
@@ -122,6 +155,7 @@ public class EditFeatureController implements Constants {
     AppLayerSettings appLayerSettings = application.getAppLayerSettings(appTreeLayerNode);
 
     checkFeatureHasOnlyValidAttributes(completeFeature, tmFeatureType, appLayerSettings);
+    checkCombinationLists(tmFeatureType, appLayerSettings, attributesMap, null);
 
     Feature newFeature;
     SimpleFeatureSource fs = null;
@@ -222,9 +256,14 @@ public class EditFeatureController implements Constants {
         throw new ResponseStatusException(
             HttpStatus.BAD_REQUEST, "Feature cannot be edited, datasource is not editable");
       }
-      if (fs.getFeatures(filter).isEmpty()) {
+      SimpleFeature existing;
+      try (SimpleFeatureIterator features = fs.getFeatures(filter).features()) {
+        existing = features.hasNext() ? features.next() : null;
+      }
+      if (existing == null) {
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Feature with fid %s not found".formatted(fid));
       }
+      checkCombinationLists(tmFeatureType, appLayerSettings, attributesMap, existing);
       handleGeometryAttributesInput(
           tmFeatureType, appLayerSettings, partialFeature, attributesMap, application, fs);
       // NOTE geotools does not report back that the feature was updated, no error === success
