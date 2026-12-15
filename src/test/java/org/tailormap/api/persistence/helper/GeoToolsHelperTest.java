@@ -16,9 +16,10 @@ import org.geotools.referencing.util.CRSUtilities;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.tailormap.api.geotools.TransformationUtil;
 import org.tailormap.api.persistence.json.Bounds;
 
-public class GeoToolsHelperTest {
+class GeoToolsHelperTest {
 
   static Stream<Arguments> crses() {
     return Stream.of(
@@ -59,8 +60,7 @@ public class GeoToolsHelperTest {
   void testBoundsFromCRSEnvelope(String crsString, CRS.AxisOrder axisOrder, Bounds bounds, String uom)
       throws Exception {
 
-    @SuppressWarnings("PMD.UseTransformationUtil")
-    CoordinateReferenceSystem crs = CRS.decode(crsString);
+    CoordinateReferenceSystem crs = TransformationUtil.decode(crsString);
 
     assertEquals(uom, CRSUtilities.getUnit(crs.getCoordinateSystem()).toString());
 
@@ -72,5 +72,12 @@ public class GeoToolsHelperTest {
     assertEquals(bounds.getMiny(), actualBounds.getMiny(), 1d);
     assertEquals(bounds.getMaxx(), actualBounds.getMaxx(), 1d);
     assertEquals(bounds.getMaxy(), actualBounds.getMaxy(), 1d);
+  }
+
+  @ParameterizedTest(name = "{index} => {0}")
+  @MethodSource("crses")
+  void decode_longitude_first_puts_easting_first(String crsString) throws Exception {
+    assertEquals(
+        CRS.AxisOrder.EAST_NORTH, CRS.getAxisOrder(TransformationUtil.decodeLongitudeFirst(crsString), false));
   }
 }

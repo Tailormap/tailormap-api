@@ -37,15 +37,31 @@ public class TransformationUtil {
     // utility class
   }
 
+  /**
+   * Decode a CRS with the axis order of its authority (e.g. northing first for EPSG:3034 and latitude first for
+   * EPSG:4326), unless longitude first is forced using the GeoTools property
+   * {@code FORCE_LONGITUDE_FIRST_AXIS_ORDER}. Use this to describe a CRS to the viewer (WKT, bounds): the viewer
+   * needs the axis order of the authority for WMS 1.3.0 requests. Use {@link #decodeLongitudeFirst(String)} to
+   * transform geometries.
+   */
   @SuppressWarnings("PMD.UseTransformationUtil")
   @NonNull public static CoordinateReferenceSystem decode(@NonNull String crs) throws FactoryException {
+    return CRS.decode(crs);
+  }
+
+  /**
+   * Decode a CRS with easting or longitude as the first axis, the axis order of JTS geometries (x, y). Use this for
+   * transformations of geometries.
+   */
+  @SuppressWarnings("PMD.UseTransformationUtil")
+  @NonNull public static CoordinateReferenceSystem decodeLongitudeFirst(@NonNull String crs) throws FactoryException {
     return CRS.decode(crs, true);
   }
 
   @Nullable public static MathTransform getTransformation(@NonNull String sourceCrs, @NonNull String targetCrs)
       throws FactoryException {
-    final CoordinateReferenceSystem sourceCRS = decode(sourceCrs);
-    final CoordinateReferenceSystem targetCRS = decode(targetCrs);
+    final CoordinateReferenceSystem sourceCRS = decodeLongitudeFirst(sourceCrs);
+    final CoordinateReferenceSystem targetCRS = decodeLongitudeFirst(targetCrs);
 
     return getTransformation(sourceCRS, targetCRS);
   }
@@ -76,7 +92,7 @@ public class TransformationUtil {
     // this is the CRS of the "default geometry" attribute
     final CoordinateReferenceSystem dataSourceCRS =
         simpleFeatureSource.getSchema().getCoordinateReferenceSystem();
-    final CoordinateReferenceSystem appCRS = decode(application.getCrs());
+    final CoordinateReferenceSystem appCRS = decodeLongitudeFirst(application.getCrs());
     return getTransformation(dataSourceCRS, appCRS);
   }
 
@@ -93,7 +109,7 @@ public class TransformationUtil {
   @Nullable public static MathTransform getTransformationToDataSource(
       @NonNull Application application, @NonNull SimpleFeatureSource simpleFeatureSource)
       throws FactoryException {
-    final CoordinateReferenceSystem appCRS = decode(application.getCrs());
+    final CoordinateReferenceSystem appCRS = decodeLongitudeFirst(application.getCrs());
     // this is the CRS of the "default geometry" attribute
     final CoordinateReferenceSystem dataSourceCRS =
         simpleFeatureSource.getSchema().getCoordinateReferenceSystem();

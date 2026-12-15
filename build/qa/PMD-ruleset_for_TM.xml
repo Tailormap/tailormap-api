@@ -290,10 +290,11 @@ SPDX-License-Identifier: MIT
         </properties>
     </rule>
     <rule name="UseTransformationUtil" language="java"
-          message="Use TransformationUtil instead of GeoTools CRS to decode CRS or create transforms"
+          message="Use TransformationUtil instead of GeoTools CRS to decode CRS"
           class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
-        <description>Don't use GeoTools CRS to decode CRS or create transforms, use TransformationUtil.decode(...) or TransformationUtil.getTransformation(...)
-            instead. TransformationUtil caches transforms and avoids creating new ones for the same source and target CRS.</description>
+        <description>Don't use GeoTools CRS to decode CRS or create transforms, use TransformationUtil.decode(...)
+            instead.
+        </description>
         <priority>3</priority>
         <properties>
             <property name="xpath">

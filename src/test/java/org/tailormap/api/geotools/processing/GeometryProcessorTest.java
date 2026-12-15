@@ -48,7 +48,9 @@ class GeometryProcessorTest extends StaticTestData {
   void reproject_point() throws ParseException, FactoryException {
     final Geometry p = new WKTReader2().read(testData.getProperty("RDpointWkt"));
     MathTransform transform = CRS.findMathTransform(
-        TransformationUtil.decode("EPSG:28992"), TransformationUtil.decode("EPSG:4326"), true);
+        TransformationUtil.decodeLongitudeFirst("EPSG:28992"),
+        TransformationUtil.decodeLongitudeFirst("EPSG:4326"),
+        true);
 
     final Geometry reprojected = new WKTReader2().read(GeometryProcessor.processGeometry(p, true, true, transform));
     final Geometry expected = new WKTReader2().read(testData.getProperty("WGS84pointWkt"));
@@ -69,7 +71,9 @@ class GeometryProcessorTest extends StaticTestData {
   void transform_point() throws ParseException, FactoryException {
     final Geometry p = new WKTReader2().read(testData.getProperty("RDpointWkt"));
     MathTransform transform = CRS.findMathTransform(
-        TransformationUtil.decode("EPSG:28992"), TransformationUtil.decode("EPSG:4326"), true);
+        TransformationUtil.decodeLongitudeFirst("EPSG:28992"),
+        TransformationUtil.decodeLongitudeFirst("EPSG:4326"),
+        true);
 
     final Geometry reprojected = GeometryProcessor.transformGeometry(p, transform);
     final Geometry expected = new WKTReader2().read(testData.getProperty("WGS84pointWkt"));
