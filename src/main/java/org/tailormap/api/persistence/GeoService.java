@@ -369,7 +369,7 @@ public class GeoService extends AuditMetadata {
 
   /**
    * The feature source and feature type name of a layer, from its layer settings or else the service default. The
-   * name defaults to the layer name; a feature type name in the service default is ignored.
+   * name defaults to the layer name.
    */
   private @Nullable LayerFeatureTypeRef getLayerFeatureTypeRef(GeoServiceLayer layer) {
     GeoServiceDefaultLayerSettings defaultLayerSettings = getSettings().getDefaultLayerSettings();
@@ -446,7 +446,6 @@ public class GeoService extends AuditMetadata {
     return tmft;
   }
 
-  /** An OGC API - Features collection the viewer reads the features of a layer from. */
   public record OgcApiFeaturesCollection(TMFeatureSource featureSource, String collectionId) {}
 
   /**
