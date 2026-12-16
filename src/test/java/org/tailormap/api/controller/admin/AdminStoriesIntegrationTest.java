@@ -71,7 +71,10 @@ class AdminStoriesIntegrationTest {
     mockMvc.perform(get(adminBasePath + "/catalogs/main")).andExpect(status().isOk());
     mockMvc.perform(get(adminBasePath + "/groups").param("size", "1000").param("projection", "groupName"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$._embedded.groups[?(@.name == 'admin')]").isNotEmpty())
+        .andExpect(jsonPath("$._embedded.groups[?(@.name == 'admin')].systemGroup")
+            .value(true))
+        .andExpect(jsonPath("$._embedded.groups[?(@.name == 'test-foo')].systemGroup")
+            .value(false))
         .andExpect(
             jsonPath("$._embedded.groups[*].additionalProperties").isEmpty())
         .andExpect(jsonPath("$._embedded.groups[*].notes").isEmpty());
