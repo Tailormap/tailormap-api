@@ -953,17 +953,30 @@ public class PopulateTestData {
     rootCatalogNode.addChildrenItem(ogcApiFeaturesFeatureSourceCatalogNode.getId());
     catalog.getNodes().add(ogcApiFeaturesFeatureSourceCatalogNode);
 
-    // The collection ids are the same as the WMS layer names, so the service default is enough
+    // The collection ids are the same as the WMS layer names
     Map.of(
-            "snapshot-geoserver-ogcapifeatures", geoServerOgcApiFeatures,
-            "pdok-nwbwegen-ogcapifeatures", nwbWegenOgcApiFeatures)
-        .forEach((serviceId, featureSource) -> geoServiceRepository
+            "snapshot-geoserver-ogcapifeatures",
+            Map.entry(
+                geoServerOgcApiFeatures,
+                List.of("postgis:begroeidterreindeel", "postgis:kadastraal_perceel")),
+            "pdok-nwbwegen-ogcapifeatures",
+            Map.entry(nwbWegenOgcApiFeatures, List.of("wegvakken")))
+        .forEach((serviceId, featureSourceAndLayers) -> geoServiceRepository
             .findById(serviceId)
             .ifPresent(geoService -> {
-              geoService
-                  .getSettings()
-                  .defaultLayerSettings(new GeoServiceDefaultLayerSettings()
-                      .featureType(new FeatureTypeRef().featureSourceId(featureSource.getId())));
+              for (String layerName : featureSourceAndLayers.getValue()) {
+                geoService
+                    .getSettings()
+                    .getLayerSettings()
+                    .put(
+                        layerName,
+                        new GeoServiceLayerSettings()
+                            .featureType(new FeatureTypeRef()
+                                .featureSourceId(featureSourceAndLayers
+                                    .getKey()
+                                    .getId())
+                                .featureTypeName(layerName)));
+              }
               geoServiceRepository.save(geoService);
             }));
 
