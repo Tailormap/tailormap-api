@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SortingWFSClient.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Aggregate Test Coverage</a> &gt; <a href="index.source.html" class="el_package">org.tailormap.api.geotools.wfs</a> &gt; <span class="el_source">SortingWFSClient.java</span></div><h1>SortingWFSClient.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2026 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+package org.tailormap.api.geotools.wfs;
+
+import java.io.IOException;
+import java.net.URL;
+import java.util.Locale;
+import net.opengis.fes20.FilterCapabilitiesType;
+import net.opengis.ows11.DomainType;
+import net.opengis.wfs20.WFSCapabilitiesType;
+import org.geotools.data.wfs.internal.WFSClient;
+import org.geotools.data.wfs.internal.WFSConfig;
+import org.geotools.data.wfs.internal.WFSGetCapabilities;
+import org.geotools.data.wfs.internal.v2_0.StrictWFS_2_0_Strategy;
+import org.geotools.http.HTTPClient;
+import org.geotools.ows.ServiceException;
+
+/**
+ * {@link WFSClient} that lets a WFS 2.0.0 server sort, when the capabilities have the {@code ImplementsSorting}
+ * constraint. GeoTools 35.2 only lets a WFS 1.1.0 server sort.
+ *
+ * &lt;p&gt;When the client can't sort, {@code ContentFeatureSource} sorts each page of features in memory after getting it
+ * from the server with {@code STARTINDEX} and {@code COUNT}. Each page is sorted on its own, which gives a wrong order
+ * across pages, and it fails when a feature has an attribute that isn't {@code Serializable}, such as an
+ * {@code Instant} for a date. That also happens without a sort order, because {@code ContentFeatureSource} adds
+ * {@code NATURAL_ORDER} when paging.
+ *
+ * &lt;p&gt;For WFS 2.0.0 the {@link StrictWFS_2_0_Strategy} GeoTools picks is replaced with {@link SortingWFS_2_0_Strategy},
+ * which sends the sort order to the server. The client then always says it can sort, so GeoTools never sorts in memory:
+ * in memory sorting is wrong with paging, and paging is always used for the attribute list. Instead:
+ *
+ * &lt;ul&gt;
+ *   &lt;li&gt;Natural order (also the one {@code ContentFeatureSource} adds when paging) is not sent, so the server uses its
+ *       own order. WFS 2.0 (ISO 19142) 7.9.2.5.4.4 requires that order to be the same across executions of the same
+ *       query, so it is stable across pages.
+ *   &lt;li&gt;Sorting on an attribute when the capabilities don't have the {@code ImplementsSorting} constraint is an error,
+ *       see {@link SortingWFS_2_0_Strategy}.
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;Other strategies, such as {@code ArcGisStrategy_2_0}, are left to GeoTools: no sorting on the server, and each
+ * page sorted in memory.
+ *
+ * &lt;p&gt;This can be removed when GeoTools supports sorting for WFS 2.0.0 itself.
+ */
+public class SortingWFSClient extends WFSClient {
+  private final boolean canSort;
+
+  public SortingWFSClient(URL capabilitiesURL, HTTPClient httpClient, WFSConfig config)
+      throws IOException, ServiceException {
+<span class="nc" id="L53">    super(capabilitiesURL, httpClient, config);</span>
+
+    // The strategy is chosen in a private method in the WFSClient constructor, so replace it afterwards. Only
+    // replace the exact class, not subclasses such as ArcGisStrategy_2_0.
+<span class="nc bnc" id="L57" title="All 2 branches missed.">    if (getStrategy().getClass() == StrictWFS_2_0_Strategy.class) {</span>
+<span class="nc" id="L58">      SortingWFS_2_0_Strategy strategy = new SortingWFS_2_0_Strategy();</span>
+<span class="nc" id="L59">      strategy.setConfig(config);</span>
+<span class="nc" id="L60">      strategy.setCapabilities(getCapabilities());</span>
+<span class="nc" id="L61">      strategy.setImplementsSorting(implementsSorting(getCapabilities()));</span>
+<span class="nc" id="L62">      super.specification = strategy;</span>
+<span class="nc" id="L63">      canSort = true;</span>
+<span class="nc" id="L64">    } else {</span>
+<span class="nc" id="L65">      canSort = super.canSort();</span>
+    }
+<span class="nc" id="L67">  }</span>
+
+  /**
+   * Check whether WFS 2.0.0 capabilities have the {@code ImplementsSorting} conformance constraint set to
+   * {@code TRUE}. This is a constraint in {@code fes:Filter_Capabilities/fes:Conformance}, not in
+   * {@code ows:OperationsMetadata}.
+   *
+   * @param capabilities the capabilities
+   * @return whether the server implements sorting
+   */
+  static boolean implementsSorting(WFSGetCapabilities capabilities) {
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">    if (!(capabilities.getParsedCapabilities() instanceof WFSCapabilitiesType caps)) {</span>
+<span class="nc" id="L79">      return false;</span>
+    }
+<span class="fc" id="L81">    FilterCapabilitiesType filterCapabilities = caps.getFilterCapabilities();</span>
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">    if (filterCapabilities == null || filterCapabilities.getConformance() == null) {</span>
+<span class="fc" id="L83">      return false;</span>
+    }
+<span class="fc bfc" id="L85" title="All 2 branches covered.">    for (DomainType constraint : filterCapabilities.getConformance().getConstraint()) {</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">      if (&quot;ImplementsSorting&quot;.equals(constraint.getName())) {</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        return constraint.getDefaultValue() != null</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">            &amp;&amp; constraint.getDefaultValue().getValue() != null</span>
+            &amp;&amp; &quot;TRUE&quot;
+<span class="fc bfc" id="L90" title="All 2 branches covered.">                .equals(constraint</span>
+<span class="fc" id="L91">                    .getDefaultValue()</span>
+<span class="fc" id="L92">                    .getValue()</span>
+<span class="fc" id="L93">                    .trim()</span>
+<span class="fc" id="L94">                    .toUpperCase(Locale.ROOT));</span>
+      }
+<span class="fc" id="L96">    }</span>
+<span class="fc" id="L97">    return false;</span>
+  }
+
+  @Override
+  public boolean canSort() {
+<span class="nc" id="L102">    return canSort;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

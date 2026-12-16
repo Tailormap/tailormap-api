@@ -1,0 +1,493 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GeoServiceHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Aggregate Test Coverage</a> &gt; <a href="index.source.html" class="el_package">org.tailormap.api.persistence.helper</a> &gt; <span class="el_source">GeoServiceHelper.java</span></div><h1>GeoServiceHelper.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2023 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+package org.tailormap.api.persistence.helper;
+
+import static ch.rasc.sse.eventbus.SseEvent.DEFAULT_EVENT;
+
+import ch.rasc.sse.eventbus.SseEvent;
+import ch.rasc.sse.eventbus.SseEventBus;
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import org.apache.commons.lang3.StringUtils;
+import org.geotools.api.data.ServiceInfo;
+import org.geotools.data.ows.AbstractOpenWebService;
+import org.geotools.data.ows.Capabilities;
+import org.geotools.data.ows.OperationType;
+import org.geotools.http.HTTPClientFinder;
+import org.geotools.ows.ServiceException;
+import org.geotools.ows.wms.Layer;
+import org.geotools.ows.wms.WMSCapabilities;
+import org.geotools.ows.wms.WebMapServer;
+import org.geotools.ows.wmts.WebMapTileServer;
+import org.geotools.ows.wmts.model.WMTSLayer;
+import org.geotools.xml.DocumentFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.web.util.UriComponentsBuilder;
+import org.tailormap.api.admin.model.CapabilitiesLoadingEvent;
+import org.tailormap.api.admin.model.ServerSentEvent;
+import org.tailormap.api.configuration.TailormapConfig;
+import org.tailormap.api.geotools.ResponseTeeingHTTPClient;
+import org.tailormap.api.geotools.WMSServiceExceptionUtil;
+import org.tailormap.api.persistence.GeoService;
+import org.tailormap.api.persistence.json.GeoServiceLayer;
+import org.tailormap.api.persistence.json.GeoServiceProtocol;
+import org.tailormap.api.persistence.json.ServiceAuthentication;
+import org.tailormap.api.persistence.json.TMServiceCapabilitiesRequest;
+import org.tailormap.api.persistence.json.TMServiceCapabilitiesRequestGetFeatureInfo;
+import org.tailormap.api.persistence.json.TMServiceCapabilitiesRequestGetMap;
+import org.tailormap.api.persistence.json.TMServiceCaps;
+import org.tailormap.api.persistence.json.TMServiceCapsCapabilities;
+import org.tailormap.api.persistence.json.TMServiceInfo;
+import org.tailormap.api.persistence.json.WMSStyle;
+import org.tailormap.api.viewer.model.Service.ServerTypeEnum;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
+
+@Service
+public class GeoServiceHelper implements CapabilitiesLoadingProgressReporting {
+<span class="fc" id="L68">  private static final Logger logger =</span>
+<span class="fc" id="L69">      LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());</span>
+  private final TailormapConfig tailormapConfig;
+  private final SseEventBus eventBus;
+  private final JsonMapper mapper;
+
+<span class="nc" id="L74">  public GeoServiceHelper(TailormapConfig tailormapConfig, SseEventBus eventBus, JsonMapper mapper) {</span>
+<span class="nc" id="L75">    this.tailormapConfig = tailormapConfig;</span>
+<span class="nc" id="L76">    this.eventBus = eventBus;</span>
+<span class="nc" id="L77">    this.mapper = mapper;</span>
+<span class="nc" id="L78">  }</span>
+
+  public static ServerTypeEnum guessServerTypeFromUrl(String url) {
+
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">    if (StringUtils.isBlank(url)) {</span>
+<span class="nc" id="L83">      return org.tailormap.api.viewer.model.Service.ServerTypeEnum.GENERIC;</span>
+    }
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">    if (url.contains(&quot;/arcgis/&quot;)) {</span>
+<span class="nc" id="L86">      return org.tailormap.api.viewer.model.Service.ServerTypeEnum.GENERIC;</span>
+    }
+<span class="fc bfc" id="L88" title="All 2 branches covered.">    if (url.contains(&quot;/geoserver/&quot;)) {</span>
+<span class="fc" id="L89">      return org.tailormap.api.viewer.model.Service.ServerTypeEnum.GEOSERVER;</span>
+    }
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">    if (url.contains(&quot;/mapserv&quot;)) { // /cgi-bin/mapserv, /cgi-bin/mapserv.cgi, /cgi-bin/mapserv.fcgi</span>
+<span class="fc" id="L92">      return org.tailormap.api.viewer.model.Service.ServerTypeEnum.MAPSERVER;</span>
+    }
+<span class="nc" id="L94">    return org.tailormap.api.viewer.model.Service.ServerTypeEnum.GENERIC;</span>
+  }
+
+  public static String getWmsRequest(String uri) {
+<span class="nc bnc" id="L98" title="All 2 branches missed.">    return getWmsRequest(uri == null ? null : URI.create(uri));</span>
+  }
+
+  /**
+   * Extracts the value of the WMS &amp;quot;REQUEST&amp;quot; parameter (case-insensitive) from the given URI.
+   *
+   * @param uri the URI to extract the request parameter from
+   * @return the value of the request parameter, or null if not found
+   */
+  public static String getWmsRequest(URI uri) {
+<span class="nc bnc" id="L108" title="All 4 branches missed.">    if (uri == null || uri.getQuery() == null) {</span>
+<span class="nc" id="L109">      return null;</span>
+    }
+<span class="nc" id="L111">    return UriComponentsBuilder.fromUri(uri).build().getQueryParams().entrySet().stream()</span>
+<span class="nc" id="L112">        .filter(entry -&gt; &quot;request&quot;.equalsIgnoreCase(entry.getKey()))</span>
+<span class="nc" id="L113">        .map(entry -&gt; entry.getValue().getFirst())</span>
+<span class="nc" id="L114">        .findFirst()</span>
+<span class="nc" id="L115">        .orElse(null);</span>
+  }
+
+  public GeoService loadServiceCapabilities(GeoService geoService)
+      throws IOException, IllegalArgumentException, URISyntaxException, ServiceException,
+          UnsupportedOperationException {
+
+<span class="nc" id="L122">    final Instant startedAt = Instant.now();</span>
+<span class="nc" id="L123">    final OffsetDateTime startedAtOffset =</span>
+<span class="nc" id="L124">        startedAt.atOffset(ZoneId.systemDefault().getRules().getOffset(startedAt));</span>
+<span class="nc" id="L125">    CapabilitiesLoadingEvent event = new CapabilitiesLoadingEvent()</span>
+<span class="nc" id="L126">        .startedAt(startedAtOffset)</span>
+<span class="nc bnc" id="L127" title="All 2 branches missed.">        .title(StringUtils.isNotBlank(geoService.getTitle()) ? geoService.getTitle() : geoService.getUrl())</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">        .id(geoService.getId() != null ? geoService.getId() : null);</span>
+
+<span class="nc bnc" id="L130" title="All 2 branches missed.">    if (geoService.getProtocol() == GeoServiceProtocol.XYZ) {</span>
+<span class="nc" id="L131">      setXyzCapabilities(geoService);</span>
+<span class="nc" id="L132">      return geoService;</span>
+    }
+
+<span class="nc bnc" id="L135" title="All 2 branches missed.">    if (geoService.getProtocol() == GeoServiceProtocol.TILES3D) {</span>
+<span class="nc" id="L136">      set3DTilesCapabilities(geoService);</span>
+<span class="nc" id="L137">      return geoService;</span>
+    }
+
+<span class="nc bnc" id="L140" title="All 2 branches missed.">    if (geoService.getProtocol() == GeoServiceProtocol.QUANTIZEDMESH) {</span>
+<span class="nc" id="L141">      setQuantizedMeshCapabilities(geoService);</span>
+<span class="nc" id="L142">      return geoService;</span>
+    }
+
+<span class="nc" id="L145">    ResponseTeeingHTTPClient client = new ResponseTeeingHTTPClient(</span>
+<span class="nc" id="L146">        HTTPClientFinder.createClient(), null, Set.of(&quot;Access-Control-Allow-Origin&quot;));</span>
+
+<span class="nc" id="L148">    ServiceAuthentication auth = geoService.getAuthentication();</span>
+<span class="nc bnc" id="L149" title="All 4 branches missed.">    if (auth != null &amp;&amp; auth.getMethod() == ServiceAuthentication.MethodEnum.PASSWORD) {</span>
+<span class="nc" id="L150">      client.setUser(auth.getUsername());</span>
+<span class="nc" id="L151">      client.setPassword(auth.getPassword());</span>
+    }
+
+    // tailormap-api.timeout is in milliseconds, the GeoTools HTTPClient timeouts are in seconds
+<span class="nc" id="L155">    int timeoutSeconds = Math.max(1, Math.round(this.tailormapConfig.getTimeout() / 1000f));</span>
+<span class="nc" id="L156">    client.setReadTimeout(timeoutSeconds);</span>
+<span class="nc" id="L157">    client.setConnectTimeout(timeoutSeconds);</span>
+<span class="nc" id="L158">    client.setTryGzip(true);</span>
+
+<span class="nc" id="L160">    logger.info(</span>
+        &quot;Get capabilities for {} {} from URL {}&quot;,
+<span class="nc" id="L162">        geoService.getProtocol(),</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">        geoService.getId() == null ? &quot;(new)&quot; : &quot;id &quot; + geoService.getId(),</span>
+<span class="nc" id="L164">        geoService.getUrl());</span>
+
+<span class="nc" id="L166">    reportCapabilitiesLoadingProgress(event.message(&quot;Getting capabilities for &quot; + event.getTitle()));</span>
+    // TODO: micrometer met tags voor URL/id van service
+
+<span class="nc bnc" id="L169" title="All 3 branches missed.">    switch (geoService.getProtocol()) {</span>
+<span class="nc" id="L170">      case WMS -&gt; loadWMSCapabilities(geoService, client, event);</span>
+<span class="nc" id="L171">      case WMTS -&gt; loadWMTSCapabilities(geoService, client, event);</span>
+      default -&gt;
+<span class="nc" id="L173">        throw new UnsupportedOperationException(</span>
+<span class="nc" id="L174">            &quot;Unsupported geo service protocol: &quot; + geoService.getProtocol());</span>
+    }
+
+<span class="nc bnc" id="L177" title="All 2 branches missed.">    if (geoService.getTitle() == null) {</span>
+<span class="nc" id="L178">      geoService.setTitle(Optional.ofNullable(geoService.getServiceCapabilities())</span>
+<span class="nc" id="L179">          .map(TMServiceCaps::getServiceInfo)</span>
+<span class="nc" id="L180">          .map(TMServiceInfo::getTitle)</span>
+<span class="nc" id="L181">          .orElse(null));</span>
+    }
+
+<span class="nc bnc" id="L184" title="All 2 branches missed.">    if (logger.isDebugEnabled()) {</span>
+<span class="nc" id="L185">      logger.debug(&quot;Loaded service layers: {}&quot;, geoService.getLayers());</span>
+    } else {
+<span class="nc" id="L187">      logger.info(</span>
+          &quot;Loaded service layers: {}&quot;,
+<span class="nc" id="L189">          geoService.getLayers().stream()</span>
+<span class="nc" id="L190">              .filter(Predicate.not(GeoServiceLayer::getVirtual))</span>
+<span class="nc" id="L191">              .map(GeoServiceLayer::getName)</span>
+<span class="nc" id="L192">              .collect(Collectors.toList()));</span>
+    }
+<span class="nc" id="L194">    this.reportCapabilitiesLoadingProgress(event.message(&quot;Finished loading geoservice capabilities in &quot;</span>
+<span class="nc" id="L195">            + (Instant.now().toEpochMilli() - startedAt.toEpochMilli()) + &quot; ms&quot;)</span>
+        // total is not set for WMS/WMTS capabilities loading,
+        // so we just set it to progress (or 1) to indicate that we are done
+<span class="nc bnc" id="L198" title="All 2 branches missed.">        .progress(event.getProgress() == null ? 1 : event.getProgress()));</span>
+<span class="nc" id="L199">    return geoService;</span>
+  }
+
+  private static void setXyzCapabilities(GeoService geoService) {
+<span class="nc" id="L203">    geoService.setLayers(List.of(new GeoServiceLayer()</span>
+<span class="nc" id="L204">        .id(&quot;0&quot;)</span>
+<span class="nc" id="L205">        .root(true)</span>
+<span class="nc" id="L206">        .name(&quot;xyz&quot;)</span>
+<span class="nc" id="L207">        .title(geoService.getTitle())</span>
+<span class="nc" id="L208">        .crs(Set.of(geoService.getSettings().getXyzCrs()))</span>
+<span class="nc" id="L209">        .virtual(false)</span>
+<span class="nc" id="L210">        .queryable(false)));</span>
+<span class="nc" id="L211">  }</span>
+
+  private static void set3DTilesCapabilities(GeoService geoService) {
+<span class="nc" id="L214">    geoService.setLayers(List.of(new GeoServiceLayer()</span>
+<span class="nc" id="L215">        .id(&quot;0&quot;)</span>
+<span class="nc" id="L216">        .root(true)</span>
+<span class="nc" id="L217">        .name(&quot;tiles3d&quot;)</span>
+<span class="nc" id="L218">        .title(geoService.getTitle())</span>
+<span class="nc" id="L219">        .virtual(false)</span>
+<span class="nc" id="L220">        .queryable(false)));</span>
+<span class="nc" id="L221">  }</span>
+
+  private static void setQuantizedMeshCapabilities(GeoService geoService) {
+<span class="nc" id="L224">    geoService.setLayers(List.of(new GeoServiceLayer()</span>
+<span class="nc" id="L225">        .id(&quot;0&quot;)</span>
+<span class="nc" id="L226">        .root(true)</span>
+<span class="nc" id="L227">        .name(&quot;quantizedmesh&quot;)</span>
+<span class="nc" id="L228">        .title(geoService.getTitle())</span>
+<span class="nc" id="L229">        .virtual(false)</span>
+<span class="nc" id="L230">        .queryable(false)));</span>
+<span class="nc" id="L231">  }</span>
+
+  private void setServiceInfo(
+      GeoService geoService,
+      ResponseTeeingHTTPClient client,
+      AbstractOpenWebService&lt;? extends Capabilities, Layer&gt; ows) {
+<span class="nc" id="L237">    geoService.setCapabilities(client.getLatestResponseCopy());</span>
+<span class="nc" id="L238">    geoService.setCapabilitiesContentType(MediaType.APPLICATION_XML_VALUE);</span>
+<span class="nc" id="L239">    geoService.setCapabilitiesFetched(Instant.now());</span>
+
+<span class="nc" id="L241">    ServiceInfo info = ows.getInfo();</span>
+
+<span class="nc" id="L243">    TMServiceCaps caps = new TMServiceCaps();</span>
+<span class="nc" id="L244">    geoService.setServiceCapabilities(caps);</span>
+
+<span class="nc" id="L246">    caps.setCorsAllowOrigin(client.getLatestResponse().getResponseHeader(&quot;Access-Control-Allow-Origin&quot;));</span>
+
+<span class="nc bnc" id="L248" title="All 2 branches missed.">    if (info != null) {</span>
+<span class="nc bnc" id="L249" title="All 2 branches missed.">      if (StringUtils.isBlank(geoService.getTitle())) {</span>
+<span class="nc" id="L250">        geoService.setTitle(info.getTitle());</span>
+      }
+
+<span class="nc" id="L253">      caps.serviceInfo(new TMServiceInfo()</span>
+<span class="nc" id="L254">          .keywords(info.getKeywords())</span>
+<span class="nc" id="L255">          .description(info.getDescription())</span>
+<span class="nc" id="L256">          .title(info.getTitle())</span>
+<span class="nc" id="L257">          .publisher(info.getPublisher())</span>
+<span class="nc" id="L258">          .schema(info.getSchema())</span>
+<span class="nc" id="L259">          .source(info.getSource()));</span>
+
+<span class="nc" id="L261">      geoService.setAdvertisedUrl(info.getSource().toString());</span>
+<span class="nc bnc" id="L262" title="All 4 branches missed.">    } else if (ows.getCapabilities() != null &amp;&amp; ows.getCapabilities().getService() != null) {</span>
+<span class="nc" id="L263">      org.geotools.data.ows.Service service = ows.getCapabilities().getService();</span>
+
+<span class="nc bnc" id="L265" title="All 2 branches missed.">      if (StringUtils.isBlank(geoService.getTitle())) {</span>
+<span class="nc" id="L266">        geoService.setTitle(service.getTitle());</span>
+      }
+<span class="nc" id="L268">      caps.setServiceInfo(new TMServiceInfo().keywords(Set.copyOf(List.of(service.getKeywordList()))));</span>
+    }
+<span class="nc" id="L270">  }</span>
+
+  private GeoServiceLayer toGeoServiceLayer(Layer l, List&lt;? extends Layer&gt; layers) {
+<span class="nc" id="L273">    return new GeoServiceLayer()</span>
+<span class="nc" id="L274">        .id(String.valueOf(layers.indexOf(l)))</span>
+<span class="nc" id="L275">        .name(l.getName())</span>
+<span class="nc bnc" id="L276" title="All 2 branches missed.">        .root(l.getParent() == null)</span>
+<span class="nc" id="L277">        .title(l.getTitle())</span>
+<span class="nc bnc" id="L278" title="All 2 branches missed.">        .maxScale(Double.isNaN(l.getScaleDenominatorMax()) ? null : l.getScaleDenominatorMax())</span>
+<span class="nc bnc" id="L279" title="All 2 branches missed.">        .minScale(Double.isNaN(l.getScaleDenominatorMin()) ? null : l.getScaleDenominatorMin())</span>
+<span class="nc bnc" id="L280" title="All 2 branches missed.">        .virtual(l.getName() == null)</span>
+<span class="nc" id="L281">        .crs(l.getSrs())</span>
+<span class="nc" id="L282">        .latLonBoundingBox(GeoToolsHelper.boundsFromCRSEnvelope(l.getLatLonBoundingBox()))</span>
+<span class="nc" id="L283">        .styles(l.getStyles().stream()</span>
+<span class="nc" id="L284">            .map(gtStyle -&gt; {</span>
+<span class="nc" id="L285">              WMSStyle style = new WMSStyle()</span>
+<span class="nc" id="L286">                  .name(gtStyle.getName())</span>
+<span class="nc" id="L287">                  .title(Optional.ofNullable(gtStyle.getTitle())</span>
+<span class="nc" id="L288">                      .map(Objects::toString)</span>
+<span class="nc" id="L289">                      .orElse(null))</span>
+<span class="nc" id="L290">                  .abstractText(Optional.ofNullable(gtStyle.getAbstract())</span>
+<span class="nc" id="L291">                      .map(Objects::toString)</span>
+<span class="nc" id="L292">                      .orElse(null));</span>
+              try {
+<span class="nc" id="L294">                List&lt;?&gt; legendUrls = gtStyle.getLegendURLs();</span>
+                // GeoTools will replace invalid URLs with null in legendURLs
+<span class="nc bnc" id="L296" title="All 6 branches missed.">                if (legendUrls != null &amp;&amp; !legendUrls.isEmpty() &amp;&amp; legendUrls.getFirst() != null) {</span>
+<span class="nc" id="L297">                  style.legendUrl(new URI((String) legendUrls.getFirst()));</span>
+                }
+<span class="nc" id="L299">              } catch (URISyntaxException ignored) {</span>
+                // Won't occur because GeoTools would have already returned null on
+                // invalid URL
+<span class="nc" id="L302">              }</span>
+<span class="nc" id="L303">              return style;</span>
+            })
+<span class="nc" id="L305">            .collect(Collectors.toList()))</span>
+<span class="nc" id="L306">        .queryable(l.isQueryable())</span>
+<span class="nc" id="L307">        .abstractText(l.get_abstract())</span>
+<span class="nc bnc" id="L308" title="All 2 branches missed.">        .keywords(l.getKeywords() == null ? Set.of() : Set.copyOf(List.of(l.getKeywords())))</span>
+<span class="nc" id="L309">        .children(l.getLayerChildren().stream()</span>
+<span class="nc" id="L310">            .map(layers::indexOf)</span>
+<span class="nc" id="L311">            .map(String::valueOf)</span>
+<span class="nc" id="L312">            .collect(Collectors.toList()));</span>
+  }
+
+  private void addLayerRecursive(
+      GeoService geoService, List&lt;? extends Layer&gt; layers, Layer layer, Set&lt;String&gt; parentCrs) {
+<span class="nc" id="L317">    GeoServiceLayer geoServiceLayer = toGeoServiceLayer(layer, layers);</span>
+    // Crses are inherited from the parent and this is applied by GeoTools so Layer.getSrs() has all
+    // supported crses, but to save space we reverse that by only saving new crses for child layers
+    // -- just like the original WMS capabilities.
+<span class="nc" id="L321">    geoServiceLayer.getCrs().removeAll(parentCrs);</span>
+<span class="nc" id="L322">    geoService.getLayers().add(geoServiceLayer);</span>
+<span class="nc bnc" id="L323" title="All 2 branches missed.">    for (Layer l : layer.getLayerChildren()) {</span>
+<span class="nc" id="L324">      addLayerRecursive(geoService, layers, l, layer.getSrs());</span>
+<span class="nc" id="L325">    }</span>
+<span class="nc" id="L326">  }</span>
+
+  private void loadWMSCapabilities(
+      GeoService geoService, ResponseTeeingHTTPClient client, CapabilitiesLoadingEvent event)
+      throws IOException, IllegalArgumentException, URISyntaxException, ServiceException,
+          UnsupportedOperationException {
+    WebMapServer wms;
+    try {
+<span class="nc" id="L334">      reportCapabilitiesLoadingProgress(</span>
+<span class="nc" id="L335">          event.message(&quot;Loading WMS capabilities&quot;).progress(0));</span>
+<span class="nc" id="L336">      wms = new WebMapServer(</span>
+<span class="nc" id="L337">          new URI(geoService.getUrl()).toURL(),</span>
+          client,
+<span class="nc" id="L339">          Map.of(</span>
+              // allow DTD for WMS 1.1.x
+<span class="nc" id="L341">              DocumentFactory.ENABLE_DTD, true));</span>
+<span class="nc" id="L342">    } catch (ClassCastException | IllegalStateException e) {</span>
+      // The gt-wms module tries to cast the XML unmarshalling result expecting capabilities, but a
+      // WMS 1.0.0/1.1.0 ServiceException may have been unmarshalled which leads to a
+      // ClassCastException.
+
+      // A WMS 1.3.0 ServiceExceptionReport leads to an IllegalStateException because of a call to
+      // Throwable.initCause() on a SAXException that already has a cause.
+      // In these cases, try to extract a message from the HTTP response
+<span class="nc" id="L350">      String contentType = client.getLatestResponse().getContentType();</span>
+<span class="nc bnc" id="L351" title="All 4 branches missed.">      if (contentType != null &amp;&amp; contentType.contains(&quot;text/xml&quot;)) {</span>
+<span class="nc" id="L352">        String wmsException =</span>
+<span class="nc" id="L353">            WMSServiceExceptionUtil.tryGetServiceExceptionMessage(client.getLatestResponseCopy());</span>
+<span class="nc" id="L354">        throw new IOException(&quot;Error loading WMS capabilities: &quot;</span>
+<span class="nc bnc" id="L355" title="All 2 branches missed.">            + (wmsException != null</span>
+<span class="nc" id="L356">                ? wmsException</span>
+<span class="nc" id="L357">                : new String(client.getLatestResponseCopy(), StandardCharsets.UTF_8)));</span>
+      } else {
+<span class="nc" id="L359">        throw e;</span>
+      }
+<span class="nc" id="L361">    } catch (IOException e) {</span>
+      // This tries to match a HttpURLConnection (which the default GeoTools SimpleHTTPClient uses)
+      // exception message. In a container environment the JVM is always in English so never
+      // localized.
+<span class="nc bnc" id="L365" title="All 2 branches missed.">      if (e.getMessage().contains(&quot;Server returned HTTP response code: 401 for URL:&quot;)) {</span>
+<span class="nc" id="L366">        throw new IOException(</span>
+            &quot;Error loading WMS, got 401 unauthorized response (credentials may be required or invalid)&quot;);
+      } else {
+<span class="nc" id="L369">        throw e;</span>
+      }
+<span class="nc" id="L371">    }</span>
+
+<span class="nc" id="L373">    OperationType getMap = wms.getCapabilities().getRequest().getGetMap();</span>
+<span class="nc" id="L374">    OperationType getFeatureInfo = wms.getCapabilities().getRequest().getGetFeatureInfo();</span>
+
+<span class="nc bnc" id="L376" title="All 2 branches missed.">    if (getMap == null) {</span>
+<span class="nc" id="L377">      throw new UnsupportedOperationException(&quot;Service does not support GetMap&quot;);</span>
+    }
+
+<span class="nc" id="L380">    setServiceInfo(geoService, client, wms);</span>
+
+<span class="nc" id="L382">    WMSCapabilities wmsCapabilities = wms.getCapabilities();</span>
+
+    // TODO Jackson annotations op GeoTools classes of iets anders slims?
+
+<span class="nc" id="L386">    geoService</span>
+<span class="nc" id="L387">        .getServiceCapabilities()</span>
+<span class="nc" id="L388">        .capabilities(new TMServiceCapsCapabilities()</span>
+<span class="nc" id="L389">            .version(wmsCapabilities.getVersion())</span>
+<span class="nc" id="L390">            .updateSequence(wmsCapabilities.getUpdateSequence())</span>
+<span class="nc" id="L391">            .abstractText(wmsCapabilities.getService().get_abstract())</span>
+<span class="nc" id="L392">            .request(new TMServiceCapabilitiesRequest()</span>
+<span class="nc" id="L393">                .getMap(new TMServiceCapabilitiesRequestGetMap()</span>
+<span class="nc" id="L394">                    .formats(Set.copyOf(getMap.getFormats())))</span>
+<span class="nc" id="L395">                .getFeatureInfo(</span>
+<span class="nc bnc" id="L396" title="All 2 branches missed.">                    getFeatureInfo == null</span>
+<span class="nc" id="L397">                        ? null</span>
+                        : new TMServiceCapabilitiesRequestGetFeatureInfo()
+<span class="nc" id="L399">                            .formats(Set.copyOf(getFeatureInfo.getFormats())))</span>
+<span class="nc" id="L400">                .describeLayer(</span>
+<span class="nc bnc" id="L401" title="All 2 branches missed.">                    wms.getCapabilities().getRequest().getDescribeLayer() != null)));</span>
+
+<span class="nc bnc" id="L403" title="All 2 branches missed.">    if (logger.isDebugEnabled()) {</span>
+<span class="nc" id="L404">      logger.debug(&quot;Loaded capabilities, service capabilities: {}&quot;, geoService.getServiceCapabilities());</span>
+    } else {
+<span class="nc" id="L406">      logger.info(</span>
+          &quot;Loaded capabilities from \&quot;{}\&quot;, title: \&quot;{}\&quot;&quot;,
+<span class="nc" id="L408">          geoService.getUrl(),</span>
+<span class="nc bnc" id="L409" title="All 2 branches missed.">          geoService.getServiceCapabilities() != null</span>
+<span class="nc bnc" id="L410" title="All 2 branches missed.">                  &amp;&amp; geoService.getServiceCapabilities().getServiceInfo() != null</span>
+              ? geoService
+<span class="nc" id="L412">                  .getServiceCapabilities()</span>
+<span class="nc" id="L413">                  .getServiceInfo()</span>
+<span class="nc" id="L414">                  .getTitle()</span>
+<span class="nc" id="L415">              : &quot;(none)&quot;);</span>
+    }
+<span class="nc" id="L417">    reportCapabilitiesLoadingProgress(</span>
+<span class="nc" id="L418">        event.message(&quot;Loaded WMS capabilities&quot;).progress(1));</span>
+<span class="nc" id="L419">    geoService.setLayers(new ArrayList&lt;&gt;());</span>
+<span class="nc" id="L420">    addLayerRecursive(</span>
+        geoService,
+<span class="nc" id="L422">        wms.getCapabilities().getLayerList(),</span>
+<span class="nc" id="L423">        wms.getCapabilities().getLayer(),</span>
+<span class="nc" id="L424">        Set.of());</span>
+<span class="nc" id="L425">  }</span>
+
+  private void loadWMTSCapabilities(
+      GeoService geoService, ResponseTeeingHTTPClient client, CapabilitiesLoadingEvent event)
+      throws ServiceException, URISyntaxException, IOException {
+<span class="nc" id="L430">    reportCapabilitiesLoadingProgress(</span>
+<span class="nc" id="L431">        event.message(&quot;Loading WMTS capabilities&quot;).progress(0));</span>
+<span class="nc" id="L432">    WebMapTileServer wmts = new WebMapTileServer(new URI(geoService.getUrl()).toURL(), client);</span>
+<span class="nc" id="L433">    setServiceInfo(geoService, client, wmts);</span>
+
+    // TODO set capabilities if we need something from it
+
+<span class="nc" id="L437">    List&lt;WMTSLayer&gt; layers = wmts.getCapabilities().getLayerList();</span>
+<span class="nc" id="L438">    geoService.setLayers(</span>
+<span class="nc" id="L439">        layers.stream().map(l -&gt; toGeoServiceLayer(l, layers)).collect(Collectors.toList()));</span>
+<span class="nc" id="L440">  }</span>
+
+  /**
+   * Try to extract the legend url from the styles of the layer. This works by getting all styles for the layer and
+   * then removing any styles attached to other (parent) layers from the list of all styles. What remains is/are the
+   * legend url(s) for the layer. &lt;i&gt;NOTE: when a layer has more than one -not an inherited style- style the first
+   * style is used.&lt;/i&gt;
+   *
+   * @param service the service that has the layer
+   * @param serviceLayer the layer to get the legend url for
+   * @return a URI to the legend image or null if not found
+   */
+  public static URI getLayerLegendUrlFromStyles(GeoService service, GeoServiceLayer serviceLayer) {
+<span class="fc bfc" id="L453" title="All 2 branches covered.">    if (serviceLayer.getRoot()) {</span>
+      // if this is a root layer, there are no parent layers, return the first style we find for
+      // this layer, if any
+<span class="fc" id="L456">      return serviceLayer.getStyles().stream()</span>
+<span class="fc" id="L457">          .findFirst()</span>
+<span class="fc" id="L458">          .map(WMSStyle::getLegendUrl)</span>
+<span class="fc" id="L459">          .orElse(null);</span>
+    }
+
+    // Work on a copy: the styles list belongs to the (persistent) GeoService entity and must not be modified
+<span class="fc" id="L463">    final List&lt;WMSStyle&gt; allOurLayersStyles = new ArrayList&lt;&gt;(serviceLayer.getStyles());</span>
+<span class="pc bpc" id="L464" title="1 of 2 branches missed.">    if (allOurLayersStyles.size() == 1) {</span>
+<span class="nc" id="L465">      return allOurLayersStyles.getFirst().getLegendUrl();</span>
+    }
+    // remove the styles from all the other layer(s) from the list of all our layers styles
+<span class="fc" id="L468">    service.getLayers().stream()</span>
+<span class="fc bfc" id="L469" title="All 2 branches covered.">        .filter(layer -&gt; !layer.equals(serviceLayer))</span>
+<span class="fc" id="L470">        .forEach(layer -&gt; allOurLayersStyles.removeAll(layer.getStyles()));</span>
+
+<span class="fc" id="L472">    return allOurLayersStyles.stream()</span>
+<span class="fc" id="L473">        .findFirst()</span>
+<span class="fc" id="L474">        .map(WMSStyle::getLegendUrl)</span>
+<span class="fc" id="L475">        .orElse(null);</span>
+  }
+
+  @Override
+  public void reportCapabilitiesLoadingProgress(CapabilitiesLoadingEvent event) {
+<span class="nc" id="L480">    ServerSentEvent serverSentEvent = new ServerSentEvent()</span>
+<span class="nc" id="L481">        .eventType(ServerSentEvent.EventTypeEnum.CAPABILITIES_LOADING)</span>
+<span class="nc" id="L482">        .details(event);</span>
+    try {
+<span class="nc bnc" id="L484" title="All 2 branches missed.">      if (this.eventBus.countSubscribers(DEFAULT_EVENT) == 0) {</span>
+<span class="nc" id="L485">        return;</span>
+      }
+<span class="nc" id="L487">      this.eventBus.handleEvent(SseEvent.of(DEFAULT_EVENT, mapper.writeValueAsString(serverSentEvent)));</span>
+<span class="nc" id="L488">    } catch (JacksonException e) {</span>
+<span class="nc" id="L489">      logger.error(&quot;Error publishing geoservice capabilities loading progress event&quot;, e);</span>
+<span class="nc" id="L490">    }</span>
+<span class="nc" id="L491">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

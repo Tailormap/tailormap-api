@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FeatureSourceHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Aggregate Test Coverage</a> &gt; <a href="index.source.html" class="el_package">org.tailormap.api.geotools.featuresources</a> &gt; <span class="el_source">FeatureSourceHelper.java</span></div><h1>FeatureSourceHelper.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2022 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+package org.tailormap.api.geotools.featuresources;
+
+import static org.geotools.jdbc.JDBCDataStore.JDBC_PRIMARY_KEY_COLUMN;
+import static org.geotools.jdbc.JDBCDataStore.JDBC_READ_ONLY;
+import static org.tailormap.api.persistence.helper.GeoToolsHelper.crsToString;
+
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.apache.commons.lang3.StringUtils;
+import org.geotools.api.data.DataStore;
+import org.geotools.api.data.DataStoreFactorySpi;
+import org.geotools.api.data.DataStoreFinder;
+import org.geotools.api.data.ResourceInfo;
+import org.geotools.api.data.ServiceInfo;
+import org.geotools.api.data.SimpleFeatureSource;
+import org.geotools.api.feature.simple.SimpleFeatureType;
+import org.geotools.api.feature.type.AttributeDescriptor;
+import org.geotools.api.feature.type.AttributeType;
+import org.geotools.jdbc.JDBCFeatureStore;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tailormap.api.admin.model.CapabilitiesLoadingEvent;
+import org.tailormap.api.persistence.TMFeatureSource;
+import org.tailormap.api.persistence.TMFeatureType;
+import org.tailormap.api.persistence.helper.CapabilitiesLoadingProgressReporting;
+import org.tailormap.api.persistence.helper.GeoToolsHelper;
+import org.tailormap.api.persistence.json.TMAttributeDescriptor;
+import org.tailormap.api.persistence.json.TMAttributeType;
+import org.tailormap.api.persistence.json.TMFeatureTypeInfo;
+import org.tailormap.api.persistence.json.TMServiceCaps;
+import org.tailormap.api.persistence.json.TMServiceInfo;
+
+<span class="nc" id="L42">public abstract class FeatureSourceHelper {</span>
+<span class="fc" id="L43">  private static final Logger logger =</span>
+<span class="fc" id="L44">      LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());</span>
+
+  public DataStore createDataStore(TMFeatureSource tmfs) throws IOException {
+<span class="nc" id="L47">    return createDataStore(tmfs, null);</span>
+  }
+
+  /**
+   * Create a GeoTools DataStore for the given TMFeatureSource.
+   *
+   * @param tmfs The feature source for which to create the datastore
+   * @param timeout Optional timeout in milliseconds for datastore operations, if supported by the datastore
+   *     implementation
+   * @return The created DataStore
+   * @throws IOException If an error occurs while creating the DataStore
+   */
+  public abstract DataStore createDataStore(TMFeatureSource tmfs, Integer timeout) throws IOException;
+
+  public SimpleFeatureSource openGeoToolsFeatureSource(TMFeatureType tmft, Integer timeout) throws IOException {
+<span class="nc" id="L62">    DataStore ds = createDataStore(tmft.getFeatureSource(), timeout);</span>
+    try {
+<span class="nc" id="L64">      return ds.getFeatureSource(tmft.getName());</span>
+<span class="nc" id="L65">    } catch (IOException | RuntimeException e) {</span>
+      // The caller can't dispose the datastore when no feature source is returned
+<span class="nc" id="L67">      ds.dispose();</span>
+<span class="nc" id="L68">      throw e;</span>
+    }
+  }
+
+  public DataStore openDatastore(Map&lt;String, Object&gt; params, String passwordKey) throws IOException {
+<span class="nc" id="L73">    return openDatastore(params, passwordKey, null);</span>
+  }
+
+  /**
+   * Open a datastore with the given parameters.
+   *
+   * @param params the datastore parameters
+   * @param passwordKey the key of the password parameter, which is masked in log messages
+   * @param factory the factory to create the datastore with, or {@code null} to find one with {@link DataStoreFinder}
+   * @return the datastore
+   * @throws IOException if the datastore can't be opened
+   */
+  public DataStore openDatastore(Map&lt;String, Object&gt; params, String passwordKey, DataStoreFactorySpi factory)
+      throws IOException {
+<span class="nc" id="L87">    Map&lt;String, Object&gt; logParams = new HashMap&lt;&gt;(params);</span>
+<span class="nc" id="L88">    String passwd = (String) params.get(passwordKey);</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">    if (passwd != null) {</span>
+<span class="nc" id="L90">      logParams.put(passwordKey, String.valueOf(new char[passwd.length()]).replace(&quot;\0&quot;, &quot;*&quot;));</span>
+    }
+<span class="nc" id="L92">    logger.debug(&quot;Opening datastore using parameters: {}&quot;, logParams);</span>
+    DataStore ds;
+    try {
+<span class="nc bnc" id="L95" title="All 2 branches missed.">      ds = factory != null ? factory.createDataStore(params) : DataStoreFinder.getDataStore(params);</span>
+<span class="nc" id="L96">    } catch (IOException e) {</span>
+<span class="nc" id="L97">      throw new IOException(&quot;Cannot open datastore using parameters: &quot; + logParams, e);</span>
+<span class="nc" id="L98">    }</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">    if (ds == null) {</span>
+<span class="nc" id="L100">      throw new IOException(&quot;No datastore found using parameters &quot; + logParams);</span>
+    }
+<span class="nc" id="L102">    return ds;</span>
+  }
+
+  public void loadCapabilities(
+      TMFeatureSource tmfs,
+      Integer timeout,
+      CapabilitiesLoadingProgressReporting reporter,
+      CapabilitiesLoadingEvent event)
+      throws IOException {
+
+<span class="nc" id="L112">    reporter.reportCapabilitiesLoadingProgress(</span>
+<span class="nc" id="L113">        event.message(&quot;Opening datastore for feature source &quot; + tmfs.getTitle()));</span>
+
+<span class="nc" id="L115">    DataStore ds = createDataStore(tmfs, timeout);</span>
+    try {
+<span class="nc bnc" id="L117" title="All 2 branches missed.">      if (StringUtils.isBlank(tmfs.getTitle())) {</span>
+<span class="nc" id="L118">        tmfs.setTitle(ds.getInfo().getTitle());</span>
+      }
+
+<span class="nc" id="L121">      ServiceInfo si = ds.getInfo();</span>
+<span class="nc" id="L122">      tmfs.setServiceCapabilities(new TMServiceCaps()</span>
+<span class="nc" id="L123">          .serviceInfo(new TMServiceInfo()</span>
+<span class="nc" id="L124">              .title(si.getTitle())</span>
+<span class="nc" id="L125">              .keywords(si.getKeywords())</span>
+<span class="nc" id="L126">              .description(si.getDescription())</span>
+<span class="nc" id="L127">              .publisher(si.getPublisher())</span>
+<span class="nc" id="L128">              .schema(si.getSchema())</span>
+<span class="nc" id="L129">              .source(si.getSource())));</span>
+
+<span class="nc" id="L131">      List&lt;String&gt; typeNames = Arrays.asList(ds.getTypeNames());</span>
+<span class="nc" id="L132">      int progress = 0;</span>
+<span class="nc" id="L133">      reporter.reportCapabilitiesLoadingProgress(</span>
+<span class="nc" id="L134">          event.message(&quot;Retrieved service information for feature source &quot; + tmfs.getTitle())</span>
+<span class="nc" id="L135">              .total(typeNames.size())</span>
+<span class="nc" id="L136">              .progress(progress));</span>
+<span class="nc" id="L137">      logger.debug(</span>
+          &quot;Type names for {} {}: {}&quot;,
+<span class="nc" id="L139">          tmfs.getProtocol().getValue(),</span>
+<span class="nc bnc" id="L140" title="All 2 branches missed.">          tmfs.getProtocol() == TMFeatureSource.Protocol.WFS ? tmfs.getUrl() : tmfs.getJdbcConnection(),</span>
+          typeNames);
+
+<span class="nc" id="L143">      tmfs.getFeatureTypes().removeIf(tmft -&gt; {</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">        if (!typeNames.contains(tmft.getName())) {</span>
+<span class="nc" id="L145">          logger.debug(&quot;Feature type removed: {}&quot;, tmft.getName());</span>
+<span class="nc" id="L146">          return true;</span>
+        } else {
+<span class="nc" id="L148">          return false;</span>
+        }
+      });
+
+<span class="nc bnc" id="L152" title="All 2 branches missed.">      for (String typeName : typeNames) {</span>
+<span class="nc" id="L153">        TMFeatureType pft = tmfs.getFeatureTypes().stream()</span>
+<span class="nc" id="L154">            .filter(ft -&gt; ft.getName().equals(typeName))</span>
+<span class="nc" id="L155">            .findFirst()</span>
+<span class="nc" id="L156">            .orElseGet(() -&gt; new TMFeatureType().setName(typeName).setFeatureSource(tmfs));</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">        if (!tmfs.getFeatureTypes().contains(pft)) {</span>
+<span class="nc" id="L158">          tmfs.getFeatureTypes().add(pft);</span>
+        }
+        try {
+<span class="nc" id="L161">          logger.debug(&quot;Get feature source from GeoTools datastore for type \&quot;{}\&quot;&quot;, typeName);</span>
+<span class="nc" id="L162">          SimpleFeatureSource gtFs = ds.getFeatureSource(typeName);</span>
+<span class="nc" id="L163">          ResourceInfo info = gtFs.getInfo();</span>
+<span class="nc bnc" id="L164" title="All 2 branches missed.">          if (info != null) {</span>
+<span class="nc" id="L165">            pft.setTitle(info.getTitle());</span>
+<span class="nc" id="L166">            pft.setInfo(getFeatureTypeInfo(pft, info, gtFs));</span>
+<span class="nc" id="L167">            pft.getAttributes().clear();</span>
+
+<span class="nc" id="L169">            SimpleFeatureType gtFt = gtFs.getSchema();</span>
+
+<span class="nc" id="L171">            reporter.reportCapabilitiesLoadingProgress(event.message(&quot;Retrieved feature type &quot; + typeName)</span>
+<span class="nc" id="L172">                .progress(++progress));</span>
+
+<span class="nc bnc" id="L174" title="All 2 branches missed.">            pft.setWriteable(gtFs instanceof JDBCFeatureStore</span>
+<span class="nc bnc" id="L175" title="All 2 branches missed.">                &amp;&amp; !Boolean.TRUE.equals(gtFt.getUserData().get(JDBC_READ_ONLY)));</span>
+<span class="nc" id="L176">            String primaryKeyName = null;</span>
+<span class="nc bnc" id="L177" title="All 2 branches missed.">            for (AttributeDescriptor gtAttr : gtFt.getAttributeDescriptors()) {</span>
+<span class="nc" id="L178">              AttributeType type = gtAttr.getType();</span>
+<span class="nc bnc" id="L179" title="All 2 branches missed.">              if (Boolean.TRUE.equals(gtAttr.getUserData().get(JDBC_PRIMARY_KEY_COLUMN))) {</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">                if (primaryKeyName == null) {</span>
+<span class="nc" id="L181">                  logger.debug(</span>
+                      &quot;Found primary key attribute \&quot;{}\&quot; for type \&quot;{}\&quot;&quot;,
+<span class="nc" id="L183">                      gtAttr.getLocalName(),</span>
+                      typeName);
+<span class="nc" id="L185">                  primaryKeyName = gtAttr.getLocalName();</span>
+                } else {
+<span class="nc" id="L187">                  logger.warn(</span>
+                      &quot;Multiple primary key attributes found for type \&quot;{}\&quot;: \&quot;{}\&quot; and \&quot;{}\&quot;. Composite primary keys are not supported for writing, setting as read-only.&quot;,
+                      typeName,
+                      primaryKeyName,
+<span class="nc" id="L191">                      gtAttr.getLocalName());</span>
+<span class="nc" id="L192">                  pft.setWriteable(false);</span>
+                }
+              }
+<span class="nc" id="L195">              TMAttributeDescriptor tmAttr = new TMAttributeDescriptor()</span>
+<span class="nc" id="L196">                  .name(gtAttr.getLocalName())</span>
+<span class="nc" id="L197">                  .type(GeoToolsHelper.toAttributeType(type))</span>
+<span class="nc" id="L198">                  .nullable(gtAttr.isNillable())</span>
+<span class="nc" id="L199">                  .defaultValue(</span>
+<span class="nc bnc" id="L200" title="All 2 branches missed.">                      gtAttr.getDefaultValue() == null</span>
+<span class="nc" id="L201">                          ? null</span>
+<span class="nc" id="L202">                          : gtAttr.getDefaultValue().toString())</span>
+<span class="nc" id="L203">                  .description(</span>
+<span class="nc bnc" id="L204" title="All 2 branches missed.">                      type.getDescription() == null</span>
+<span class="nc" id="L205">                          ? null</span>
+<span class="nc" id="L206">                          : type.getDescription().toString());</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">              if (tmAttr.getType() == TMAttributeType.OBJECT) {</span>
+<span class="nc" id="L208">                tmAttr.setUnknownTypeClassName(type.getBinding().getName());</span>
+              }
+<span class="nc" id="L210">              pft.getAttributes().add(tmAttr);</span>
+<span class="nc" id="L211">            }</span>
+<span class="nc" id="L212">            pft.setPrimaryKeyAttribute(primaryKeyName);</span>
+<span class="nc" id="L213">            pft.setDefaultGeometryAttribute(pft.findDefaultGeometryAttribute());</span>
+          }
+<span class="nc" id="L215">        } catch (Exception e) {</span>
+<span class="nc" id="L216">          logger.error(&quot;Exception reading feature type \&quot;{}\&quot;&quot;, typeName, e);</span>
+<span class="nc" id="L217">        }</span>
+<span class="nc" id="L218">      }</span>
+    } finally {
+<span class="nc" id="L220">      ds.dispose();</span>
+    }
+<span class="nc" id="L222">  }</span>
+
+  protected TMFeatureTypeInfo getFeatureTypeInfo(TMFeatureType pft, ResourceInfo info, SimpleFeatureSource gtFs) {
+<span class="nc" id="L225">    return new TMFeatureTypeInfo()</span>
+<span class="nc" id="L226">        .keywords(info.getKeywords())</span>
+<span class="nc" id="L227">        .description(info.getDescription())</span>
+<span class="nc" id="L228">        .bounds(GeoToolsHelper.fromEnvelope(info.getBounds()))</span>
+<span class="nc" id="L229">        .crs(crsToString(info.getCRS()));</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
