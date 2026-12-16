@@ -15,5 +15,5 @@ import org.tailormap.api.persistence.Group;
 
 @Target({ElementType.TYPE, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
-@PreAuthorize("hasAnyAuthority('" + Group.ADMIN + "', '" + Group.STORIES_ADMIN + "')")
-public @interface PreAuthorizeAdminOrStoriesAdmin {}
+@PreAuthorize("hasAnyAuthority('" + Group.ADMIN + "', '" + Group.ADMIN_STORIES + "')")
+public @interface PreAuthorizeAdminOrAdminStories {}

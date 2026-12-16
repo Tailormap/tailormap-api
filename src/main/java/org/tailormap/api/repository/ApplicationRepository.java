@@ -14,7 +14,7 @@ import org.springframework.data.repository.history.RevisionRepository;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.security.annotation.PreAuthorizeAdmin;
-import org.tailormap.api.security.annotation.PreAuthorizeAdminOrStoriesAdmin;
+import org.tailormap.api.security.annotation.PreAuthorizeAdminOrAdminStories;
 
 @PreAuthorizeAdmin
 public interface ApplicationRepository
@@ -28,19 +28,19 @@ public interface ApplicationRepository
 
   // Stories admins may manage stories applications, see ApplicationEventHandler for the check on the application type
 
-  @PreAuthorizeAdminOrStoriesAdmin
+  @PreAuthorizeAdminOrAdminStories
   @Override
   @NonNull Page<Application> findAll(@NonNull Pageable pageable);
 
-  @PreAuthorizeAdminOrStoriesAdmin
+  @PreAuthorizeAdminOrAdminStories
   @Override
   @NonNull <S extends Application> S save(@NonNull S entity);
 
-  @PreAuthorizeAdminOrStoriesAdmin
+  @PreAuthorizeAdminOrAdminStories
   @Override
   void delete(@NonNull Application entity);
 
-  @PreAuthorizeAdminOrStoriesAdmin
+  @PreAuthorizeAdminOrAdminStories
   @Override
   void deleteById(@NonNull Long id);
 }

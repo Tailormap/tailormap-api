@@ -5,6 +5,7 @@
  */
 package org.tailormap.api.controller.admin;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -15,6 +16,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.tailormap.api.TestJson.json;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -29,10 +33,10 @@ import org.tailormap.api.annotation.PostgresIntegrationTest;
 import org.tailormap.api.persistence.Group;
 import tools.jackson.databind.json.JsonMapper;
 
-/** A stories admin can only use what the stories editor needs and only change stories applications. */
+/** A stories admin can only use what the stories editor needs and only change stories applications and add images. */
 @PostgresIntegrationTest
 @AutoConfigureMockMvc
-class StoriesAdminIntegrationTest {
+class AdminStoriesIntegrationTest {
   @Autowired
   private MockMvc mockMvc;
 
@@ -61,11 +65,16 @@ class StoriesAdminIntegrationTest {
 
   @Test
   @WithMockUser(
-      username = "stories-admin",
-      authorities = {Group.STORIES_ADMIN})
+      username = "admin-stories",
+      authorities = {Group.ADMIN_STORIES})
   void can_read_what_the_stories_editor_needs() throws Exception {
     mockMvc.perform(get(adminBasePath + "/catalogs/main")).andExpect(status().isOk());
-    mockMvc.perform(get(adminBasePath + "/groups").param("size", "1000")).andExpect(status().isOk());
+    mockMvc.perform(get(adminBasePath + "/groups").param("size", "1000").param("projection", "groupName"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$._embedded.groups[?(@.name == 'admin')]").isNotEmpty())
+        .andExpect(
+            jsonPath("$._embedded.groups[*].additionalProperties").isEmpty())
+        .andExpect(jsonPath("$._embedded.groups[*].notes").isEmpty());
     mockMvc.perform(get(adminBasePath + "/applications").param("size", "1000"))
         .andExpect(status().isOk());
     mockMvc.perform(get(adminBasePath + "/geo-services").param("projection", "summary"))
@@ -86,18 +95,22 @@ class StoriesAdminIntegrationTest {
 
   @Test
   @WithMockUser(
-      username = "stories-admin",
-      authorities = {Group.STORIES_ADMIN})
+      username = "admin-stories",
+      authorities = {Group.ADMIN_STORIES})
   void cannot_use_other_admin_endpoints() throws Exception {
     mockMvc.perform(patch(adminBasePath + "/geo-services/snapshot-geoserver")
             .with(csrf())
             .contentType(MediaType.APPLICATION_JSON)
             .content(json(Map.of("title", "Changed by stories admin"))))
         .andExpect(status().isForbidden());
+    // Other properties of groups are admin-only
+    mockMvc.perform(get(adminBasePath + "/groups")).andExpect(status().isForbidden());
+    mockMvc.perform(get(adminBasePath + "/groups").param("projection", "other"))
+        .andExpect(status().isForbidden());
     mockMvc.perform(get(adminBasePath + "/groups/admin")).andExpect(status().isForbidden());
     mockMvc.perform(get(adminBasePath + "/groups/admin/members")).andExpect(status().isForbidden());
     mockMvc.perform(get(adminBasePath + "/users")).andExpect(status().isForbidden());
-    mockMvc.perform(get(adminBasePath + "/events/stories-admin-test")).andExpect(status().isForbidden());
+    mockMvc.perform(get(adminBasePath + "/events/admin-stories-test")).andExpect(status().isForbidden());
     mockMvc.perform(put(adminBasePath + "/catalogs/main")
             .with(csrf())
             .contentType(MediaType.APPLICATION_JSON)
@@ -106,16 +119,16 @@ class StoriesAdminIntegrationTest {
     mockMvc.perform(post(adminBasePath + "/groups")
             .with(csrf())
             .contentType(MediaType.APPLICATION_JSON)
-            .content(json(Map.of("name", "stories-admin-test"))))
+            .content(json(Map.of("name", "admin-stories-test"))))
         .andExpect(status().isForbidden());
   }
 
   @Test
   @WithMockUser(
-      username = "stories-admin",
-      authorities = {Group.STORIES_ADMIN})
+      username = "admin-stories",
+      authorities = {Group.ADMIN_STORIES})
   void can_manage_stories_application() throws Exception {
-    long id = createApplication("stories-admin-test-story", "stories");
+    long id = createApplication("admin-stories-test-story", "stories");
     String url = adminBasePath + "/applications/" + id;
 
     mockMvc.perform(patch(url)
@@ -145,13 +158,13 @@ class StoriesAdminIntegrationTest {
 
   @Test
   @WithMockUser(
-      username = "stories-admin",
-      authorities = {Group.STORIES_ADMIN})
+      username = "admin-stories",
+      authorities = {Group.ADMIN_STORIES})
   void cannot_manage_other_applications() throws Exception {
     mockMvc.perform(post(adminBasePath + "/applications")
             .with(csrf())
             .contentType(MediaType.APPLICATION_JSON)
-            .content(json(Map.of("name", "stories-admin-test-app", "crs", "EPSG:3857"))))
+            .content(json(Map.of("name", "admin-stories-test-app", "crs", "EPSG:3857"))))
         .andExpect(status().isForbidden());
 
     String url = adminBasePath + "/applications/" + getApplicationId("default");
@@ -166,6 +179,30 @@ class StoriesAdminIntegrationTest {
             .contentType(MediaType.APPLICATION_JSON)
             .content(json(Map.of("applicationType", "stories"))))
         .andExpect(status().isForbidden());
+    mockMvc.perform(put(url).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(
+                Map.of("name", "default", "crs", "EPSG:3857", "title", "Changed by stories admin"))))
+        .andExpect(status().isForbidden());
+    // A create with the id of an existing application would overwrite it
+    mockMvc.perform(post(adminBasePath + "/applications")
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of(
+                "id",
+                getApplicationId("default"),
+                "version",
+                jdbcTemplate.queryForObject(
+                    "select version from application where name = 'default'", Long.class),
+                "name",
+                "default",
+                "crs",
+                "EPSG:3857",
+                "title",
+                "Changed by stories admin",
+                "applicationType",
+                "stories"))))
+        .andExpect(status().isForbidden());
     mockMvc.perform(delete(url).with(csrf())).andExpect(status().isForbidden());
 
     mockMvc.perform(get(url))
@@ -174,5 +211,49 @@ class StoriesAdminIntegrationTest {
             .value(jdbcTemplate.queryForObject(
                 "select title from application where name = 'default'", String.class)))
         .andExpect(jsonPath("$.applicationType").value("application"));
+  }
+
+  private String upload(Map<String, Object> upload) {
+    Map<String, Object> body = new HashMap<>(Map.of(
+        "filename",
+        "story.png",
+        "mimeType",
+        "image/png",
+        "content",
+        Base64.getEncoder().encodeToString("not really a png".getBytes(StandardCharsets.UTF_8))));
+    body.putAll(upload);
+    return json(body);
+  }
+
+  @Test
+  @WithMockUser(
+      username = "admin-stories",
+      authorities = {Group.ADMIN_STORIES})
+  void can_only_upload_new_images() throws Exception {
+    mockMvc.perform(post(adminBasePath + "/uploads")
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(upload(Map.of("category", "IMAGE"))))
+        .andExpect(status().isCreated());
+
+    // Drawing styles, favicons and other categories are used by all applications
+    mockMvc.perform(post(adminBasePath + "/uploads")
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(upload(Map.of("category", "DRAWING_STYLE", "mimeType", "application/json"))))
+        .andExpect(status().isForbidden());
+
+    // A create with the id of an existing upload would overwrite it
+    Map<String, Object> existing =
+        jdbcTemplate.queryForMap("select id, filename from upload where category = 'app-logo' limit 1");
+    mockMvc.perform(post(adminBasePath + "/uploads")
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(upload(Map.of("id", existing.get("id").toString(), "category", "IMAGE"))))
+        .andExpect(status().isForbidden());
+    assertEquals(
+        existing.get("filename"),
+        jdbcTemplate.queryForObject(
+            "select filename from upload where id = ?", String.class, existing.get("id")));
   }
 }

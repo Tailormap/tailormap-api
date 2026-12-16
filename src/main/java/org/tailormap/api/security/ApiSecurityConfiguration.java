@@ -34,6 +34,8 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.tailormap.api.persistence.Group;
 import org.tailormap.api.repository.OIDCConfigurationRepository;
 import org.tailormap.api.security.events.DefaultAuthenticationFailureEvent;
@@ -155,21 +157,27 @@ public class ApiSecurityConfiguration {
               .requestMatchers(adminApiBasePath + "/geo-services/*/refresh-capabilities")
               .hasAnyAuthority(Group.ADMIN, Group.REFRESH_CAPABILITIES);
           // What the stories editor needs. Changes are limited to stories applications in
-          // ApplicationEventHandler.
+          // ApplicationEventHandler and to new images in UploadEventHandler.
           authorize
               .requestMatchers(adminApiBasePath + "/applications/**")
-              .hasAnyAuthority(Group.ADMIN, Group.STORIES_ADMIN);
+              .hasAnyAuthority(Group.ADMIN, Group.ADMIN_STORIES);
           authorize
               .requestMatchers(
                   HttpMethod.GET,
                   adminApiBasePath + "/catalogs/main",
-                  adminApiBasePath + "/groups",
                   adminApiBasePath + "/geo-services/**",
                   adminApiBasePath + "/feature-sources/**")
-              .hasAnyAuthority(Group.ADMIN, Group.STORIES_ADMIN);
+              .hasAnyAuthority(Group.ADMIN, Group.ADMIN_STORIES);
+          // Only the group names, other properties of groups are admin-only
+          RequestMatcher groups = PathPatternRequestMatcher.withDefaults()
+              .matcher(HttpMethod.GET, adminApiBasePath + "/groups");
+          authorize
+              .requestMatchers(request ->
+                  groups.matches(request) && "groupName".equals(request.getParameter("projection")))
+              .hasAnyAuthority(Group.ADMIN, Group.ADMIN_STORIES);
           authorize
               .requestMatchers(HttpMethod.POST, adminApiBasePath + "/uploads")
-              .hasAnyAuthority(Group.ADMIN, Group.STORIES_ADMIN);
+              .hasAnyAuthority(Group.ADMIN, Group.ADMIN_STORIES);
           authorize.requestMatchers(adminApiBasePath + "/**").hasAuthority(Group.ADMIN);
           authorize.requestMatchers(apiBasePath + "/**").permitAll();
         })

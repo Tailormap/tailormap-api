@@ -156,14 +156,19 @@ specific to this project.
   for the classes in the session). CSRF protection uses a cookie token for the frontend. The actuator endpoints have
   their own filter chain and the `actuator` group.
 - **Authorization**: Groups have authorization rules (access type `read`) on applications, geo services, layers,
-  pages and page tiles. Built-in groups are `anonymous`, `authenticated`, `admin`, `refresh-capabilities` and
-  `actuator`. `AuthorisationService` checks an object and the objects above and below it in the hierarchy.
+  pages and page tiles. Built-in groups are `anonymous`, `authenticated`, `admin`, `admin-stories`,
+  `refresh-capabilities` and `actuator`. `AuthorisationService` checks an object and the objects above and below it
+  in the hierarchy.
 - **Viewer API**: The filter chain permits all requests to `/api/**` except the admin API. Access is checked per
   request by `@AppRestController` and `AppRestControllerAdvice` (application, service and layer). New viewer
   endpoints must use these instead of their own checks.
 - **Admin API**: `/api/admin/**` requires the `admin` group (`refresh-capabilities` is enough for refreshing the
-  capabilities of a service). An admin has access to everything; there are no admins for a part of the
-  configuration.
+  capabilities of a service). An admin has access to everything. The `admin-stories` group is the only partial
+  admin: it can create, change and delete stories applications (`ApplicationEventHandler`), upload new images
+  (`UploadEventHandler`), list group names and read the catalog, services and feature sources
+  (`ApiSecurityConfiguration`). It is not a harmless role: application rules don't limit it, so a stories application
+  can show any layer that the service and layer rules allow. A partial admin must not be able to change what other
+  applications use: check a POST to Spring Data REST too, it overwrites an existing entity when the body has its id.
 - **Multi-tenant**: Only for viewer users: tenants can be separated with groups and rules on applications, services
   and layers. Every admin can see and change the configuration of all tenants, including service credentials.
 - **Editing**: Any authenticated user with read access to an editable layer can edit its features; there are no

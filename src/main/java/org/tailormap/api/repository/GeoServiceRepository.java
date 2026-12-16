@@ -29,7 +29,7 @@ public interface GeoServiceRepository
       + "', '"
       + Group.REFRESH_CAPABILITIES
       + "', '"
-      + Group.STORIES_ADMIN
+      + Group.ADMIN_STORIES
       + "')")
   Page<GeoService> findAll(@NonNull Pageable pageable);
 

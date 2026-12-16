@@ -15,11 +15,11 @@ import org.springframework.data.repository.history.RevisionRepository;
 import org.springframework.data.repository.query.Param;
 import org.tailormap.api.persistence.Catalog;
 import org.tailormap.api.security.annotation.PreAuthorizeAdmin;
-import org.tailormap.api.security.annotation.PreAuthorizeAdminOrStoriesAdmin;
+import org.tailormap.api.security.annotation.PreAuthorizeAdminOrAdminStories;
 
 @PreAuthorizeAdmin
 public interface CatalogRepository extends JpaRepository<Catalog, String>, RevisionRepository<Catalog, String, Long> {
-  @PreAuthorizeAdminOrStoriesAdmin
+  @PreAuthorizeAdminOrAdminStories
   @Override
   @NonNull Optional<Catalog> findById(@NonNull String id);
 
