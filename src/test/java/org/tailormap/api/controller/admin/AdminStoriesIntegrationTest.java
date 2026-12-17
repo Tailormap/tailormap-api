@@ -22,6 +22,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,6 +33,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.tailormap.api.annotation.PostgresIntegrationTest;
 import org.tailormap.api.persistence.Group;
+import org.tailormap.api.persistence.UploadCategory;
 import tools.jackson.databind.json.JsonMapper;
 
 /** A stories admin can only use what the stories editor needs and only change stories applications and add images. */
@@ -43,6 +45,8 @@ class AdminStoriesIntegrationTest {
 
   @Autowired
   private JdbcTemplate jdbcTemplate;
+
+  private static final String LAYER_ID = "lyr:snapshot-geoserver:postgis:begroeidterreindeel";
 
   @Value("${tailormap-api.admin.base-path}")
   private String adminBasePath;
@@ -220,13 +224,9 @@ class AdminStoriesIntegrationTest {
         .andExpect(jsonPath("$.applicationType").value("application"));
   }
 
-  @Test
-  @WithMockUser(
-      username = "admin-stories",
-      authorities = {Group.ADMIN_STORIES})
-  void cannot_make_a_layer_editable() throws Exception {
-    String layerId = "lyr:snapshot-geoserver:postgis:begroeidterreindeel";
-    long id = createApplication("admin-stories-test-editable", "stories");
+  /** A stories application with one layer, readable by authenticated users. */
+  private long createStoryWithLayer(String name, Map<String, Object> layerSettings) throws Exception {
+    long id = createApplication(name, "stories");
     mockMvc.perform(patch(adminBasePath + "/applications/" + id)
             .with(csrf())
             .contentType(MediaType.APPLICATION_JSON)
@@ -245,12 +245,12 @@ class AdminStoriesIntegrationTest {
                             "title",
                             "Layers",
                             "childrenIds",
-                            List.of(layerId)),
+                            List.of(LAYER_ID)),
                         Map.of(
                             "objectType",
                             "AppTreeLayerNode",
                             "id",
-                            layerId,
+                            LAYER_ID,
                             "serviceId",
                             "snapshot-geoserver",
                             "layerName",
@@ -258,13 +258,23 @@ class AdminStoriesIntegrationTest {
                             "visible",
                             true))),
                 "settings",
-                Map.of("layerSettings", Map.of(layerId, Map.of("editable", true))),
+                Map.of("layerSettings", Map.of(LAYER_ID, layerSettings)),
                 "authorizationRules",
                 List.of(Map.of(
                     "groupName", Group.AUTHENTICATED, "decisions", Map.of("read", "allow")))))))
         .andExpect(status().is2xxSuccessful());
 
-    String layerUrl = apiBasePath + "/app/admin-stories-test-editable/layer/" + layerId;
+    return id;
+  }
+
+  @Test
+  @WithMockUser(
+      username = "admin-stories",
+      authorities = {Group.ADMIN_STORIES})
+  void cannot_make_a_layer_editable() throws Exception {
+    long id = createStoryWithLayer("admin-stories-test-editable", Map.of("editable", true));
+
+    String layerUrl = apiBasePath + "/app/admin-stories-test-editable/layer/" + LAYER_ID;
     mockMvc.perform(get(layerUrl + "/describe").with(setServletPath(layerUrl + "/describe")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.editable").value(false));
@@ -272,6 +282,26 @@ class AdminStoriesIntegrationTest {
     String deleteUrl = layerUrl + "/edit/feature/begroeidterreindeel.does-not-exist";
     mockMvc.perform(delete(deleteUrl).with(csrf()).with(setServletPath(deleteUrl)))
         .andExpect(status().isBadRequest());
+
+    mockMvc.perform(delete(adminBasePath + "/applications/" + id).with(csrf()))
+        .andExpect(status().isNoContent());
+  }
+
+  @Test
+  @WithMockUser(
+      username = "admin-stories",
+      authorities = {Group.ADMIN_STORIES})
+  void cannot_publish_restricted_uploads_in_a_layer_description() throws Exception {
+    // An upload attached to another layer, which the layer of the story doesn't have in its service descriptions
+    UUID uploadId = jdbcTemplate.queryForObject(
+        "select id from upload where category = 'layer-attached-file' and filename = 'pdok_logo.png'",
+        UUID.class);
+    long id = createStoryWithLayer(
+        "admin-stories-test-description", Map.of("description", "![logo](upload://" + uploadId + ")"));
+
+    String url = apiBasePath + "/app/admin-stories-test-description/layer/" + LAYER_ID + "/uploads/"
+        + UploadCategory.LAYER_ATTACHED_FILE + "/" + uploadId;
+    mockMvc.perform(get(url).with(setServletPath(url))).andExpect(status().isBadRequest());
 
     mockMvc.perform(delete(adminBasePath + "/applications/" + id).with(csrf()))
         .andExpect(status().isNoContent());

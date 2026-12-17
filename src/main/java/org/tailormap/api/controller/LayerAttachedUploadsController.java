@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
 import org.tailormap.api.annotation.AppRestController;
 import org.tailormap.api.persistence.Application;
+import org.tailormap.api.persistence.ApplicationType;
 import org.tailormap.api.persistence.GeoService;
 import org.tailormap.api.persistence.Upload;
 import org.tailormap.api.persistence.UploadCategory;
@@ -129,11 +130,16 @@ public class LayerAttachedUploadsController {
             service.getSettings().getLayerSettings().get(layer.getName()))
         .orElseGet(GeoServiceLayerSettings::new);
     AppLayerSettings appLayerSettings = application.getAppLayerSettings(appTreeLayerNode);
+    // The admin-stories group can set the descriptions in stories applications, so only trust those set by an admin
+    // on the service
+    String appLayerDescription = application.getApplicationType() == ApplicationType.STORIES
+        ? null
+        : nullIfEmpty(appLayerSettings.getDescription());
 
     @SuppressModernizer
     // not using Objects.requireNonNullElse(arg1, arg2) because we have 3 options to check for null
     String description = ObjectUtils.firstNonNull(
-        nullIfEmpty(appLayerSettings.getDescription()),
+        appLayerDescription,
         nullIfEmpty(serviceLayerSettings.getDescription()),
         nullIfEmpty(defaultLayerSettings.getDescription()));
 
