@@ -381,16 +381,18 @@ public class PopulateTestData {
         new GeoService()
             .setId("omniscale")
             .setProtocol(WMS)
-            .setTitle("Omniscale OpenStreetMap WMS (EPSG:3034)")
+            .setTitle("Omniscale OpenStreetMap WMS (supports EPSG:3034 and many others)")
             .setNotes(
                 "Omniscale WMS service for OpenStreetMap data in EPSG:3034 (ETRS89-extended / LCC Europe) projection."
                     + "\nThis service is used for testing and development purposes.")
             .setPublished(true)
             .setAuthorizationRules(ruleAnonymousRead)
-            .setUrl(
-                "https://maps.omniscale.net/v2/demo/style.default/map?epsg=3034&request=getcapabilities&version=1.1.1")
+            .setUrl("https://maps.omniscale.net/v2/demo/style.default/map?request=GetCapabilities")
             .setSettings(
                 new GeoServiceSettings()
+                    // The service actually doesn't require authentication, but does not have proper
+                    // CORS headers, so we proxy it for testing purposes
+                    .useProxy(true)
                     .serverType(GeoServiceSettings.ServerTypeEnum.QGIS)
                     .layerSettings(
                         Map.of(

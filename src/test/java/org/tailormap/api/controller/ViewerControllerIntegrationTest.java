@@ -425,6 +425,20 @@ class ViewerControllerIntegrationTest {
   }
 
   @Test
+  void should_contain_wms_service_version() throws Exception {
+    // The Omniscale service only supports WMS 1.1.1, the viewer needs the version to create the requests with the
+    // correct parameters (e.g. SRS instead of CRS)
+    final String path = apiBasePath + "/app/europe/map";
+    mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(
+            jsonPath("$.services[?(@.id == 'omniscale')].version").value(contains("1.1.1")))
+        .andExpect(jsonPath("$.services[?(@.id == 'bgr-boden-bodengefaehrdungen')].version")
+            .value(contains("1.3.0")));
+  }
+
+  @Test
   void should_filter_treenodes_for_anonymous() throws Exception {
     final String path = apiBasePath + "/app/public-with-auth/map";
     mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))

@@ -317,7 +317,11 @@ public class GeoService extends AuditMetadata {
         .title(this.title)
         .url(Boolean.TRUE.equals(this.getSettings().getUseProxy()) ? null : this.url)
         .protocol(this.protocol)
-        .serverType(getResolvedServerType());
+        .serverType(getResolvedServerType())
+        .version(
+            this.serviceCapabilities != null && this.serviceCapabilities.getCapabilities() != null
+                ? this.serviceCapabilities.getCapabilities().getVersion()
+                : null);
 
     if (this.protocol == GeoServiceProtocol.WMTS) {
       // Frontend requires WMTS capabilities to parse TilingMatrix, but WMS capabilities aren't used
