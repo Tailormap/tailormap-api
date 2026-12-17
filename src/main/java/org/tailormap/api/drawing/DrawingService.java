@@ -13,6 +13,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -257,7 +258,7 @@ WHERE id = :id AND version = :version RETURNING *""")
    * Get all drawings for the current user.
    *
    * @param authentication the current user
-   * @return the immutable set of drawings, a possibly empty set
+   * @return the immutable set of drawings, ordered by creation time, a possibly empty set
    */
   public Set<Drawing> getDrawingsForUser(Authentication authentication) throws ResponseStatusException {
     if (authentication == null || authentication instanceof AnonymousAuthenticationToken) {
@@ -277,7 +278,8 @@ WHERE id = :id AND version = :version RETURNING *""")
           .query(drawingRowMapper)
           .list();
     }
-    return Set.copyOf(new LinkedHashSet<>(drawings));
+    // not Set.copyOf(), its iteration order is unspecified and differs between JVM runs
+    return Collections.unmodifiableSequencedSet(new LinkedHashSet<>(drawings));
   }
 
   /**
