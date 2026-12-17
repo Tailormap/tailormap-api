@@ -97,6 +97,7 @@ class DrawingControllerIntegrationTest {
   @WithMockUser(
       username = "tm-admin",
       authorities = {ADMIN})
+  @Order(1)
   void get_preexisting_drawing() throws Exception {
     final String url = apiBasePath + "/app/default/drawing/" + KNOWN_DRAWING_ID;
 
