@@ -63,6 +63,7 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
+<li><a href="#checkCreateAccess(org.tailormap.api.persistence.Upload)" tabindex="0">checkCreateAccess(Upload)</a></li>
 <li><a href="#clearIconResolverCache(org.tailormap.api.persistence.Upload)" tabindex="0">clearIconResolverCache(Upload)</a></li>
 </ol>
 </li>
@@ -111,8 +112,13 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#clearIconResolverCache(org.tailormap.api.persistence.Upload)" class="member-name-link">clearIconResolverCache</a><wbr>(<a href="../../persistence/Upload.html" title="class in org.tailormap.api.persistence">Upload</a>&nbsp;upload)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#checkCreateAccess(org.tailormap.api.persistence.Upload)" class="member-name-link">checkCreateAccess</a><wbr>(<a href="../../persistence/Upload.html" title="class in org.tailormap.api.persistence">Upload</a>&nbsp;upload)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Users who are not an admin (but a stories admin) may only add images.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#clearIconResolverCache(org.tailormap.api.persistence.Upload)" class="member-name-link">clearIconResolverCache</a><wbr>(<a href="../../persistence/Upload.html" title="class in org.tailormap.api.persistence">Upload</a>&nbsp;upload)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -146,6 +152,16 @@ loadScripts(document, 'script');</script>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="checkCreateAccess(org.tailormap.api.persistence.Upload)">
+<h3>checkCreateAccess</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">checkCreateAccess</span><wbr><span class="parameters">(<a href="../../persistence/Upload.html" title="class in org.tailormap.api.persistence">Upload</a>&nbsp;upload)</span></div>
+<div class="block">Users who are not an admin (but a stories admin) may only add images. Other categories, such as drawing styles
+and favicons, are used by all applications. A POST with the id of an existing upload would overwrite it.</div>
+</div>
+</section>
+</li>
 <li>
 <section class="detail" id="clearIconResolverCache(org.tailormap.api.persistence.Upload)">
 <h3>clearIconResolverCache</h3>

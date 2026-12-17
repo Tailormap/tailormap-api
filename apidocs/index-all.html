@@ -310,6 +310,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/Group.html#ADMIN" class="member-name-link">ADMIN</a> - Static variable in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/Group.html" title="class in org.tailormap.api.persistence">Group</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/persistence/Group.html#ADMIN_STORIES" class="member-name-link">ADMIN_STORIES</a> - Static variable in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/Group.html" title="class in org.tailormap.api.persistence">Group</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/security/AdminAccountCreator.html" class="type-name-link" title="class in org.tailormap.api.security">AdminAccountCreator</a> - Class in <a href="org/tailormap/api/security/package-summary.html">org.tailormap.api.security</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/security/AdminAccountCreator.html#%3Cinit%3E(org.tailormap.api.repository.UserRepository,org.tailormap.api.repository.GroupRepository)" class="member-name-link">AdminAccountCreator(UserRepository, GroupRepository)</a> - Constructor for class org.tailormap.api.security.<a href="org/tailormap/api/security/AdminAccountCreator.html" title="class in org.tailormap.api.security">AdminAccountCreator</a></dt>
@@ -790,6 +792,10 @@ RepositoryConstraintViolationException gets converted to JSON.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/Filter.ConditionEnum.html#BEFORE" class="member-name-link">BEFORE</a> - Enum constant in enum class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/Filter.ConditionEnum.html" title="enum class in org.tailormap.api.viewer.model">Filter.ConditionEnum</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/events/ApplicationEventHandler.html#beforeCreateApplicationEventHandler(org.tailormap.api.persistence.Application)" class="member-name-link">beforeCreateApplicationEventHandler(Application)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ApplicationEventHandler.html" title="class in org.tailormap.api.repository.events">ApplicationEventHandler</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/events/ApplicationEventHandler.html#beforeDeleteApplicationEventHandler(org.tailormap.api.persistence.Application)" class="member-name-link">beforeDeleteApplicationEventHandler(Application)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ApplicationEventHandler.html" title="class in org.tailormap.api.repository.events">ApplicationEventHandler</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/events/ApplicationEventHandler.html#beforeSaveApplicationEventHandler(org.tailormap.api.persistence.Application)" class="member-name-link">beforeSaveApplicationEventHandler(Application)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ApplicationEventHandler.html" title="class in org.tailormap.api.repository.events">ApplicationEventHandler</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/events/SearchIndexEventHandler.html#beforeSaveSearchIndexEventHandler(org.tailormap.api.persistence.SearchIndex)" class="member-name-link">beforeSaveSearchIndexEventHandler(SearchIndex)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/SearchIndexEventHandler.html" title="class in org.tailormap.api.repository.events">SearchIndexEventHandler</a></dt>
@@ -899,6 +905,10 @@ RepositoryConstraintViolationException gets converted to JSON.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/CheckboxDropdownListFilterConfiguration.html#%3Cinit%3E()" class="member-name-link">CheckboxDropdownListFilterConfiguration()</a> - Constructor for class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/CheckboxDropdownListFilterConfiguration.html" title="class in org.tailormap.api.viewer.model">CheckboxDropdownListFilterConfiguration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/events/UploadEventHandler.html#checkCreateAccess(org.tailormap.api.persistence.Upload)" class="member-name-link">checkCreateAccess(Upload)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/UploadEventHandler.html" title="class in org.tailormap.api.repository.events">UploadEventHandler</a></dt>
+<dd>
+<div class="block">Users who are not an admin (but a stories admin) may only add images.</div>
+</dd>
 <dt><a href="org/tailormap/api/util/EditUtil.html#checkEditAuthorisation()" class="member-name-link">checkEditAuthorisation()</a> - Method in class org.tailormap.api.util.<a href="org/tailormap/api/util/EditUtil.html" title="class in org.tailormap.api.util">EditUtil</a></dt>
 <dd>
 <div class="block">Check if the current user is authenticated, throws exception if not.</div>
@@ -1248,6 +1258,8 @@ Security docs</a>.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/controller/LayerExtractController.ExtractOutputFormat.html#CSV" class="member-name-link">CSV</a> - Enum constant in enum class org.tailormap.api.controller.<a href="org/tailormap/api/controller/LayerExtractController.ExtractOutputFormat.html" title="enum class in org.tailormap.api.controller">LayerExtractController.ExtractOutputFormat</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/security/CurrentUser.html" class="type-name-link" title="class in org.tailormap.api.security">CurrentUser</a> - Class in <a href="org/tailormap/api/security/package-summary.html">org.tailormap.api.security</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:D">D</h2>
 <dl class="index">
@@ -1325,6 +1337,8 @@ Security docs</a>.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/configuration/ddl/DeleteDDLScriptBeforeCreating.html#delete()" class="member-name-link">delete()</a> - Method in class org.tailormap.api.configuration.ddl.<a href="org/tailormap/api/configuration/ddl/DeleteDDLScriptBeforeCreating.html" title="class in org.tailormap.api.configuration.ddl">DeleteDDLScriptBeforeCreating</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/ApplicationRepository.html#delete(org.tailormap.api.persistence.Application)" class="member-name-link">delete(Application)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/ApplicationRepository.html" title="interface in org.tailormap.api.repository">ApplicationRepository</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/controller/admin/TaskAdminController.html#delete(org.tailormap.api.scheduling.TaskType,java.util.UUID)" class="member-name-link">delete(TaskType, UUID)</a> - Method in class org.tailormap.api.controller.admin.<a href="org/tailormap/api/controller/admin/TaskAdminController.html" title="class in org.tailormap.api.controller.admin">TaskAdminController</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/geotools/featuresources/AttachmentsHelper.html#deleteAttachment(java.util.UUID,org.tailormap.api.persistence.TMFeatureType)" class="member-name-link">deleteAttachment(UUID, TMFeatureType)</a> - Static method in class org.tailormap.api.geotools.featuresources.<a href="org/tailormap/api/geotools/featuresources/AttachmentsHelper.html" title="class in org.tailormap.api.geotools.featuresources">AttachmentsHelper</a></dt>
@@ -1332,6 +1346,8 @@ Security docs</a>.</div>
 <dt><a href="org/tailormap/api/controller/AttachmentsController.html#deleteAttachment(org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.GeoService,org.tailormap.api.persistence.json.GeoServiceLayer,org.tailormap.api.persistence.Application,java.util.UUID)" class="member-name-link">deleteAttachment(AppTreeLayerNode, GeoService, GeoServiceLayer, Application, UUID)</a> - Method in class org.tailormap.api.controller.<a href="org/tailormap/api/controller/AttachmentsController.html" title="class in org.tailormap.api.controller">AttachmentsController</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/TemporaryTokenRepository.html#deleteByExpirationTimeBefore(java.time.ZonedDateTime)" class="member-name-link">deleteByExpirationTimeBefore(ZonedDateTime)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/TemporaryTokenRepository.html" title="interface in org.tailormap.api.repository">TemporaryTokenRepository</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/ApplicationRepository.html#deleteById(java.lang.Long)" class="member-name-link">deleteById(Long)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/ApplicationRepository.html" title="interface in org.tailormap.api.repository">ApplicationRepository</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/ConfigurationRepository.html#deleteConfigurationByKey(java.lang.String)" class="member-name-link">deleteConfigurationByKey(String)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/ConfigurationRepository.html" title="interface in org.tailormap.api.repository">ConfigurationRepository</a></dt>
 <dd>&nbsp;</dd>
@@ -2213,6 +2229,12 @@ default PasswordEncoder (bcrypt).</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/GroupRepository.html#findAliasesForGroups(java.util.Collection)" class="member-name-link">findAliasesForGroups(Collection)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/GroupRepository.html" title="interface in org.tailormap.api.repository">GroupRepository</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/ApplicationRepository.html#findAll(org.springframework.data.domain.Pageable)" class="member-name-link">findAll(Pageable)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/ApplicationRepository.html" title="interface in org.tailormap.api.repository">ApplicationRepository</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/FeatureSourceRepository.html#findAll(org.springframework.data.domain.Pageable)" class="member-name-link">findAll(Pageable)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/FeatureSourceRepository.html" title="interface in org.tailormap.api.repository">FeatureSourceRepository</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/GeoServiceRepository.html#findAll(org.springframework.data.domain.Pageable)" class="member-name-link">findAll(Pageable)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/GeoServiceRepository.html" title="interface in org.tailormap.api.repository">GeoServiceRepository</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/GroupRepository.html#findAllByNameIn(java.util.Set)" class="member-name-link">findAllByNameIn(Set)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/GroupRepository.html" title="interface in org.tailormap.api.repository">GroupRepository</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/UploadRepository.html#findAllWithContentByIdIn(java.util.List)" class="member-name-link">findAllWithContentByIdIn(List)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/UploadRepository.html" title="interface in org.tailormap.api.repository">UploadRepository</a></dt>
@@ -2232,6 +2254,8 @@ default PasswordEncoder (bcrypt).</div>
 <dt><a href="org/tailormap/api/repository/ApplicationRepository.html#findById(java.lang.Long)" class="member-name-link">findById(Long)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/ApplicationRepository.html" title="interface in org.tailormap.api.repository">ApplicationRepository</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/FeatureSourceRepository.html#findById(java.lang.Long)" class="member-name-link">findById(Long)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/FeatureSourceRepository.html" title="interface in org.tailormap.api.repository">FeatureSourceRepository</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/CatalogRepository.html#findById(java.lang.String)" class="member-name-link">findById(String)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/CatalogRepository.html" title="interface in org.tailormap.api.repository">CatalogRepository</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/GeoServiceRepository.html#findById(java.lang.String)" class="member-name-link">findById(String)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/GeoServiceRepository.html" title="interface in org.tailormap.api.repository">GeoServiceRepository</a></dt>
 <dd>&nbsp;</dd>
@@ -4478,6 +4502,8 @@ it, which will be logged (only with stacktrace if loglevel is DEBUG).</div>
 <dd>
 <div class="block">menu item label</div>
 </dd>
+<dt><a href="org/tailormap/api/persistence/projections/GroupName.html#getLabel()" class="member-name-link">getLabel()</a> - Method in interface org.tailormap.api.persistence.projections.<a href="org/tailormap/api/persistence/projections/GroupName.html" title="interface in org.tailormap.api.persistence.projections">GroupName</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/ViewerMenuItem.html#getLabel()" class="member-name-link">getLabel()</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/ViewerMenuItem.html" title="class in org.tailormap.api.viewer.model">ViewerMenuItem</a></dt>
 <dd>
 <div class="block">menu item label</div>
@@ -4602,6 +4628,8 @@ it, which will be logged (only with stacktrace if loglevel is DEBUG).</div>
 <dd>
 <div class="block">Get the combination lists that contain one of the attributes.</div>
 </dd>
+<dt><a href="org/tailormap/api/persistence/Application.html#getLoadedApplicationType()" class="member-name-link">getLoadedApplicationType()</a> - Method in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/controller/UserController.html#getLoginConfiguration()" class="member-name-link">getLoginConfiguration()</a> - Method in class org.tailormap.api.controller.<a href="org/tailormap/api/controller/UserController.html" title="class in org.tailormap.api.controller">UserController</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/AppStyling.html#getLogo()" class="member-name-link">getLogo()</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/AppStyling.html" title="class in org.tailormap.api.viewer.model">AppStyling</a></dt>
@@ -6225,7 +6253,9 @@ or app layer settings, and still in the feature type.</div>
 <dt><a href="org/tailormap/api/persistence/json/AuthorizationRule.html#groupName(java.lang.String)" class="member-name-link">groupName(String)</a> - Method in class org.tailormap.api.persistence.json.<a href="org/tailormap/api/persistence/json/AuthorizationRule.html" title="class in org.tailormap.api.persistence.json">AuthorizationRule</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/projections/GroupName.html" class="type-name-link" title="interface in org.tailormap.api.persistence.projections">GroupName</a> - Interface in <a href="org/tailormap/api/persistence/projections/package-summary.html">org.tailormap.api.persistence.projections</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">What a group picker needs, the only group properties a stories admin can read.</div>
+</dd>
 <dt><a href="org/tailormap/api/persistence/json/GroupOidcInfo.html" class="type-name-link" title="class in org.tailormap.api.persistence.json">GroupOidcInfo</a> - Class in <a href="org/tailormap/api/persistence/json/package-summary.html">org.tailormap.api.persistence.json</a></dt>
 <dd>
 <div class="block">GroupOidcInfo</div>
@@ -6864,6 +6894,10 @@ or app layer settings, and still in the feature type.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/security/TailormapUserDetailsImpl.html#isAccountNonExpired()" class="member-name-link">isAccountNonExpired()</a> - Method in class org.tailormap.api.security.<a href="org/tailormap/api/security/TailormapUserDetailsImpl.html" title="class in org.tailormap.api.security">TailormapUserDetailsImpl</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/security/CurrentUser.html#isAdmin()" class="member-name-link">isAdmin()</a> - Static method in class org.tailormap.api.security.<a href="org/tailormap/api/security/CurrentUser.html" title="class in org.tailormap.api.security">CurrentUser</a></dt>
+<dd>
+<div class="block">Whether the user of the current request is a full admin (not only a partial admin such as admin-stories).</div>
+</dd>
 <dt><a href="org/tailormap/api/security/InternalAdminAuthentication.html#isAuthenticated()" class="member-name-link">isAuthenticated()</a> - Method in class org.tailormap.api.security.<a href="org/tailormap/api/security/InternalAdminAuthentication.html" title="class in org.tailormap.api.security">InternalAdminAuthentication</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/UserResponse.html#isAuthenticated(java.lang.Boolean)" class="member-name-link">isAuthenticated(Boolean)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/UserResponse.html" title="class in org.tailormap.api.viewer.model">UserResponse</a></dt>
@@ -6910,6 +6944,8 @@ work).</div>
 <dt><a href="org/tailormap/api/solr/SolrService.html#isSolrServiceAvailable()" class="member-name-link">isSolrServiceAvailable()</a> - Method in class org.tailormap.api.solr.<a href="org/tailormap/api/solr/SolrService.html" title="class in org.tailormap.api.solr">SolrService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/Group.html#isSystemGroup()" class="member-name-link">isSystemGroup()</a> - Method in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/Group.html" title="class in org.tailormap.api.persistence">Group</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/persistence/projections/GroupName.html#isSystemGroup()" class="member-name-link">isSystemGroup()</a> - Method in interface org.tailormap.api.persistence.projections.<a href="org/tailormap/api/persistence/projections/GroupName.html" title="interface in org.tailormap.api.persistence.projections">GroupName</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/geotools/ResponseTeeingHTTPClient.html#isTryGzip()" class="member-name-link">isTryGzip()</a> - Method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/ResponseTeeingHTTPClient.html" title="class in org.tailormap.api.geotools">ResponseTeeingHTTPClient</a></dt>
 <dd>&nbsp;</dd>
@@ -7775,6 +7811,8 @@ tests with a common set of test data.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/security/annotation/PreAuthorizeAdmin.html" class="type-name-link" title="annotation interface in org.tailormap.api.security.annotation">PreAuthorizeAdmin</a> - Annotation Interface in <a href="org/tailormap/api/security/annotation/package-summary.html">org.tailormap.api.security.annotation</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/security/annotation/PreAuthorizeAdminOrAdminStories.html" class="type-name-link" title="annotation interface in org.tailormap.api.security.annotation">PreAuthorizeAdminOrAdminStories</a> - Annotation Interface in <a href="org/tailormap/api/security/annotation/package-summary.html">org.tailormap.api.security.annotation</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/listener/AdminRevisionListener.html#prePersist(org.tailormap.api.persistence.AdminRevision)" class="member-name-link">prePersist(AdminRevision)</a> - Method in class org.tailormap.api.persistence.listener.<a href="org/tailormap/api/persistence/listener/AdminRevisionListener.html" title="class in org.tailormap.api.persistence.listener">AdminRevisionListener</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/AppStyling.html#primaryColor(java.lang.String)" class="member-name-link">primaryColor(String)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/AppStyling.html" title="class in org.tailormap.api.viewer.model">AppStyling</a></dt>
@@ -8023,6 +8061,8 @@ client to a GeoTools module by passing a consumer for each request URL and wrapp
 </dl>
 <h2 class="title" id="I:S">S</h2>
 <dl class="index">
+<dt><a href="org/tailormap/api/repository/ApplicationRepository.html#save(S)" class="member-name-link">save(S)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/ApplicationRepository.html" title="interface in org.tailormap.api.repository">ApplicationRepository</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/configuration/SchedulerConfiguration.html" class="type-name-link" title="class in org.tailormap.api.configuration">SchedulerConfiguration</a> - Class in <a href="org/tailormap/api/configuration/package-summary.html">org.tailormap.api.configuration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/configuration/SchedulerConfiguration.html#%3Cinit%3E(org.springframework.scheduling.quartz.SchedulerFactoryBean)" class="member-name-link">SchedulerConfiguration(SchedulerFactoryBean)</a> - Constructor for class org.tailormap.api.configuration.<a href="org/tailormap/api/configuration/SchedulerConfiguration.html" title="class in org.tailormap.api.configuration">SchedulerConfiguration</a></dt>
