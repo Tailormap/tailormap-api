@@ -433,52 +433,66 @@
 <a class="jxr_linenumber" name="L425" href="#L425">425</a>   }
 <a class="jxr_linenumber" name="L426" href="#L426">426</a> 
 <a class="jxr_linenumber" name="L427" href="#L427">427</a>   @Test
-<a class="jxr_linenumber" name="L428" href="#L428">428</a>   <strong class="jxr_keyword">void</strong> should_filter_treenodes_<strong class="jxr_keyword">for</strong>_anonymous() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L429" href="#L429">429</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + <span class="jxr_string">"/app/public-with-auth/map"</span>;
-<a class="jxr_linenumber" name="L430" href="#L430">430</a>     mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))
-<a class="jxr_linenumber" name="L431" href="#L431">431</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L432" href="#L432">432</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L433" href="#L433">433</a>         .andExpect(jsonPath(<span class="jxr_string">"$.services.length()"</span>).value(2))
-<a class="jxr_linenumber" name="L434" href="#L434">434</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers.length()"</span>).value(2))
-<a class="jxr_linenumber" name="L435" href="#L435">435</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers[0].id"</span>).value(<span class="jxr_string">"lyr:openbasiskaart:osm"</span>))
-<a class="jxr_linenumber" name="L436" href="#L436">436</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers[1].id"</span>).value(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
-<a class="jxr_linenumber" name="L437" href="#L437">437</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes.length()"</span>).value(2))
-<a class="jxr_linenumber" name="L438" href="#L438">438</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[0].id"</span>).value(<span class="jxr_string">"root"</span>))
-<a class="jxr_linenumber" name="L439" href="#L439">439</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[0].childrenIds.length()"</span>).value(1))
-<a class="jxr_linenumber" name="L440" href="#L440">440</a>         <em class="jxr_comment">// xpfhl34VmghkU12nP9Jer should not be here</em>
-<a class="jxr_linenumber" name="L441" href="#L441">441</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[0].childrenIds[0]"</span>)
-<a class="jxr_linenumber" name="L442" href="#L442">442</a>             .value(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
-<a class="jxr_linenumber" name="L443" href="#L443">443</a>         .andExpect(
-<a class="jxr_linenumber" name="L444" href="#L444">444</a>             jsonPath(<span class="jxr_string">"$.layerTreeNodes[1].id"</span>).value(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
-<a class="jxr_linenumber" name="L445" href="#L445">445</a>         .andExpect(jsonPath(<span class="jxr_string">"$.baseLayerTreeNodes.length()"</span>).value(2));
-<a class="jxr_linenumber" name="L446" href="#L446">446</a>   }
-<a class="jxr_linenumber" name="L447" href="#L447">447</a> 
-<a class="jxr_linenumber" name="L448" href="#L448">448</a>   @Test
-<a class="jxr_linenumber" name="L449" href="#L449">449</a>   @WithMockUser(
-<a class="jxr_linenumber" name="L450" href="#L450">450</a>       username = <span class="jxr_string">"foo"</span>,
-<a class="jxr_linenumber" name="L451" href="#L451">451</a>       authorities = {<span class="jxr_string">"test-foo"</span>})
-<a class="jxr_linenumber" name="L452" href="#L452">452</a>   <strong class="jxr_keyword">void</strong> should_not_filter_treenodes_<strong class="jxr_keyword">for</strong>_foo() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L453" href="#L453">453</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + <span class="jxr_string">"/app/public-with-auth/map"</span>;
-<a class="jxr_linenumber" name="L454" href="#L454">454</a>     mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))
-<a class="jxr_linenumber" name="L455" href="#L455">455</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L456" href="#L456">456</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L457" href="#L457">457</a>         .andExpect(jsonPath(<span class="jxr_string">"$.services.length()"</span>).value(3))
-<a class="jxr_linenumber" name="L458" href="#L458">458</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers.length()"</span>).value(3))
-<a class="jxr_linenumber" name="L459" href="#L459">459</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers[0].id"</span>).value(<span class="jxr_string">"lyr:openbasiskaart:osm"</span>))
-<a class="jxr_linenumber" name="L460" href="#L460">460</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers[1].id"</span>).value(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
-<a class="jxr_linenumber" name="L461" href="#L461">461</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers[2].id"</span>)
-<a class="jxr_linenumber" name="L462" href="#L462">462</a>             .value(<span class="jxr_string">"lyr:filtered-snapshot-geoserver:postgis:begroeidterreindeel"</span>))
-<a class="jxr_linenumber" name="L463" href="#L463">463</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes.length()"</span>).value(4))
-<a class="jxr_linenumber" name="L464" href="#L464">464</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[0].id"</span>).value(<span class="jxr_string">"root"</span>))
-<a class="jxr_linenumber" name="L465" href="#L465">465</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[0].childrenIds.length()"</span>).value(2))
-<a class="jxr_linenumber" name="L466" href="#L466">466</a>         .andExpect(
-<a class="jxr_linenumber" name="L467" href="#L467">467</a>             jsonPath(<span class="jxr_string">"$.layerTreeNodes[1].id"</span>).value(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
-<a class="jxr_linenumber" name="L468" href="#L468">468</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[2].id"</span>).value(<span class="jxr_string">"xpfhl34VmghkU12nP9Jer"</span>))
-<a class="jxr_linenumber" name="L469" href="#L469">469</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[3].id"</span>)
-<a class="jxr_linenumber" name="L470" href="#L470">470</a>             .value(<span class="jxr_string">"lyr:filtered-snapshot-geoserver:postgis:begroeidterreindeel"</span>))
-<a class="jxr_linenumber" name="L471" href="#L471">471</a>         .andExpect(jsonPath(<span class="jxr_string">"$.baseLayerTreeNodes.length()"</span>).value(2));
-<a class="jxr_linenumber" name="L472" href="#L472">472</a>   }
-<a class="jxr_linenumber" name="L473" href="#L473">473</a> }
+<a class="jxr_linenumber" name="L428" href="#L428">428</a>   <strong class="jxr_keyword">void</strong> should_contain_wms_service_version() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L429" href="#L429">429</a>     <em class="jxr_comment">// The Omniscale service only supports WMS 1.1.1, the viewer needs the version to create the requests with the</em>
+<a class="jxr_linenumber" name="L430" href="#L430">430</a>     <em class="jxr_comment">// correct parameters (e.g. SRS instead of CRS)</em>
+<a class="jxr_linenumber" name="L431" href="#L431">431</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + <span class="jxr_string">"/app/europe/map"</span>;
+<a class="jxr_linenumber" name="L432" href="#L432">432</a>     mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))
+<a class="jxr_linenumber" name="L433" href="#L433">433</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L434" href="#L434">434</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L435" href="#L435">435</a>         .andExpect(
+<a class="jxr_linenumber" name="L436" href="#L436">436</a>             jsonPath(<span class="jxr_string">"$.services[?(@.id == 'omniscale')].version"</span>).value(contains(<span class="jxr_string">"1.1.1"</span>)))
+<a class="jxr_linenumber" name="L437" href="#L437">437</a>         .andExpect(jsonPath(<span class="jxr_string">"$.services[?(@.id == 'bgr-boden-bodengefaehrdungen')].version"</span>)
+<a class="jxr_linenumber" name="L438" href="#L438">438</a>             .value(contains(<span class="jxr_string">"1.3.0"</span>)));
+<a class="jxr_linenumber" name="L439" href="#L439">439</a>   }
+<a class="jxr_linenumber" name="L440" href="#L440">440</a> 
+<a class="jxr_linenumber" name="L441" href="#L441">441</a>   @Test
+<a class="jxr_linenumber" name="L442" href="#L442">442</a>   <strong class="jxr_keyword">void</strong> should_filter_treenodes_<strong class="jxr_keyword">for</strong>_anonymous() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L443" href="#L443">443</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + <span class="jxr_string">"/app/public-with-auth/map"</span>;
+<a class="jxr_linenumber" name="L444" href="#L444">444</a>     mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))
+<a class="jxr_linenumber" name="L445" href="#L445">445</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L446" href="#L446">446</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L447" href="#L447">447</a>         .andExpect(jsonPath(<span class="jxr_string">"$.services.length()"</span>).value(2))
+<a class="jxr_linenumber" name="L448" href="#L448">448</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers.length()"</span>).value(2))
+<a class="jxr_linenumber" name="L449" href="#L449">449</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers[0].id"</span>).value(<span class="jxr_string">"lyr:openbasiskaart:osm"</span>))
+<a class="jxr_linenumber" name="L450" href="#L450">450</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers[1].id"</span>).value(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
+<a class="jxr_linenumber" name="L451" href="#L451">451</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes.length()"</span>).value(2))
+<a class="jxr_linenumber" name="L452" href="#L452">452</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[0].id"</span>).value(<span class="jxr_string">"root"</span>))
+<a class="jxr_linenumber" name="L453" href="#L453">453</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[0].childrenIds.length()"</span>).value(1))
+<a class="jxr_linenumber" name="L454" href="#L454">454</a>         <em class="jxr_comment">// xpfhl34VmghkU12nP9Jer should not be here</em>
+<a class="jxr_linenumber" name="L455" href="#L455">455</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[0].childrenIds[0]"</span>)
+<a class="jxr_linenumber" name="L456" href="#L456">456</a>             .value(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
+<a class="jxr_linenumber" name="L457" href="#L457">457</a>         .andExpect(
+<a class="jxr_linenumber" name="L458" href="#L458">458</a>             jsonPath(<span class="jxr_string">"$.layerTreeNodes[1].id"</span>).value(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
+<a class="jxr_linenumber" name="L459" href="#L459">459</a>         .andExpect(jsonPath(<span class="jxr_string">"$.baseLayerTreeNodes.length()"</span>).value(2));
+<a class="jxr_linenumber" name="L460" href="#L460">460</a>   }
+<a class="jxr_linenumber" name="L461" href="#L461">461</a> 
+<a class="jxr_linenumber" name="L462" href="#L462">462</a>   @Test
+<a class="jxr_linenumber" name="L463" href="#L463">463</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L464" href="#L464">464</a>       username = <span class="jxr_string">"foo"</span>,
+<a class="jxr_linenumber" name="L465" href="#L465">465</a>       authorities = {<span class="jxr_string">"test-foo"</span>})
+<a class="jxr_linenumber" name="L466" href="#L466">466</a>   <strong class="jxr_keyword">void</strong> should_not_filter_treenodes_<strong class="jxr_keyword">for</strong>_foo() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L467" href="#L467">467</a>     <strong class="jxr_keyword">final</strong> String path = apiBasePath + <span class="jxr_string">"/app/public-with-auth/map"</span>;
+<a class="jxr_linenumber" name="L468" href="#L468">468</a>     mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))
+<a class="jxr_linenumber" name="L469" href="#L469">469</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L470" href="#L470">470</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L471" href="#L471">471</a>         .andExpect(jsonPath(<span class="jxr_string">"$.services.length()"</span>).value(3))
+<a class="jxr_linenumber" name="L472" href="#L472">472</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers.length()"</span>).value(3))
+<a class="jxr_linenumber" name="L473" href="#L473">473</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers[0].id"</span>).value(<span class="jxr_string">"lyr:openbasiskaart:osm"</span>))
+<a class="jxr_linenumber" name="L474" href="#L474">474</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers[1].id"</span>).value(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
+<a class="jxr_linenumber" name="L475" href="#L475">475</a>         .andExpect(jsonPath(<span class="jxr_string">"$.appLayers[2].id"</span>)
+<a class="jxr_linenumber" name="L476" href="#L476">476</a>             .value(<span class="jxr_string">"lyr:filtered-snapshot-geoserver:postgis:begroeidterreindeel"</span>))
+<a class="jxr_linenumber" name="L477" href="#L477">477</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes.length()"</span>).value(4))
+<a class="jxr_linenumber" name="L478" href="#L478">478</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[0].id"</span>).value(<span class="jxr_string">"root"</span>))
+<a class="jxr_linenumber" name="L479" href="#L479">479</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[0].childrenIds.length()"</span>).value(2))
+<a class="jxr_linenumber" name="L480" href="#L480">480</a>         .andExpect(
+<a class="jxr_linenumber" name="L481" href="#L481">481</a>             jsonPath(<span class="jxr_string">"$.layerTreeNodes[1].id"</span>).value(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
+<a class="jxr_linenumber" name="L482" href="#L482">482</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[2].id"</span>).value(<span class="jxr_string">"xpfhl34VmghkU12nP9Jer"</span>))
+<a class="jxr_linenumber" name="L483" href="#L483">483</a>         .andExpect(jsonPath(<span class="jxr_string">"$.layerTreeNodes[3].id"</span>)
+<a class="jxr_linenumber" name="L484" href="#L484">484</a>             .value(<span class="jxr_string">"lyr:filtered-snapshot-geoserver:postgis:begroeidterreindeel"</span>))
+<a class="jxr_linenumber" name="L485" href="#L485">485</a>         .andExpect(jsonPath(<span class="jxr_string">"$.baseLayerTreeNodes.length()"</span>).value(2));
+<a class="jxr_linenumber" name="L486" href="#L486">486</a>   }
+<a class="jxr_linenumber" name="L487" href="#L487">487</a> }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>
