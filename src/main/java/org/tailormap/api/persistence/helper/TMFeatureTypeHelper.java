@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import org.tailormap.api.persistence.Application;
+import org.tailormap.api.persistence.ApplicationType;
 import org.tailormap.api.persistence.TMFeatureType;
 import org.tailormap.api.persistence.json.AppLayerSettings;
 import org.tailormap.api.persistence.json.AppTreeLayerNode;
@@ -38,7 +39,7 @@ public class TMFeatureTypeHelper {
 
   public static boolean isEditable(
       Application application, AppTreeLayerNode appTreeLayerNode, TMFeatureType featureType) {
-    if (featureType == null) {
+    if (featureType == null || application.getApplicationType() == ApplicationType.STORIES) {
       return false;
     }
 

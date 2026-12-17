@@ -12,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 import org.tailormap.api.persistence.Application;
+import org.tailormap.api.persistence.ApplicationType;
 import org.tailormap.api.persistence.GeoService;
 import org.tailormap.api.persistence.TMFeatureType;
 import org.tailormap.api.persistence.json.AppLayerSettings;
@@ -57,8 +58,11 @@ public class EditUtil {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find layer " + appTreeLayerNode);
     }
 
+    // Stories applications can be configured by the admin-stories group, which must not be able to make a layer
+    // editable
     AppLayerSettings appLayerSettings = application.getAppLayerSettings(appTreeLayerNode);
-    if (!Boolean.TRUE.equals(appLayerSettings.getEditable())) {
+    if (application.getApplicationType() == ApplicationType.STORIES
+        || !Boolean.TRUE.equals(appLayerSettings.getEditable())) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Layer is not editable");
     }
 

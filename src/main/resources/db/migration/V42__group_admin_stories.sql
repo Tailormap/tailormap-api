@@ -1,0 +1,1 @@
+insert into groups(name, version, system_group, description) values ('admin-stories', 0, true, 'Manages stories applications and their authorization rules, reads the catalog, services and feature sources. Not harmless: a story can show any layer the service and layer rules allow.') on conflict do nothing;
