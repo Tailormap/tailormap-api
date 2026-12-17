@@ -22,6 +22,7 @@ import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelWfs1
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelWfs20;
 import static org.tailormap.api.controller.TestUrls.layerGemeentegebiedWfs;
 import static org.tailormap.api.controller.TestUrls.layerGemeentegebiedWfs11;
+import static org.tailormap.api.controller.TestUrls.layerKastSecuredWfs20;
 import static org.tailormap.api.controller.TestUrls.layerNwbWegvakkenWfs;
 import static org.tailormap.api.controller.TestUrls.layerOsmPolygonPostgis;
 import static org.tailormap.api.controller.TestUrls.layerProvinciesWfs;
@@ -1541,6 +1542,23 @@ class FeaturesControllerIntegrationTest {
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
         .andExpect(jsonPath("$.code").value(401))
         .andExpect(jsonPath("$.url").value("/login"));
+  }
+
+  /**
+   * The layer is only readable with the credentials of the feature source. GeoTools fetches the schema of a WFS 2.0.0
+   * GetFeature response itself, without credentials unless configured otherwise (HTM-2487).
+   */
+  @Test
+  @WithMockUser(username = "foo")
+  void should_read_features_from_secured_wfs_2_0_0() throws Exception {
+    final String url = apiBasePath + layerKastSecuredWfs20 + controllerPath;
+    mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(url))
+            .param("page", "1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.total").value(72))
+        .andExpect(jsonPath("$.features.length()").value(pageSize))
+        .andExpect(jsonPath("$.features[0].attributes.identificatie").isNotEmpty());
   }
 
   @Test
