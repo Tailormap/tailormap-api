@@ -21,22 +21,25 @@ import org.geotools.filter.expression.PropertyAccessors;
 import org.geotools.geometry.jts.JTSFactoryFinder;
 import org.geotools.jdbc.SQLDialect;
 import org.geotools.util.Converters;
-import org.geotools.util.PreventLocalEntityResolver;
 import org.geotools.util.factory.GeoTools;
 import org.geotools.util.factory.Hints;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Configuration;
+import org.tailormap.api.geotools.TailormapEntityResolver;
 import org.tailormap.api.geotools.http.NoExpectContinueHttpClientFactory;
+import org.xml.sax.EntityResolver;
 
 @Configuration
 public class GeoToolsConfiguration {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
+  public static final EntityResolver ENTITY_RESOLVER = TailormapEntityResolver.INSTANCE;
+
   @PostConstruct
   public void init() {
-    Hints hints = new Hints(Hints.ENTITY_RESOLVER, PreventLocalEntityResolver.INSTANCE);
+    Hints hints = new Hints(Hints.ENTITY_RESOLVER, ENTITY_RESOLVER);
     // Don't wait up to 3 seconds for a "100 Continue" response on every POST request, see
     // NoExpectContinueHttpClient
     hints.put(Hints.HTTP_CLIENT_FACTORY, NoExpectContinueHttpClientFactory.class);
