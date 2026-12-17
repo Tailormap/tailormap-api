@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.tailormap.api.TestJson.json;
+import static org.tailormap.api.TestRequestProcessor.setServletPath;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -45,6 +46,9 @@ class AdminStoriesIntegrationTest {
 
   @Value("${tailormap-api.admin.base-path}")
   private String adminBasePath;
+
+  @Value("${tailormap-api.base-path}")
+  private String apiBasePath;
 
   private long createApplication(String name, String applicationType) throws Exception {
     String response = mockMvc.perform(post(adminBasePath + "/applications")
@@ -214,6 +218,63 @@ class AdminStoriesIntegrationTest {
             .value(jdbcTemplate.queryForObject(
                 "select title from application where name = 'default'", String.class)))
         .andExpect(jsonPath("$.applicationType").value("application"));
+  }
+
+  @Test
+  @WithMockUser(
+      username = "admin-stories",
+      authorities = {Group.ADMIN_STORIES})
+  void cannot_make_a_layer_editable() throws Exception {
+    String layerId = "lyr:snapshot-geoserver:postgis:begroeidterreindeel";
+    long id = createApplication("admin-stories-test-editable", "stories");
+    mockMvc.perform(patch(adminBasePath + "/applications/" + id)
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of(
+                "contentRoot",
+                Map.of(
+                    "layerNodes",
+                    List.of(
+                        Map.of(
+                            "objectType",
+                            "AppTreeLevelNode",
+                            "id",
+                            "root",
+                            "root",
+                            true,
+                            "title",
+                            "Layers",
+                            "childrenIds",
+                            List.of(layerId)),
+                        Map.of(
+                            "objectType",
+                            "AppTreeLayerNode",
+                            "id",
+                            layerId,
+                            "serviceId",
+                            "snapshot-geoserver",
+                            "layerName",
+                            "postgis:begroeidterreindeel",
+                            "visible",
+                            true))),
+                "settings",
+                Map.of("layerSettings", Map.of(layerId, Map.of("editable", true))),
+                "authorizationRules",
+                List.of(Map.of(
+                    "groupName", Group.AUTHENTICATED, "decisions", Map.of("read", "allow")))))))
+        .andExpect(status().is2xxSuccessful());
+
+    String layerUrl = apiBasePath + "/app/admin-stories-test-editable/layer/" + layerId;
+    mockMvc.perform(get(layerUrl + "/describe").with(setServletPath(layerUrl + "/describe")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.editable").value(false));
+    // Editing and attachments in stories applications are refused, before the feature is looked up
+    String deleteUrl = layerUrl + "/edit/feature/begroeidterreindeel.does-not-exist";
+    mockMvc.perform(delete(deleteUrl).with(csrf()).with(setServletPath(deleteUrl)))
+        .andExpect(status().isBadRequest());
+
+    mockMvc.perform(delete(adminBasePath + "/applications/" + id).with(csrf()))
+        .andExpect(status().isNoContent());
   }
 
   private String upload(Map<String, Object> upload) {
