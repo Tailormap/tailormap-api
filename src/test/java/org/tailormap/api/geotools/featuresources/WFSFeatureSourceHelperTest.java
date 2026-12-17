@@ -19,16 +19,10 @@ import okhttp3.Headers;
 import org.geotools.api.data.DataStore;
 import org.geotools.api.feature.simple.SimpleFeature;
 import org.geotools.data.simple.SimpleFeatureIterator;
-import org.geotools.util.factory.GeoTools;
-import org.geotools.util.factory.Hints;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.tailormap.api.configuration.GeoToolsConfiguration;
 import org.tailormap.api.persistence.TMFeatureSource;
 import org.tailormap.api.persistence.json.ServiceAuthentication;
-import org.xml.sax.EntityResolver;
 
 class WFSFeatureSourceHelperTest {
 
@@ -159,20 +153,6 @@ numberMatched="1" numberReturned="1" timeStamp="2026-12-17T12:00:00Z">
   private final MockWebServer server = new MockWebServer();
 
   private final SecuredWFSDispatcher dispatcher = new SecuredWFSDispatcher();
-
-  private EntityResolver previousEntityResolver;
-
-  /** Use the entity resolver of the application, see {@link GeoToolsConfiguration}. */
-  @BeforeEach
-  void setEntityResolver() {
-    previousEntityResolver = GeoTools.getEntityResolver(null);
-    GeoTools.init(new Hints(Hints.ENTITY_RESOLVER, GeoToolsConfiguration.ENTITY_RESOLVER));
-  }
-
-  @AfterEach
-  void restoreEntityResolver() {
-    GeoTools.init(new Hints(Hints.ENTITY_RESOLVER, previousEntityResolver));
-  }
 
   /**
    * GeoTools fetches the schema in the {@code schemaLocation} of a WFS 2.0.0 GetFeature response, which can be a

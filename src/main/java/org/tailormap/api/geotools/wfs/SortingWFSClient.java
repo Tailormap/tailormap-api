@@ -6,17 +6,25 @@
 package org.tailormap.api.geotools.wfs;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.Locale;
 import net.opengis.fes20.FilterCapabilitiesType;
 import net.opengis.ows11.DomainType;
 import net.opengis.wfs20.WFSCapabilitiesType;
+import org.geotools.data.wfs.internal.GetFeatureRequest;
+import org.geotools.data.wfs.internal.GetFeatureResponse;
 import org.geotools.data.wfs.internal.WFSClient;
 import org.geotools.data.wfs.internal.WFSConfig;
 import org.geotools.data.wfs.internal.WFSGetCapabilities;
+import org.geotools.data.wfs.internal.parsers.PullParserFeatureReader;
 import org.geotools.data.wfs.internal.v2_0.StrictWFS_2_0_Strategy;
 import org.geotools.http.HTTPClient;
 import org.geotools.ows.ServiceException;
+import org.geotools.xsd.PullParser;
+import org.geotools.xsd.impl.ParserHandler;
+import org.xml.sax.ext.EntityResolver2;
 
 /**
  * {@link WFSClient} that lets a WFS 2.0.0 server sort, when the capabilities have the {@code ImplementsSorting}
@@ -44,6 +52,10 @@ import org.geotools.ows.ServiceException;
  * page sorted in memory.
  *
  * <p>This can be removed when GeoTools supports sorting for WFS 2.0.0 itself.
+ *
+ * <p>For a WFS that requires authentication, the parser of a WFS 2.0.0 GetFeature response gets a
+ * {@link ServiceOriginEntityResolver}, so the schema in the response is fetched with the credentials, see
+ * {@link #issueRequest(GetFeatureRequest)}.
  */
 public class SortingWFSClient extends WFSClient {
   private final boolean canSort;
@@ -100,5 +112,42 @@ public class SortingWFSClient extends WFSClient {
   @Override
   public boolean canSort() {
     return canSort;
+  }
+
+  /**
+   * Issue a GetFeature request. When the WFS requires authentication and the response is parsed with a
+   * {@link PullParserFeatureReader} (WFS 2.0.0), its parser gets a {@link ServiceOriginEntityResolver} in place of
+   * the global entity resolver, so the schema of the features is fetched with the credentials.
+   *
+   * <p>The parser and its handler are private in GeoTools, so they are reached with reflection. This fails loudly
+   * when GeoTools changes them, see {@code WFSFeatureSourceHelperTest}.
+   */
+  @Override
+  public GetFeatureResponse issueRequest(GetFeatureRequest request) throws IOException {
+    GetFeatureResponse response = super.issueRequest(request);
+    if (config.getUser() != null && response.getFeatures() instanceof PullParserFeatureReader reader) {
+      try {
+        ParserHandler handler = getParserHandler(reader);
+        handler.setEntityResolver(new ServiceOriginEntityResolver(
+            request.getFinalURL().toURI(), (EntityResolver2) handler.getEntityResolver()));
+      } catch (URISyntaxException e) {
+        response.dispose();
+        throw new IOException(e);
+      }
+    }
+    return response;
+  }
+
+  static ParserHandler getParserHandler(PullParserFeatureReader reader) {
+    try {
+      Field parserField = PullParserFeatureReader.class.getDeclaredField("parser");
+      parserField.setAccessible(true);
+      PullParser parser = (PullParser) parserField.get(reader);
+      Field handlerField = PullParser.class.getDeclaredField("handler");
+      handlerField.setAccessible(true);
+      return (ParserHandler) handlerField.get(parser);
+    } catch (ReflectiveOperationException | ClassCastException e) {
+      throw new IllegalStateException("Can't set the entity resolver of the GeoTools WFS GetFeature parser", e);
+    }
   }
 }
