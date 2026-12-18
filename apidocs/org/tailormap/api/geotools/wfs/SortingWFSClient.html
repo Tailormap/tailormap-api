@@ -65,6 +65,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#canSort()" tabindex="0">canSort()</a></li>
+<li><a href="#issueRequest(org.geotools.data.wfs.internal.GetFeatureRequest)" tabindex="0">issueRequest(GetFeatureRequest)</a></li>
 </ol>
 </li>
 </ol>
@@ -110,7 +111,11 @@ in memory sorting is wrong with paging, and paging is always used for the attrib
 <p>Other strategies, such as <code>ArcGisStrategy_2_0</code>, are left to GeoTools: no sorting on the server, and each
 page sorted in memory.
 
-<p>This can be removed when GeoTools supports sorting for WFS 2.0.0 itself.</div>
+<p>This can be removed when GeoTools supports sorting for WFS 2.0.0 itself.
+
+<p>For a WFS that requires authentication, the parser of a WFS 2.0.0 GetFeature response gets a
+<a href="ServiceOriginEntityResolver.html" title="class in org.tailormap.api.geotools.wfs"><code>ServiceOriginEntityResolver</code></a>, so the schema in the response is fetched with the credentials, see
+<a href="#issueRequest(org.geotools.data.wfs.internal.GetFeatureRequest)"><code>issueRequest(GetFeatureRequest)</code></a>.</div>
 </div>
 </section>
 <section class="summary">
@@ -156,12 +161,17 @@ page sorted in memory.
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#canSort()" class="member-name-link">canSort</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.geotools.data.wfs.internal.GetFeatureResponse</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#issueRequest(org.geotools.data.wfs.internal.GetFeatureRequest)" class="member-name-link">issueRequest</a><wbr>(org.geotools.data.wfs.internal.GetFeatureRequest&nbsp;request)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Issue a GetFeature request.</div>
+</div>
 </div>
 </div>
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-org.geotools.data.wfs.internal.WFSClient">Methods inherited from class&nbsp;org.geotools.data.wfs.internal.WFSClient</h3>
-<code>canCount, canFilter, canLimit, canOffset, canRetype, createDescribeFeatureTypeRequest, createDescribeStoredQueriesRequest, createGetFeatureRequest, createInfo, createInfo, createListStoredQueriesRequest, createTransaction, getAxisOrderFilter, getBounds, getCapabilities, getCapabilitiesURL, getConfig, getDefaultCRS, getDescribeFeatureTypeGetURL, getInfo, getRemoteTypeNames, getStrategy, internalIssueRequest, issueComplexRequest, issueRequest, issueRequest, issueRequest, issueRequest, issueRequest, issueTransaction, isUseProvidedFIDSupported, setupSpecifications, splitFilters, supportsStoredQueries, supportsTransaction</code></div>
+<code>canCount, canFilter, canLimit, canOffset, canRetype, createDescribeFeatureTypeRequest, createDescribeStoredQueriesRequest, createGetFeatureRequest, createInfo, createInfo, createListStoredQueriesRequest, createTransaction, getAxisOrderFilter, getBounds, getCapabilities, getCapabilitiesURL, getConfig, getDefaultCRS, getDescribeFeatureTypeGetURL, getInfo, getRemoteTypeNames, getStrategy, internalIssueRequest, issueComplexRequest, issueRequest, issueRequest, issueRequest, issueRequest, issueTransaction, isUseProvidedFIDSupported, setupSpecifications, splitFilters, supportsStoredQueries, supportsTransaction</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-org.geotools.data.ows.AbstractOpenWebService">Methods inherited from class&nbsp;org.geotools.data.ows.AbstractOpenWebService</h3>
 <code>getHints, getHTTPClient, getInfo, negotiateVersion, setHints, setHttpClient, setLoggingLevel</code></div>
@@ -212,6 +222,27 @@ org.geotools.ows.ServiceException</span></div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code>canSort</code>&nbsp;in class&nbsp;<code>org.geotools.data.wfs.internal.WFSClient</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="issueRequest(org.geotools.data.wfs.internal.GetFeatureRequest)">
+<h3>issueRequest</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.geotools.data.wfs.internal.GetFeatureResponse</span>&nbsp;<span class="element-name">issueRequest</span><wbr><span class="parameters">(org.geotools.data.wfs.internal.GetFeatureRequest&nbsp;request)</span>
+                                                               throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Issue a GetFeature request. When the WFS requires authentication and the response is parsed with a
+<code>PullParserFeatureReader</code> (WFS 2.0.0), its parser gets a <a href="ServiceOriginEntityResolver.html" title="class in org.tailormap.api.geotools.wfs"><code>ServiceOriginEntityResolver</code></a> in place of
+the global entity resolver, so the schema of the features is fetched with the credentials.
+
+<p>The parser and its handler are private in GeoTools, so they are reached with reflection. This fails loudly
+when GeoTools changes them, see <code>WFSFeatureSourceHelperTest</code>.</div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code>issueRequest</code>&nbsp;in class&nbsp;<code>org.geotools.data.wfs.internal.WFSClient</code></dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
 </dl>
 </div>
 </section>
