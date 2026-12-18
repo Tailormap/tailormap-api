@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.tailormap.api.IntegrationTestOrdering.FIRST_INTEGRATION_TEST_ORDER;
 import static org.tailormap.api.TestRequestProcessor.setServletPath;
+import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelOgcApiFeatures;
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelPostgis;
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelWfs11;
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelWfs20;
@@ -1506,6 +1507,17 @@ class FeaturesControllerIntegrationTest {
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
         .andExpect(jsonPath("$.code").value(400))
         .andExpect(jsonPath("$.message").value("Buffer distance must be greater than 0"));
+  }
+
+  @Test
+  void should_not_find_feature_type_for_ogc_api_features_layer() throws Exception {
+    // The viewer reads this layer from the service directly
+    final String url = apiBasePath + layerBegroeidTerreindeelOgcApiFeatures + controllerPath;
+    mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(url))
+            .param("page", "1"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.message").value("Layer does not have feature type"));
   }
 
   @Test

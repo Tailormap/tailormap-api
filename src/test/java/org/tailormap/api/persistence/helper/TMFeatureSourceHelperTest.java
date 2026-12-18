@@ -5,7 +5,10 @@
  */
 package org.tailormap.api.persistence.helper;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,5 +66,35 @@ class TMFeatureSourceHelperTest {
         .setJdbcConnection(new JDBCConnectionProperties())
         .setAuthentication(null);
     assertThrows(IllegalArgumentException.class, () -> tmFeatureSourceHelper.createFeatureSource(featureSource));
+  }
+
+  @Test
+  void should_throw_exception_for_invalid_ogc_api_features_url() {
+    TMFeatureSource featureSource = new TMFeatureSource()
+        .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
+        .setUrl("ftp://example.com/ogc/v1");
+    assertThrows(IllegalArgumentException.class, () -> tmFeatureSourceHelper.createFeatureSource(featureSource));
+  }
+
+  @Test
+  void should_throw_exception_for_syntactically_invalid_ogc_api_features_url() {
+    TMFeatureSource featureSource = new TMFeatureSource()
+        .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
+        .setUrl("https://example.com/ogc v1");
+    assertThrows(IllegalArgumentException.class, () -> tmFeatureSourceHelper.createFeatureSource(featureSource));
+  }
+
+  @Test
+  void should_create_ogc_api_features_source_without_reading_the_service() throws Exception {
+    // The host doesn't exist: loading anything from it would fail
+    TMFeatureSource featureSource = new TMFeatureSource()
+        .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
+        .setUrl("https://ogc-api.invalid/features/v1/?f=json");
+
+    tmFeatureSourceHelper.createFeatureSource(featureSource);
+
+    assertEquals("https://ogc-api.invalid/features/v1", featureSource.getUrl());
+    assertTrue(featureSource.getFeatureTypes().isEmpty());
+    assertNull(featureSource.getServiceCapabilities());
   }
 }
