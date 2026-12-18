@@ -34,13 +34,13 @@
 <a class="jxr_linenumber" name="L26" href="#L26">26</a>  <strong class="jxr_keyword">import</strong> java.util.Optional;
 <a class="jxr_linenumber" name="L27" href="#L27">27</a>  <strong class="jxr_keyword">import</strong> java.util.stream.Stream;
 <a class="jxr_linenumber" name="L28" href="#L28">28</a>  <strong class="jxr_keyword">import</strong> org.geotools.api.referencing.crs.CoordinateReferenceSystem;
-<a class="jxr_linenumber" name="L29" href="#L29">29</a>  <strong class="jxr_keyword">import</strong> org.geotools.referencing.CRS;
-<a class="jxr_linenumber" name="L30" href="#L30">30</a>  <strong class="jxr_keyword">import</strong> org.hibernate.annotations.JdbcTypeCode;
-<a class="jxr_linenumber" name="L31" href="#L31">31</a>  <strong class="jxr_keyword">import</strong> org.hibernate.envers.Audited;
-<a class="jxr_linenumber" name="L32" href="#L32">32</a>  <strong class="jxr_keyword">import</strong> org.hibernate.type.SqlTypes;
-<a class="jxr_linenumber" name="L33" href="#L33">33</a>  <strong class="jxr_keyword">import</strong> org.slf4j.Logger;
-<a class="jxr_linenumber" name="L34" href="#L34">34</a>  <strong class="jxr_keyword">import</strong> org.slf4j.LoggerFactory;
-<a class="jxr_linenumber" name="L35" href="#L35">35</a>  <strong class="jxr_keyword">import</strong> org.springframework.data.jpa.domain.support.AuditingEntityListener;
+<a class="jxr_linenumber" name="L29" href="#L29">29</a>  <strong class="jxr_keyword">import</strong> org.hibernate.annotations.JdbcTypeCode;
+<a class="jxr_linenumber" name="L30" href="#L30">30</a>  <strong class="jxr_keyword">import</strong> org.hibernate.envers.Audited;
+<a class="jxr_linenumber" name="L31" href="#L31">31</a>  <strong class="jxr_keyword">import</strong> org.hibernate.type.SqlTypes;
+<a class="jxr_linenumber" name="L32" href="#L32">32</a>  <strong class="jxr_keyword">import</strong> org.slf4j.Logger;
+<a class="jxr_linenumber" name="L33" href="#L33">33</a>  <strong class="jxr_keyword">import</strong> org.slf4j.LoggerFactory;
+<a class="jxr_linenumber" name="L34" href="#L34">34</a>  <strong class="jxr_keyword">import</strong> org.springframework.data.jpa.domain.support.AuditingEntityListener;
+<a class="jxr_linenumber" name="L35" href="#L35">35</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.geotools.TransformationUtil;
 <a class="jxr_linenumber" name="L36" href="#L36">36</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.persistence.json.AppContent;
 <a class="jxr_linenumber" name="L37" href="#L37">37</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.persistence.json.AppLayerSettings;
 <a class="jxr_linenumber" name="L38" href="#L38">38</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.persistence.json.AppSettings;
@@ -325,7 +325,7 @@
 <a class="jxr_linenumber" name="L317" href="#L317">317</a>     CoordinateReferenceSystem gtCrs = <strong class="jxr_keyword">null</strong>;
 <a class="jxr_linenumber" name="L318" href="#L318">318</a>     <strong class="jxr_keyword">try</strong> {
 <a class="jxr_linenumber" name="L319" href="#L319">319</a>       <strong class="jxr_keyword">if</strong> (getCrs() != <strong class="jxr_keyword">null</strong>) {
-<a class="jxr_linenumber" name="L320" href="#L320">320</a>         gtCrs = CRS.decode(getCrs());
+<a class="jxr_linenumber" name="L320" href="#L320">320</a>         gtCrs = TransformationUtil.decode(getCrs());
 <a class="jxr_linenumber" name="L321" href="#L321">321</a>       }
 <a class="jxr_linenumber" name="L322" href="#L322">322</a>     } <strong class="jxr_keyword">catch</strong> (Exception e) {
 <a class="jxr_linenumber" name="L323" href="#L323">323</a>       String message = <span class="jxr_string">"Application %d: error decoding CRS from code \&quot;%s\&quot;: %s: %s"</span>

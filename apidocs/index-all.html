@@ -1307,6 +1307,16 @@ Security docs</a>.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/json/AuthorizationRule.html#decisions(java.util.Map)" class="member-name-link">decisions(Map)</a> - Method in class org.tailormap.api.persistence.json.<a href="org/tailormap/api/persistence/json/AuthorizationRule.html" title="class in org.tailormap.api.persistence.json">AuthorizationRule</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/geotools/TransformationUtil.html#decode(java.lang.String)" class="member-name-link">decode(String)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/TransformationUtil.html" title="class in org.tailormap.api.geotools">TransformationUtil</a></dt>
+<dd>
+<div class="block">Decode a CRS with the axis order of its authority (e.g. northing first for EPSG:3034 and latitude first for
+EPSG:4326), unless longitude first is forced using the GeoTools property
+<code>FORCE_LONGITUDE_FIRST_AXIS_ORDER</code>.</div>
+</dd>
+<dt><a href="org/tailormap/api/geotools/TransformationUtil.html#decodeLongitudeFirst(java.lang.String)" class="member-name-link">decodeLongitudeFirst(String)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/TransformationUtil.html" title="class in org.tailormap.api.geotools">TransformationUtil</a></dt>
+<dd>
+<div class="block">Decode a CRS with easting or longitude as the first axis, the axis order of JTS geometries (x, y).</div>
+</dd>
 <dt><a href="org/tailormap/api/persistence/Configuration.html#DEFAULT_APP" class="member-name-link">DEFAULT_APP</a> - Static variable in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/Configuration.html" title="class in org.tailormap.api.persistence">Configuration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/Configuration.html#DEFAULT_BASE_APP" class="member-name-link">DEFAULT_BASE_APP</a> - Static variable in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/Configuration.html" title="class in org.tailormap.api.persistence">Configuration</a></dt>
@@ -5744,6 +5754,8 @@ minimum: 1</div>
 <div class="block">the total number of available search documents, could be an estimated value.</div>
 </dd>
 <dt><a href="org/tailormap/api/geotools/TransformationUtil.html#getTransformation(java.lang.String,java.lang.String)" class="member-name-link">getTransformation(String, String)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/TransformationUtil.html" title="class in org.tailormap.api.geotools">TransformationUtil</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/geotools/TransformationUtil.html#getTransformation(org.geotools.api.referencing.crs.CoordinateReferenceSystem,org.geotools.api.referencing.crs.CoordinateReferenceSystem)" class="member-name-link">getTransformation(CoordinateReferenceSystem, CoordinateReferenceSystem)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/TransformationUtil.html" title="class in org.tailormap.api.geotools">TransformationUtil</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/geotools/TransformationUtil.html#getTransformationToApplication(org.tailormap.api.persistence.Application,org.geotools.api.data.SimpleFeatureSource)" class="member-name-link">getTransformationToApplication(Application, SimpleFeatureSource)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/TransformationUtil.html" title="class in org.tailormap.api.geotools">TransformationUtil</a></dt>
 <dd>

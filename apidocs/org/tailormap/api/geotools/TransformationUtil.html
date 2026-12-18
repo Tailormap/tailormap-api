@@ -57,7 +57,10 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
+<li><a href="#decode(java.lang.String)" tabindex="0">decode(String)</a></li>
+<li><a href="#decodeLongitudeFirst(java.lang.String)" tabindex="0">decodeLongitudeFirst(String)</a></li>
 <li><a href="#getTransformation(java.lang.String,java.lang.String)" tabindex="0">getTransformation(String, String)</a></li>
+<li><a href="#getTransformation(org.geotools.api.referencing.crs.CoordinateReferenceSystem,org.geotools.api.referencing.crs.CoordinateReferenceSystem)" tabindex="0">getTransformation(CoordinateReferenceSystem, CoordinateReferenceSystem)</a></li>
 <li><a href="#getTransformationToApplication(org.tailormap.api.persistence.Application,org.geotools.api.data.SimpleFeatureSource)" tabindex="0">getTransformationToApplication(Application, SimpleFeatureSource)</a></li>
 <li><a href="#getTransformationToDataSource(org.tailormap.api.persistence.Application,org.geotools.api.data.SimpleFeatureSource)" tabindex="0">getTransformationToDataSource(Application, SimpleFeatureSource)</a></li>
 <li><a href="#transformFilterGeometries(org.geotools.api.filter.Filter,org.geotools.api.referencing.operation.MathTransform)" tabindex="0">transformFilterGeometries(Filter, MathTransform)</a></li>
@@ -93,26 +96,42 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @NonNull org.geotools.api.referencing.crs.CoordinateReferenceSystem</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#decode(java.lang.String)" class="member-name-link">decode</a><wbr>(@NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crs)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Decode a CRS with the axis order of its authority (e.g. northing first for EPSG:3034 and latitude first for
+EPSG:4326), unless longitude first is forced using the GeoTools property
+<code>FORCE_LONGITUDE_FIRST_AXIS_ORDER</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @NonNull org.geotools.api.referencing.crs.CoordinateReferenceSystem</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#decodeLongitudeFirst(java.lang.String)" class="member-name-link">decodeLongitudeFirst</a><wbr>(@NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crs)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Decode a CRS with easting or longitude as the first axis, the axis order of JTS geometries (x, y).</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @Nullable org.geotools.api.referencing.operation.MathTransform</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getTransformation(java.lang.String,java.lang.String)" class="member-name-link">getTransformation</a><wbr>(@NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;sourceCrs,
  @NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;targetCrs)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @Nullable org.geotools.api.referencing.operation.MathTransform</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getTransformationToApplication(org.tailormap.api.persistence.Application,org.geotools.api.data.SimpleFeatureSource)" class="member-name-link">getTransformationToApplication</a><wbr>(@NonNull <a href="../persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
- @NonNull org.geotools.api.data.SimpleFeatureSource&nbsp;simpleFeatureSource)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Determine whether we need to transform geometries to the application CRS.</div>
-</div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getTransformation(org.geotools.api.referencing.crs.CoordinateReferenceSystem,org.geotools.api.referencing.crs.CoordinateReferenceSystem)" class="member-name-link">getTransformation</a><wbr>(@NonNull org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;sourceCrs,
+ @NonNull org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;targetCrs)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @Nullable org.geotools.api.referencing.operation.MathTransform</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getTransformationToDataSource(org.tailormap.api.persistence.Application,org.geotools.api.data.SimpleFeatureSource)" class="member-name-link">getTransformationToDataSource</a><wbr>(@NonNull <a href="../persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getTransformationToApplication(org.tailormap.api.persistence.Application,org.geotools.api.data.SimpleFeatureSource)" class="member-name-link">getTransformationToApplication</a><wbr>(@NonNull <a href="../persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
  @NonNull org.geotools.api.data.SimpleFeatureSource&nbsp;simpleFeatureSource)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Determine whether we need to transform geometries to the application CRS.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @Nullable org.geotools.api.referencing.operation.MathTransform</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getTransformationToDataSource(org.tailormap.api.persistence.Application,org.geotools.api.data.SimpleFeatureSource)" class="member-name-link">getTransformationToDataSource</a><wbr>(@NonNull <a href="../persistence/Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+ @NonNull org.geotools.api.data.SimpleFeatureSource&nbsp;simpleFeatureSource)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Determine whether we need to transform geometry to data source crs.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.geotools.api.filter.Filter</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#transformFilterGeometries(org.geotools.api.filter.Filter,org.geotools.api.referencing.operation.MathTransform)" class="member-name-link">transformFilterGeometries</a><wbr>(@NonNull org.geotools.api.filter.Filter&nbsp;filter,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.geotools.api.filter.Filter</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#transformFilterGeometries(org.geotools.api.filter.Filter,org.geotools.api.referencing.operation.MathTransform)" class="member-name-link">transformFilterGeometries</a><wbr>(@NonNull org.geotools.api.filter.Filter&nbsp;filter,
  @Nullable org.geotools.api.referencing.operation.MathTransform&nbsp;transform)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Transforms the geometries in the given (intersects) spatial filter using the specified transformation.</div>
 </div>
 </div>
@@ -133,11 +152,58 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
+<section class="detail" id="decode(java.lang.String)">
+<h3>decode</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">@NonNull org.geotools.api.referencing.crs.CoordinateReferenceSystem</span>&nbsp;<span class="element-name">decode</span><wbr><span class="parameters">(@NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crs)</span>
+                                                                                  throws <span class="exceptions">org.geotools.api.referencing.FactoryException</span></div>
+<div class="block">Decode a CRS with the axis order of its authority (e.g. northing first for EPSG:3034 and latitude first for
+EPSG:4326), unless longitude first is forced using the GeoTools property
+<code>FORCE_LONGITUDE_FIRST_AXIS_ORDER</code>. Use this to describe a CRS to the viewer (WKT, bounds): the viewer
+needs the axis order of the authority for WMS 1.3.0 requests. Use <a href="#decodeLongitudeFirst(java.lang.String)"><code>decodeLongitudeFirst(String)</code></a> to
+transform geometries.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code>org.geotools.api.referencing.FactoryException</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="decodeLongitudeFirst(java.lang.String)">
+<h3>decodeLongitudeFirst</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">@NonNull org.geotools.api.referencing.crs.CoordinateReferenceSystem</span>&nbsp;<span class="element-name">decodeLongitudeFirst</span><wbr><span class="parameters">(@NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crs)</span>
+                                                                                                throws <span class="exceptions">org.geotools.api.referencing.FactoryException</span></div>
+<div class="block">Decode a CRS with easting or longitude as the first axis, the axis order of JTS geometries (x, y). Use this for
+transformations of geometries.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code>org.geotools.api.referencing.FactoryException</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="getTransformation(java.lang.String,java.lang.String)">
 <h3>getTransformation</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">@Nullable org.geotools.api.referencing.operation.MathTransform</span>&nbsp;<span class="element-name">getTransformation</span><wbr><span class="parameters">(@NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;sourceCrs,
  @NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;targetCrs)</span>
+                                                                                        throws <span class="exceptions">org.geotools.api.referencing.FactoryException</span></div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code>org.geotools.api.referencing.FactoryException</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getTransformation(org.geotools.api.referencing.crs.CoordinateReferenceSystem,org.geotools.api.referencing.crs.CoordinateReferenceSystem)">
+<h3>getTransformation</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">@Nullable org.geotools.api.referencing.operation.MathTransform</span>&nbsp;<span class="element-name">getTransformation</span><wbr><span class="parameters">(@NonNull org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;sourceCrs,
+ @NonNull org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;targetCrs)</span>
                                                                                         throws <span class="exceptions">org.geotools.api.referencing.FactoryException</span></div>
 <dl class="notes">
 <dt>Throws:</dt>
@@ -155,7 +221,7 @@ loadScripts(document, 'script');</script>
                                                                                                      throws <span class="exceptions">org.geotools.api.referencing.FactoryException</span></div>
 <div class="block">Determine whether we need to transform geometries to the application CRS. Note that this uses the "default
 geometry" attribute of the feature source, in cases where a feature source has multiple geometry attributes (with
-possibly different CRSs) or heterogenous CRSs across a single geometry attribute this may not be accurate.</div>
+possibly different CRSs) or heterogeneous CRSs across a single geometry attribute this may not be accurate.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>application</code> - the referenced application</dd>
