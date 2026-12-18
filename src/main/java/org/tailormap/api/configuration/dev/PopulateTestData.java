@@ -175,6 +175,11 @@ public class PopulateTestData {
   // Password is for proxying a public service for testing purposes, not really secret
   private final String tiles3dProxyPassword = "cOxPlJFWmtndFk0eVg5VdL";
 
+  // Account on the test GeoServer that can read the layers in its "secured" workspace. Public test data, not secret
+  private final String securedGeoServerUsername = "tailormap-secured";
+
+  private final String securedGeoServerPassword = "XiUv8s076jYm_90cuDBlFA";
+
   @Value("${tailormap-api.solr-batch-size:1000}")
   private int solrBatchSize;
 
@@ -664,6 +669,20 @@ public class PopulateTestData {
             .setAuthorizationRules(ruleAnonymousRead)
             .setPublished(true)
             .setTitle("Test GeoServer (WFS 2.0.0)"),
+        // The layers in the "secured" workspace of the test GeoServer can only be read with credentials.
+        // Without them, they are missing from the capabilities and DescribeFeatureType fails
+        new GeoService()
+            .setId("geoserver-secured")
+            .setProtocol(WMS)
+            .setUrl("https://snapshot.tailormap.nl/geoserver/wms")
+            .setAuthorizationRules(ruleAnonymousRead)
+            .setAuthentication(new ServiceAuthentication()
+                .method(ServiceAuthentication.MethodEnum.PASSWORD)
+                .username(securedGeoServerUsername)
+                .password(securedGeoServerPassword))
+            .setSettings(new GeoServiceSettings().useProxy(true))
+            .setPublished(true)
+            .setTitle("Test GeoServer (secured)"),
         new GeoService()
             .setId("3dbag_utrecht")
             .setProtocol(TILES3D)
@@ -788,6 +807,14 @@ public class PopulateTestData {
         .setProtocol(TMFeatureSource.Protocol.WFS)
         .setUrl("https://snapshot.tailormap.nl/geoserver/wfs?VERSION=2.0.0")
         .setTitle("Test GeoServer (WFS 2.0.0)");
+    TMFeatureSource geoServerSecuredWfs20 = new TMFeatureSource()
+        .setProtocol(TMFeatureSource.Protocol.WFS)
+        .setUrl("https://snapshot.tailormap.nl/geoserver/wfs?VERSION=2.0.0")
+        .setTitle("Test GeoServer (secured, WFS 2.0.0)")
+        .setAuthentication(new ServiceAuthentication()
+            .method(ServiceAuthentication.MethodEnum.PASSWORD)
+            .username(securedGeoServerUsername)
+            .password(securedGeoServerPassword));
 
     List<TMFeatureSource> testWFS = List.of(
         //            "demo",
@@ -808,7 +835,8 @@ public class PopulateTestData {
         nwbWfs,
         bestuurlijkeGebiedenWfs11,
         geoServerWfs11,
-        geoServerWfs20);
+        geoServerWfs20,
+        geoServerSecuredWfs20);
     featureSourceRepository.saveAll(testWFS);
 
     CatalogNode wfsFeatureSourceCatalogNode =
@@ -1003,6 +1031,19 @@ public class PopulateTestData {
                       .featureSourceId(geoServerWfs20.getId())
                       .featureTypeName("postgis:begroeidterreindeel"))
                   .title("begroeidterreindeel (WFS 2.0.0)"));
+      geoServiceRepository.save(geoService);
+    });
+    // GeoTools fetches the schema of a WFS 2.0.0 GetFeature response itself, which needs the credentials too
+    geoServiceRepository.findById("geoserver-secured").ifPresent(geoService -> {
+      geoService
+          .getSettings()
+          .putLayerSettingsItem(
+              "secured:kast",
+              new GeoServiceLayerSettings()
+                  .featureType(new FeatureTypeRef()
+                      .featureSourceId(geoServerSecuredWfs20.getId())
+                      .featureTypeName("secured:kast"))
+                  .title("kast (secured WFS 2.0.0)"));
       geoServiceRepository.save(geoService);
     });
 
@@ -1897,12 +1938,20 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .objectType("AppTreeLevelNode")
                 .id("lvl:proxied")
                 .title("Proxied")
-                .childrenIds(List.of("lyr:snapshot-geoserver-proxied:postgis:begroeidterreindeel")))
+                .childrenIds(List.of(
+                    "lyr:snapshot-geoserver-proxied:postgis:begroeidterreindeel",
+                    "lyr:geoserver-secured:secured:kast")))
             .addLayerNodesItem(new AppTreeLayerNode()
                 .objectType("AppTreeLayerNode")
                 .id("lyr:snapshot-geoserver-proxied:postgis:begroeidterreindeel")
                 .serviceId("snapshot-geoserver-proxied")
                 .layerName("postgis:begroeidterreindeel")
+                .visible(false))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:geoserver-secured:secured:kast")
+                .serviceId("geoserver-secured")
+                .layerName("secured:kast")
                 .visible(false)))
         .setSettings(
             new AppSettings()
