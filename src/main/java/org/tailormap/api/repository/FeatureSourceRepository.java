@@ -16,8 +16,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.history.RevisionRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
+import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.tailormap.api.persistence.TMFeatureSource;
+import org.tailormap.api.persistence.json.ServiceAuthentication;
 import org.tailormap.api.security.annotation.PreAuthorizeAdmin;
 import org.tailormap.api.security.annotation.PreAuthorizeAdminOrAdminStories;
 
@@ -67,4 +69,12 @@ public interface FeatureSourceRepository
    */
   @PreAuthorize(value = "permitAll()")
   Optional<TMFeatureSource> getByTitle(String title);
+
+  /**
+   * The stored authentication, for {@link org.tailormap.api.repository.events.ServiceAuthenticationEventHandler} to
+   * keep it on update. Not exported, so Spring Data REST doesn't return it.
+   */
+  @RestResource(exported = false)
+  @Query("select fs.authentication from TMFeatureSource fs where fs.id = :id")
+  Optional<ServiceAuthentication> findAuthenticationById(@Param("id") Long id);
 }

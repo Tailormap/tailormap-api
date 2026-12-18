@@ -142,6 +142,12 @@ specific to this project.
 - **Databases**: The `public` schema of the configuration database is mostly configuration, plus some bookkeeping
   (settings, password reset tokens). User data such as drawings is stored in the `data` schema. Attachments are stored
   in the database of the feature source as blobs, next to the features they belong to, not as files.
+- **Configuration database access**: Use the JPA entities and repositories, not `JdbcTemplate` or `JdbcClient` (PMD
+  rule `NoJdbcForConfigurationDatabase`). For a single value, add a query method with `@Query`. Spring Data REST
+  exports every query method of an exported repository under `/search`, so annotate a method the admin API must not
+  offer with `@RestResource(exported = false)`. Exceptions: drawings in the `data` schema (PostGIS SQL), Flyway Java
+  migrations and tests. Feature source databases are accessed through their GeoTools data store, and with JDBC where
+  that isn't enough (attachments).
 - **Migrations**: Changes to `@Audited` entities are kept in the `history` schema (Hibernate Envers). A Flyway
   migration that changes the schema of an audited table must make the same change to `history.<table>_revisions`, and
   one that rewrites existing values must rewrite them in the revisions too, so old revisions stay readable. A migration
@@ -197,6 +203,13 @@ specific to this project.
   stored or sent, use JSON (Jackson). Deserializing untrusted data can execute code, and stored objects break when a
   class changes. Spring Session's default was replaced with JSON for this reason; a new class stored in the session
   needs a Jackson mixin.
+- **Secrets**: Passwords and secrets that the admin API accepts (service and OIDC credentials, user passwords) are
+  write-only: `@JsonProperty(access = WRITE_ONLY)`, or a Jackson mixin for a generated class. That also keeps them out
+  of the admin server-sent events, which use the same mapper. An empty value on update keeps the stored value: for a
+  plain property, a private `@JsonSetter` that ignores an empty value (a PATCH is applied to the entity loaded from
+  the database). For a property inside a generated class, which can't have that logic, a `@HandleBeforeSave` that
+  reads the stored value with a repository query: the request was applied to a detached entity, so the query returns
+  the stored value.
 - **SQL**: With Spring `JdbcClient`, always use named parameters (`:name` in the SQL with `.param("name", value)`),
   never positional `?` parameters.
 

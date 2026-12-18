@@ -305,4 +305,27 @@ SPDX-License-Identifier: MIT
             </property>
         </properties>
     </rule>
+    <rule name="NoJdbcForConfigurationDatabase" language="java"
+          message="Use a JPA repository instead of JDBC for the configuration database"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>Access the configuration database through the JPA entities and repositories (a query method with
+            @Query, not exported with @RestResource(exported = false) when Spring Data REST must not offer it), not with
+            JdbcTemplate or JdbcClient: SQL strings bypass the entity mapping and break silently when a table or column
+            is renamed. Flyway Java migrations and tests may use JDBC. For SQL that JPA can't express (PostGIS functions
+            on the data schema), suppress the rule with a comment why. Feature source databases are not affected: they
+            are accessed through their GeoTools data store.</description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+                //ClassType[pmd-java:typeIs('org.springframework.jdbc.core.JdbcOperations')
+                    or pmd-java:typeIs('org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations')
+                    or pmd-java:typeIs('org.springframework.jdbc.core.simple.JdbcClient')]
+                  [not(ancestor::ImportDeclaration)]
+                  [not(ancestor::ClassDeclaration[ends-with(@SimpleName, 'Test')])]
+                  [not(/CompilationUnit/PackageDeclaration[@Name = 'db.migration'])]
+          ]]></value>
+            </property>
+        </properties>
+    </rule>
 </ruleset>
