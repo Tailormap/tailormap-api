@@ -305,14 +305,15 @@ class ServiceAuthenticationIntegrationTest {
     mockMvc.perform(get(adminBasePath + "/temporaryTokens").accept(MediaType.APPLICATION_JSON))
         .andExpect(status().isNotFound());
 
-    // The query methods the event handlers use to keep stored secrets, next to query methods that are exported
+    // Only query methods annotated with @RestResource(exported = true) are offered under /search (PMD rule
+    // ExplicitRestResourceExport). Without any, /search is not found.
     mockMvc.perform(get(adminBasePath + "/geo-services/search").accept(MediaType.APPLICATION_JSON))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$._links.getAllExcludingIds").exists())
-        .andExpect(jsonPath("$._links.findAuthenticationById").doesNotExist());
+        .andExpect(status().isNotFound());
     mockMvc.perform(get(adminBasePath + "/feature-sources/search").accept(MediaType.APPLICATION_JSON))
+        .andExpect(status().isNotFound());
+    mockMvc.perform(get(adminBasePath + "/uploads/search").accept(MediaType.APPLICATION_JSON))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$._links.findByUrl").exists())
-        .andExpect(jsonPath("$._links.findAuthenticationById").doesNotExist());
+        .andExpect(jsonPath("$._links.findByCategory").exists())
+        .andExpect(jsonPath("$._links.findByFilename").doesNotExist());
   }
 }

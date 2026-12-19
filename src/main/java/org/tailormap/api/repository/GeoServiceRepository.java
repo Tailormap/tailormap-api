@@ -46,6 +46,7 @@ public interface GeoServiceRepository
    * @param ids The ids to search for
    * @return The geo services matching the ids
    */
+  @RestResource(exported = false)
   @NonNull @PreAuthorize("permitAll()")
   @Query("from GeoService s where id in :ids")
   List<GeoService> findByIds(@Param("ids") List<String> ids);
@@ -59,6 +60,7 @@ public interface GeoServiceRepository
    * @param ids The ids not to include
    * @return All geo services except those matching the ids
    */
+  @RestResource(exported = false)
   @NonNull @PreAuthorize("permitAll()")
   @Query("from GeoService s where id not in :ids")
   List<GeoService> getAllExcludingIds(@Param("ids") List<String> ids);

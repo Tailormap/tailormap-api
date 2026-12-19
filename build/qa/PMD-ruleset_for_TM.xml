@@ -328,4 +328,26 @@ SPDX-License-Identifier: MIT
             </property>
         </properties>
     </rule>
+    <rule name="ExplicitRestResourceExport" language="java"
+          message="Annotate a query method of an exported repository with @RestResource(exported = true or false)"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>Spring Data REST exports every query method of a repository annotated with @RepositoryRestResource
+            under /search, also methods for internal use that return data the admin API must not offer (such as stored
+            secrets). Say for each query method whether it is exported with @RestResource(exported = true or false).
+            Overridden CRUD methods (@Override) and default methods are not query methods. Repositories without
+            @RepositoryRestResource are not exported (spring.data.rest.detection-strategy=annotated).</description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+                //ClassDeclaration[@Interface = true()]
+                  [pmd-java:hasAnnotation('org.springframework.data.rest.core.annotation.RepositoryRestResource')]
+                  /ClassBody/MethodDeclaration
+                  [not(Block)]
+                  [not(pmd-java:hasAnnotation('java.lang.Override'))]
+                  [not(pmd-java:hasAnnotation('org.springframework.data.rest.core.annotation.RestResource'))]
+          ]]></value>
+            </property>
+        </properties>
+    </rule>
 </ruleset>
