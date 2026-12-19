@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.tailormap.api.persistence.TemporaryToken;
 
+// Password reset tokens: no @RepositoryRestResource, so not exported by Spring Data REST
 public interface TemporaryTokenRepository extends JpaRepository<TemporaryToken, UUID> {
   long countByUsername(@NotNull String username);
 

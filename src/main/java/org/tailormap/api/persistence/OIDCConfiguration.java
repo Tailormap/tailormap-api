@@ -5,6 +5,8 @@
  */
 package org.tailormap.api.persistence;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -16,6 +18,7 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.envers.Audited;
 import org.hibernate.type.SqlTypes;
@@ -37,6 +40,12 @@ public class OIDCConfiguration extends AuditMetadata {
 
   @NotNull private String clientId;
 
+  /**
+   * Accepted in requests but never returned, like Microsoft Entra only shows the first characters of a secret once it
+   * is saved (see {@link #getClientSecretHint()}). An empty value on update keeps the stored secret (see
+   * {@link #setClientSecretFromRequest(String)}).
+   */
+  @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
   private String clientSecret;
 
   private LocalDate clientSecretExpiry;
@@ -100,6 +109,29 @@ public class OIDCConfiguration extends AuditMetadata {
   public OIDCConfiguration setClientSecret(String clientSecret) {
     this.clientSecret = clientSecret;
     return this;
+  }
+
+  /**
+   * The first characters of the client secret, so an admin can recognize which secret is stored, like Microsoft Entra
+   * shows them.
+   *
+   * @return the first 3 characters of the client secret, or null when there is no client secret
+   */
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getClientSecretHint() {
+    return StringUtils.isEmpty(clientSecret) ? null : StringUtils.left(clientSecret, 3);
+  }
+
+  /**
+   * Sets the client secret from a request. The client can't send the stored secret back because it is never returned,
+   * so an empty value keeps it: Spring Data REST applies a PATCH to the entity loaded from the database.
+   */
+  @SuppressWarnings("PMD.UnusedPrivateMethod") // used by Jackson
+  @JsonSetter("clientSecret")
+  private void setClientSecretFromRequest(String clientSecret) {
+    if (StringUtils.isNotEmpty(clientSecret)) {
+      this.clientSecret = clientSecret;
+    }
   }
 
   public LocalDate getClientSecretExpiry() {

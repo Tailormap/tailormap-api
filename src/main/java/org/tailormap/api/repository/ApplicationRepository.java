@@ -11,14 +11,18 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.history.RevisionRepository;
+import org.springframework.data.rest.core.annotation.RepositoryRestResource;
+import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.security.annotation.PreAuthorizeAdmin;
 import org.tailormap.api.security.annotation.PreAuthorizeAdminOrAdminStories;
 
 @PreAuthorizeAdmin
+@RepositoryRestResource
 public interface ApplicationRepository
     extends JpaRepository<Application, Long>, RevisionRepository<Application, Long, Long> {
+  @RestResource(exported = false)
   @PreAuthorize("permitAll()")
   Application findByName(String name);
 
