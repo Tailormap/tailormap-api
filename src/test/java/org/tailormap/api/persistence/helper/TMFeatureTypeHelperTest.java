@@ -7,8 +7,10 @@
 package org.tailormap.api.persistence.helper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.tailormap.api.persistence.helper.TMFeatureTypeHelper.getConfiguredAttributes;
+import static org.tailormap.api.persistence.helper.TMFeatureTypeHelper.getNewFeatureGeometryType;
 import static org.tailormap.api.persistence.helper.TMFeatureTypeHelper.getVisibleCombinationLists;
 
 import java.util.ArrayList;
@@ -23,8 +25,50 @@ import org.tailormap.api.persistence.json.AttributeSettings;
 import org.tailormap.api.persistence.json.CombinationList;
 import org.tailormap.api.persistence.json.FeatureTypeSettings;
 import org.tailormap.api.persistence.json.TMAttributeDescriptor;
+import org.tailormap.api.persistence.json.TMAttributeType;
+import org.tailormap.api.persistence.json.TMGeometryType;
 
 class TMFeatureTypeHelperTest {
+
+  private static TMFeatureType featureType(TMAttributeType geometryType, TMGeometryType newFeatureGeometryType) {
+    TMFeatureType ft = new TMFeatureType();
+    ft.setAttributes(List.of(new TMAttributeDescriptor().name("geom").type(geometryType)));
+    ft.setDefaultGeometryAttribute("geom");
+    ft.setSettings(new FeatureTypeSettings().newFeatureGeometryType(newFeatureGeometryType));
+    return ft;
+  }
+
+  @Test
+  void new_feature_geometry_type_for_generic_geometry_attribute() {
+    assertEquals(
+        TMGeometryType.POLYGON,
+        getNewFeatureGeometryType(featureType(TMAttributeType.GEOMETRY, TMGeometryType.POLYGON)));
+    assertEquals(
+        TMGeometryType.POINT,
+        getNewFeatureGeometryType(featureType(TMAttributeType.GEOMETRY, TMGeometryType.POINT)));
+  }
+
+  @Test
+  void new_feature_geometry_type_not_set() {
+    assertNull(getNewFeatureGeometryType(featureType(TMAttributeType.GEOMETRY, null)));
+  }
+
+  @Test
+  void new_feature_geometry_type_ignored_for_specific_geometry_attribute() {
+    assertNull(getNewFeatureGeometryType(featureType(TMAttributeType.LINESTRING, TMGeometryType.POLYGON)));
+  }
+
+  @Test
+  void new_feature_geometry_type_ignored_for_multi_geometry() {
+    assertNull(getNewFeatureGeometryType(featureType(TMAttributeType.GEOMETRY, TMGeometryType.MULTIPOLYGON)));
+  }
+
+  @Test
+  void new_feature_geometry_type_ignored_when_generic() {
+    assertNull(getNewFeatureGeometryType(featureType(TMAttributeType.GEOMETRY, TMGeometryType.GEOMETRY)));
+    assertNull(
+        getNewFeatureGeometryType(featureType(TMAttributeType.GEOMETRY, TMGeometryType.GEOMETRY_COLLECTION)));
+  }
 
   @Test
   void get_configured_attributes() {
