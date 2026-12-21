@@ -14,6 +14,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.history.RevisionRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
+import org.springframework.data.rest.core.annotation.RestResource;
 import org.tailormap.api.persistence.Group;
 import org.tailormap.api.security.TailormapAdditionalProperty;
 
@@ -28,9 +29,11 @@ public interface GroupRepository extends JpaRepository<Group, String>, RevisionR
         .toList();
   }
 
+  @RestResource(exported = false)
   @Query(
       "select g.aliasForGroup from Group g where g.name in :groups and g.aliasForGroup is not null and g.aliasForGroup <> ''")
   Set<String> findAliasesForGroups(@Param("groups") Collection<String> groups);
 
+  @RestResource(exported = false)
   Collection<Group> findAllByNameIn(Set<String> roles);
 }

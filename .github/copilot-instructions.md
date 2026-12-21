@@ -142,6 +142,14 @@ specific to this project.
 - **Databases**: The `public` schema of the configuration database is mostly configuration, plus some bookkeeping
   (settings, password reset tokens). User data such as drawings is stored in the `data` schema. Attachments are stored
   in the database of the feature source as blobs, next to the features they belong to, not as files.
+- **Configuration database access**: Use the JPA entities and repositories, not `JdbcTemplate` or `JdbcClient` (PMD
+  rule `NoJdbcForConfigurationDatabase`). For a single value, add a query method with `@Query`. Exceptions: drawings
+  in the `data` schema (PostGIS SQL), Flyway Java migrations and tests. Feature source databases are accessed through
+  their GeoTools data store, and with JDBC where that isn't enough (attachments).
+- **Spring Data REST exports**: Only repositories annotated with `@RepositoryRestResource` are exported
+  (`spring.data.rest.detection-strategy=annotated`). Spring Data REST offers the query methods of an exported
+  repository under `/search`, so annotate each one with `@RestResource(exported = true)` only when the admin frontend
+  uses it, otherwise `@RestResource(exported = false)` (PMD rule `ExplicitRestResourceExport`).
 - **Migrations**: Changes to `@Audited` entities are kept in the `history` schema (Hibernate Envers). A Flyway
   migration that changes the schema of an audited table must make the same change to `history.<table>_revisions`, and
   one that rewrites existing values must rewrite them in the revisions too, so old revisions stay readable. A migration

@@ -52,6 +52,8 @@ import tools.jackson.databind.node.ObjectNode;
  * operations in the data schema of the tailormap database. Any call can throw a {@link ResponseStatusException} if the
  * user is not allowed to perform the operation.
  */
+// Drawings are not JPA entities: they are stored in the data schema with PostGIS geometries and SQL functions
+@SuppressWarnings("PMD.NoJdbcForConfigurationDatabase")
 @Service
 public class DrawingService {
   private static final Logger logger =

@@ -305,4 +305,49 @@ SPDX-License-Identifier: MIT
             </property>
         </properties>
     </rule>
+    <rule name="NoJdbcForConfigurationDatabase" language="java"
+          message="Use a JPA repository instead of JDBC for the configuration database"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>Access the configuration database through the JPA entities and repositories (a query method with
+            @Query, not exported with @RestResource(exported = false) when Spring Data REST must not offer it), not with
+            JdbcTemplate or JdbcClient: SQL strings bypass the entity mapping and break silently when a table or column
+            is renamed. Flyway Java migrations and tests may use JDBC. For SQL that JPA can't express (PostGIS functions
+            on the data schema), suppress the rule with a comment why. Feature source databases are not affected: they
+            are accessed through their GeoTools data store.</description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+                //ClassType[pmd-java:typeIs('org.springframework.jdbc.core.JdbcOperations')
+                    or pmd-java:typeIs('org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations')
+                    or pmd-java:typeIs('org.springframework.jdbc.core.simple.JdbcClient')]
+                  [not(ancestor::ImportDeclaration)]
+                  [not(ancestor::ClassDeclaration[ends-with(@SimpleName, 'Test')])]
+                  [not(/CompilationUnit/PackageDeclaration[@Name = 'db.migration'])]
+          ]]></value>
+            </property>
+        </properties>
+    </rule>
+    <rule name="ExplicitRestResourceExport" language="java"
+          message="Annotate a query method of an exported repository with @RestResource(exported = true or false)"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>Spring Data REST exports every query method of a repository annotated with @RepositoryRestResource
+            under /search, also methods for internal use that return data the admin API must not offer (such as stored
+            secrets). Say for each query method whether it is exported with @RestResource(exported = true or false).
+            Overridden CRUD methods (@Override) and default methods are not query methods. Repositories without
+            @RepositoryRestResource are not exported (spring.data.rest.detection-strategy=annotated).</description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+                //ClassDeclaration[@Interface = true()]
+                  [pmd-java:hasAnnotation('org.springframework.data.rest.core.annotation.RepositoryRestResource')]
+                  /ClassBody/MethodDeclaration
+                  [not(Block)]
+                  [not(pmd-java:hasAnnotation('java.lang.Override'))]
+                  [not(pmd-java:hasAnnotation('org.springframework.data.rest.core.annotation.RestResource'))]
+          ]]></value>
+            </property>
+        </properties>
+    </rule>
 </ruleset>
