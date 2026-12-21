@@ -2375,7 +2375,7 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
     configurationRepository.save(config);
 
     config = configurationRepository
-        .findByKey("selected-coordinate-reference-systems")
+        .findByKey(Configuration.SELECTED_COORDINATE_REFERENCE_SYSTEMS)
         .orElse(new Configuration());
     config.setAvailableForViewer(true);
     config.setValue(null);

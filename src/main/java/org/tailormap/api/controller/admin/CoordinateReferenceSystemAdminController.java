@@ -22,7 +22,6 @@ import org.geotools.referencing.wkt.Formattable;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -102,13 +101,13 @@ public class CoordinateReferenceSystemAdminController {
     try {
       matches = catalog.find(filter, crsType, CATALOG_WAIT_TIMEOUT);
     } catch (CatalogUnavailableException e) {
-      throw unavailable(e);
+      throw e.toResponseStatusException();
     }
 
     long from = Math.min((long) page * size, matches.size());
     int to = (int) Math.min(from + size, matches.size());
     List<CrsInfo> items =
-        matches.subList((int) from, to).stream().map(this::toCrsInfo).toList();
+        matches.subList((int) from, to).stream().map(Entry::toCrsInfo).toList();
 
     return ResponseEntity.ok(
         new CrsPage().total(matches.size()).page(page).size(size).items(items));
@@ -125,7 +124,7 @@ public class CoordinateReferenceSystemAdminController {
       entry = catalog.get(code, CATALOG_WAIT_TIMEOUT)
           .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown CRS: " + code));
     } catch (CatalogUnavailableException e) {
-      throw unavailable(e);
+      throw e.toResponseStatusException();
     }
 
     CoordinateReferenceSystem crs;
@@ -151,23 +150,6 @@ public class CoordinateReferenceSystemAdminController {
         // lenient, because strict WKT1 can not be formatted for some CRSes, such as polar ones (EPSG:3031)
         .definition(formattable.toWKT(0, false))
         .hasDatumShift(hasDatumShift(crs)));
-  }
-
-  private CrsInfo toCrsInfo(Entry entry) {
-    return new CrsInfo()
-        .code(entry.code())
-        .name(entry.name())
-        .type(CrsInfo.TypeEnum.fromValue(entry.type().getValue()))
-        .unit(entry.unit())
-        .areaOfUse(entry.areaOfUse())
-        .bounds(entry.bounds());
-  }
-
-  private static ResponseStatusException unavailable(CatalogUnavailableException e) {
-    logger.warn("{}", e.getMessage());
-    ResponseStatusException ex = new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
-    ex.getHeaders().set(HttpHeaders.RETRY_AFTER, "10");
-    return ex;
   }
 
   private static @Nullable Bounds getWgs84Bounds(CoordinateReferenceSystem crs) {
