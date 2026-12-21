@@ -51,11 +51,6 @@ jobs:
         if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-hit != 'true' }}
         run: find ~/.m2/repository -name "*SNAPSHOT*" -type d -prune -exec rm -rf {} +
 
-      # see the restore step in .github/actions/setup-maven/action.yml for starting fresh when this grows too big
-      - name: 'Show local Maven repository size'
-        run: |
-          echo "Local Maven repository size: $(du -sh ~/.m2/repository | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
-
       - name: 'Save local Maven repository'
         if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-hit != 'true' }}
         uses: actions/cache/save@v6
