@@ -12,6 +12,9 @@ outputs:
   repository-cache-hit:
     description: "'true' when the local Maven repository was restored for exactly this key"
     value: ${{ steps.repository.outputs.cache-hit }}
+  repository-cache-fresh-start:
+    description: "'true' when no cache of this month was restored, so a cache to save should start empty"
+    value: ${{ steps.fresh.outputs.fresh-start }}
 
 runs:
   using: 'composite'
@@ -35,20 +38,35 @@ runs:
       with:
         maven-version: ${{ steps.version.outputs.maven-version }}
 
+    - name: 'Read month'
+      id: month
+      shell: bash
+      run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
     # Unlike `cache: maven` of setup-java, fall back to the most recent cache of another pom.xml, so a dependency bump
     # only downloads what changed instead of the whole repository.
-    # Because each cache starts from the previous one, versions that are no longer used pile up. The seed-cache job in
-    # ubuntu-maven.yml shows the size in its summary. When it has grown too big, start fresh by deleting the caches
-    # (Actions > Caches, or `gh cache list --key maven-repo- --json id --jq '.[].id' | xargs -n1 gh cache delete`):
-    # the next seed-cache run on main then downloads everything once.
+    # Because each cache starts from the previous one, versions that are no longer used pile up. So the month is in the
+    # key: on main the first seed-cache run of a month starts with an empty repository (see fresh-start), the other
+    # jobs fall back to the cache of last month until then.
     - name: 'Restore local Maven repository'
       id: repository
       uses: actions/cache/restore@v6
       with:
         path: ~/.m2/repository
-        key: maven-repo-${{ runner.os }}-${{ hashFiles('**/pom.xml', '.mvn/extensions.xml') }}
+        key: maven-repo-${{ runner.os }}-${{ steps.month.outputs.month }}-${{ hashFiles('**/pom.xml', '.mvn/extensions.xml') }}
         restore-keys: |
+          maven-repo-${{ runner.os }}-${{ steps.month.outputs.month }}-
           maven-repo-${{ runner.os }}-
+
+    - name: 'Check whether the restored cache is of this month'
+      id: fresh
+      shell: bash
+      env:
+        MATCHED_KEY: ${{ steps.repository.outputs.cache-matched-key }}
+        MONTH_PREFIX: maven-repo-${{ runner.os }}-${{ steps.month.outputs.month }}-
+      run: |
+        if [[ "$MATCHED_KEY" == "$MONTH_PREFIX"* ]]; then fresh=false; else fresh=true; fi
+        echo "fresh-start=$fresh" >> "$GITHUB_OUTPUT"
 
     # Maven Central answers HTTP 429 when the shared runner IPs make too many requests. Retry longer than the default
     # 3 times (5 + 10 + 15 seconds): the interval is multiplied by the attempt number, so 8 retries wait up to 3 minutes.

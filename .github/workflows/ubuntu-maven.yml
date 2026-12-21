@@ -40,9 +40,16 @@ jobs:
         id: maven
         uses: ./.github/actions/setup-maven
 
+      - name: 'Start with an empty local Maven repository on the first run of a month'
+        if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-fresh-start == 'true' }}
+        run: rm -rf ~/.m2/repository
+
+      # go-offline misses what plugins resolve while running (such as the Spotless formatter), so also run the QA build,
+      # otherwise every job would download those again. Still missing: the test providers of Surefire and Failsafe, and
+      # what only the site and deploy jobs use; those are few artifacts.
       - name: 'Download Maven dependencies'
         if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-hit != 'true' }}
-        run: mvn dependency:go-offline dependency:resolve-plugins
+        run: mvn -B -fae -DskipQA=false -Dspotless.action=check -Dpom.fmt.action=verify -Ddocker.skip=true -DskipTests -DskipITs dependency:go-offline dependency:resolve-plugins install
 
       # Only main saves the cache, the other jobs and workflows only restore it. A saved cache is a full copy of about
       # 400 MB, so saving it for every PR that changes a pom.xml fills the 10 GB cache storage of the repository. PRs
