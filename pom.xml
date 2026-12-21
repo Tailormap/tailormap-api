@@ -119,7 +119,7 @@ SPDX-License-Identifier: MIT
             mvn -U org.codehaus.mojo:versions-maven-plugin:display-plugin-updates -l target/plugin-updates.log
         to check
         -->
-        <awaitility.version>4.3.0</awaitility.version>
+        <awaitility.version>4.4.1</awaitility.version>
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <commons-codec.version>1.23.0</commons-codec.version>
         <flyway.version>13.13.0</flyway.version>
