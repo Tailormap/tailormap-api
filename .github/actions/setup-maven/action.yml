@@ -1,8 +1,17 @@
 name: 'Set up Maven'
 description: >-
-  Installs the Maven version pinned in pom.xml next to this file (kept up to date by Dependabot). The distribution
-  is kept in the Actions cache so it is downloaded from repo.maven.apache.org only once per version instead of in
-  every job, which got us rate-limited (HTTP 429).
+  Installs the Maven version pinned in pom.xml next to this file (kept up to date by Dependabot) and restores the local
+  Maven repository. Both are kept in the Actions cache to limit downloads from repo.maven.apache.org, which
+  rate-limits us (HTTP 429). Only the seed-cache job in ubuntu-maven.yml saves the local repository cache, on main only,
+  using the repository-cache-key output.
+
+outputs:
+  repository-cache-key:
+    description: 'Key to save the local Maven repository under'
+    value: ${{ steps.repository.outputs.cache-primary-key }}
+  repository-cache-hit:
+    description: "'true' when the local Maven repository was restored for exactly this key"
+    value: ${{ steps.repository.outputs.cache-hit }}
 
 runs:
   using: 'composite'
@@ -25,3 +34,24 @@ runs:
       uses: stCarolas/setup-maven@v5.1
       with:
         maven-version: ${{ steps.version.outputs.maven-version }}
+
+    # Unlike `cache: maven` of setup-java, fall back to the most recent cache of another pom.xml, so a dependency bump
+    # only downloads what changed instead of the whole repository.
+    # Because each cache starts from the previous one, versions that are no longer used pile up. The seed-cache job in
+    # ubuntu-maven.yml shows the size in its summary. When it has grown too big, start fresh by deleting the caches
+    # (Actions > Caches, or `gh cache list --key maven-repo- --json id --jq '.[].id' | xargs -n1 gh cache delete`):
+    # the next seed-cache run on main then downloads everything once.
+    - name: 'Restore local Maven repository'
+      id: repository
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-repo-${{ runner.os }}-${{ hashFiles('**/pom.xml', '.mvn/extensions.xml') }}
+        restore-keys: |
+          maven-repo-${{ runner.os }}-
+
+    # Maven Central answers HTTP 429 when the shared runner IPs make too many requests. Retry longer than the default
+    # 3 times (5 + 10 + 15 seconds): the interval is multiplied by the attempt number, so 8 retries wait up to 3 minutes.
+    - name: 'Configure Maven retries'
+      shell: bash
+      run: echo "MAVEN_ARGS=-Daether.transport.http.retryHandler.count=8 ${MAVEN_ARGS:-}" >> "$GITHUB_ENV"
