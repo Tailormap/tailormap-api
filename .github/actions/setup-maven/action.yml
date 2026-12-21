@@ -53,17 +53,17 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: ~/.m2/repository
-        key: maven-repo-${{ runner.os }}-${{ steps.month.outputs.month }}-${{ hashFiles('**/pom.xml', '.mvn/extensions.xml') }}
+        key: maven-repo-${{ steps.month.outputs.month }}-${{ hashFiles('**/pom.xml', '.mvn/extensions.xml') }}
         restore-keys: |
-          maven-repo-${{ runner.os }}-${{ steps.month.outputs.month }}-
-          maven-repo-${{ runner.os }}-
+          maven-repo-${{ steps.month.outputs.month }}-
+          maven-repo-
 
     - name: 'Check whether the restored cache is of this month'
       id: fresh
       shell: bash
       env:
         MATCHED_KEY: ${{ steps.repository.outputs.cache-matched-key }}
-        MONTH_PREFIX: maven-repo-${{ runner.os }}-${{ steps.month.outputs.month }}-
+        MONTH_PREFIX: maven-repo-${{ steps.month.outputs.month }}-
       run: |
         if [[ "$MATCHED_KEY" == "$MONTH_PREFIX"* ]]; then fresh=false; else fresh=true; fi
         echo "fresh-start=$fresh" >> "$GITHUB_OUTPUT"
