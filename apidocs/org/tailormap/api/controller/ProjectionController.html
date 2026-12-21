@@ -82,12 +82,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">ProjectionController</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Provides the WKT definition of a projection (coordinate reference system) as provided by GeoTools, independent of any
-application, layer or user.
-
-<p><i>Note:</i> this is an AppRestController and not a regular @RestController, which gives us JSON for all responses
-by default for free and also allows us to use the same exception handling as the other controllers. The controller
-does not depend on any application, but it is still useful to have it as an AppRestController for consistency and
-future extensibility.</div>
+application, layer or user.</div>
 </div>
 </section>
 <section class="summary">
@@ -118,10 +113,7 @@ future extensibility.</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.springframework.http.ResponseEntity<wbr>&lt;<a href="../viewer/model/ConfigResponse.html" title="class in org.tailormap.api.viewer.model">ConfigResponse</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getProjectionWKT(java.lang.String)" class="member-name-link">getProjectionWKT</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;code)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the WKT definition of a projection (coordinate reference system) as provided by GeoTools, independent of
-any application, layer or user.</div>
-</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -163,18 +155,6 @@ any application, layer or user.</div>
             produces="application/json")
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity&lt;<a href="../viewer/model/ConfigResponse.html" title="class in org.tailormap.api.viewer.model">ConfigResponse</a>&gt;</span>&nbsp;<span class="element-name">getProjectionWKT</span><wbr><span class="parameters">(@PathVariable
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;code)</span></div>
-<div class="block">Returns the WKT definition of a projection (coordinate reference system) as provided by GeoTools, independent of
-any application, layer or user. It will throw an error if the projection is unknown or can not be formatted as
-WKT.
-
-<p><i>Note:</i> It decodes any code GeoTools knows (also the CRS: and AUTO: authorities); that is fine because
-the result is only a public definition.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>code</code> - the EPSG code of the projection (for example "EPSG:4326")</dd>
-<dt>Returns:</dt>
-<dd>the WKT definition of the projection</dd>
-</dl>
 </div>
 </section>
 </li>
