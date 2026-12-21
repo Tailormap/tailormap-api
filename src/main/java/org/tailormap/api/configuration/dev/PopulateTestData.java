@@ -2347,6 +2347,7 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .serviceId("snapshot-geoserver")
                 .layerName("postgis:observation")
                 .visible(true)))
+        .setComponents(List.of(new Component().type("EDIT").config(new ComponentConfig().enabled(true))))
         .setSettings(new AppSettings()
             .putLayerSettingsItem(
                 "lyr:snapshot-geoserver:postgis:observation",
