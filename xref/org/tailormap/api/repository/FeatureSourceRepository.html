@@ -24,58 +24,73 @@
 <a class="jxr_linenumber" name="L16" href="#L16">16</a>  <strong class="jxr_keyword">import</strong> org.springframework.data.repository.history.RevisionRepository;
 <a class="jxr_linenumber" name="L17" href="#L17">17</a>  <strong class="jxr_keyword">import</strong> org.springframework.data.repository.query.Param;
 <a class="jxr_linenumber" name="L18" href="#L18">18</a>  <strong class="jxr_keyword">import</strong> org.springframework.data.<strong class="jxr_keyword">rest</strong>.core.annotation.RepositoryRestResource;
-<a class="jxr_linenumber" name="L19" href="#L19">19</a>  <strong class="jxr_keyword">import</strong> org.springframework.security.access.prepost.PreAuthorize;
-<a class="jxr_linenumber" name="L20" href="#L20">20</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.persistence.TMFeatureSource;
-<a class="jxr_linenumber" name="L21" href="#L21">21</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.security.annotation.PreAuthorizeAdmin;
-<a class="jxr_linenumber" name="L22" href="#L22">22</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.security.annotation.PreAuthorizeAdminOrAdminStories;
-<a class="jxr_linenumber" name="L23" href="#L23">23</a>  
-<a class="jxr_linenumber" name="L24" href="#L24">24</a>  @PreAuthorizeAdmin
-<a class="jxr_linenumber" name="L25" href="#L25">25</a>  @RepositoryRestResource(
-<a class="jxr_linenumber" name="L26" href="#L26">26</a>      path = <span class="jxr_string">"feature-sources"</span>,
-<a class="jxr_linenumber" name="L27" href="#L27">27</a>      collectionResourceRel = <span class="jxr_string">"feature-sources"</span>,
-<a class="jxr_linenumber" name="L28" href="#L28">28</a>      itemResourceRel = <span class="jxr_string">"feature-source"</span>)
-<a class="jxr_linenumber" name="L29" href="#L29">29</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">interface</strong> <a name="FeatureSourceRepository" href="../../../../org/tailormap/api/repository/FeatureSourceRepository.html#FeatureSourceRepository">FeatureSourceRepository</a>
-<a class="jxr_linenumber" name="L30" href="#L30">30</a>      <strong class="jxr_keyword">extends</strong> JpaRepository&lt;TMFeatureSource, Long&gt;, RevisionRepository&lt;TMFeatureSource, Long, Long&gt; {
-<a class="jxr_linenumber" name="L31" href="#L31">31</a>    TMFeatureSource findByUrl(String url);
-<a class="jxr_linenumber" name="L32" href="#L32">32</a>  
-<a class="jxr_linenumber" name="L33" href="#L33">33</a>    @PreAuthorizeAdminOrAdminStories
-<a class="jxr_linenumber" name="L34" href="#L34">34</a>    @Override
-<a class="jxr_linenumber" name="L35" href="#L35">35</a>    @NonNull Page&lt;TMFeatureSource&gt; findAll(@NonNull Pageable pageable);
-<a class="jxr_linenumber" name="L36" href="#L36">36</a>  
+<a class="jxr_linenumber" name="L19" href="#L19">19</a>  <strong class="jxr_keyword">import</strong> org.springframework.data.<strong class="jxr_keyword">rest</strong>.core.annotation.RestResource;
+<a class="jxr_linenumber" name="L20" href="#L20">20</a>  <strong class="jxr_keyword">import</strong> org.springframework.security.access.prepost.PreAuthorize;
+<a class="jxr_linenumber" name="L21" href="#L21">21</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.persistence.TMFeatureSource;
+<a class="jxr_linenumber" name="L22" href="#L22">22</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.persistence.json.ServiceAuthentication;
+<a class="jxr_linenumber" name="L23" href="#L23">23</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.security.annotation.PreAuthorizeAdmin;
+<a class="jxr_linenumber" name="L24" href="#L24">24</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.security.annotation.PreAuthorizeAdminOrAdminStories;
+<a class="jxr_linenumber" name="L25" href="#L25">25</a>  
+<a class="jxr_linenumber" name="L26" href="#L26">26</a>  @PreAuthorizeAdmin
+<a class="jxr_linenumber" name="L27" href="#L27">27</a>  @RepositoryRestResource(
+<a class="jxr_linenumber" name="L28" href="#L28">28</a>      path = <span class="jxr_string">"feature-sources"</span>,
+<a class="jxr_linenumber" name="L29" href="#L29">29</a>      collectionResourceRel = <span class="jxr_string">"feature-sources"</span>,
+<a class="jxr_linenumber" name="L30" href="#L30">30</a>      itemResourceRel = <span class="jxr_string">"feature-source"</span>)
+<a class="jxr_linenumber" name="L31" href="#L31">31</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">interface</strong> <a name="FeatureSourceRepository" href="../../../../org/tailormap/api/repository/FeatureSourceRepository.html#FeatureSourceRepository">FeatureSourceRepository</a>
+<a class="jxr_linenumber" name="L32" href="#L32">32</a>      <strong class="jxr_keyword">extends</strong> JpaRepository&lt;TMFeatureSource, Long&gt;, RevisionRepository&lt;TMFeatureSource, Long, Long&gt; {
+<a class="jxr_linenumber" name="L33" href="#L33">33</a>    @RestResource(exported = false)
+<a class="jxr_linenumber" name="L34" href="#L34">34</a>    TMFeatureSource findByUrl(String url);
+<a class="jxr_linenumber" name="L35" href="#L35">35</a>  
+<a class="jxr_linenumber" name="L36" href="#L36">36</a>    @PreAuthorizeAdminOrAdminStories
 <a class="jxr_linenumber" name="L37" href="#L37">37</a>    @Override
-<a class="jxr_linenumber" name="L38" href="#L38">38</a>    @PreAuthorize(value = <span class="jxr_string">"permitAll()"</span>)
-<a class="jxr_linenumber" name="L39" href="#L39">39</a>    @NonNull Optional&lt;TMFeatureSource&gt; findById(@NonNull Long id);
-<a class="jxr_linenumber" name="L40" href="#L40">40</a>  
+<a class="jxr_linenumber" name="L38" href="#L38">38</a>    @NonNull Page&lt;TMFeatureSource&gt; findAll(@NonNull Pageable pageable);
+<a class="jxr_linenumber" name="L39" href="#L39">39</a>  
+<a class="jxr_linenumber" name="L40" href="#L40">40</a>    @Override
 <a class="jxr_linenumber" name="L41" href="#L41">41</a>    @PreAuthorize(value = <span class="jxr_string">"permitAll()"</span>)
-<a class="jxr_linenumber" name="L42" href="#L42">42</a>    List&lt;TMFeatureSource&gt; findByLinkedServiceId(String id);
+<a class="jxr_linenumber" name="L42" href="#L42">42</a>    @NonNull Optional&lt;TMFeatureSource&gt; findById(@NonNull Long id);
 <a class="jxr_linenumber" name="L43" href="#L43">43</a>  
-<a class="jxr_linenumber" name="L44" href="#L44">44</a>    @NonNull @PreAuthorize(<span class="jxr_string">"permitAll()"</span>)
-<a class="jxr_linenumber" name="L45" href="#L45">45</a>    @Query(<span class="jxr_string">"from TMFeatureSource fs where id in :ids"</span>)
-<a class="jxr_linenumber" name="L46" href="#L46">46</a>    List&lt;TMFeatureSource&gt; findByIds(@Param(<span class="jxr_string">"ids"</span>) List&lt;Long&gt; ids);
+<a class="jxr_linenumber" name="L44" href="#L44">44</a>    @RestResource(exported = false)
+<a class="jxr_linenumber" name="L45" href="#L45">45</a>    @PreAuthorize(value = <span class="jxr_string">"permitAll()"</span>)
+<a class="jxr_linenumber" name="L46" href="#L46">46</a>    List&lt;TMFeatureSource&gt; findByLinkedServiceId(String id);
 <a class="jxr_linenumber" name="L47" href="#L47">47</a>  
-<a class="jxr_linenumber" name="L48" href="#L48">48</a>    <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L49" href="#L49">49</a>  <em class="jxr_javadoccomment">   * Find multiple feature-sources except some. Example URL:</em>
-<a class="jxr_linenumber" name="L50" href="#L50">50</a>  <em class="jxr_javadoccomment">   * /api/admin/feature-sources/search/getAllExcludingIds?ids=1,2,3</em>
-<a class="jxr_linenumber" name="L51" href="#L51">51</a>  <em class="jxr_javadoccomment">   *</em>
-<a class="jxr_linenumber" name="L52" href="#L52">52</a>  <em class="jxr_javadoccomment">   * &lt;p&gt;No feature sources are returned if ids is an empty list.</em>
-<a class="jxr_linenumber" name="L53" href="#L53">53</a>  <em class="jxr_javadoccomment">   *</em>
-<a class="jxr_linenumber" name="L54" href="#L54">54</a>  <em class="jxr_javadoccomment">   * @param ids The ids not to include</em>
-<a class="jxr_linenumber" name="L55" href="#L55">55</a>  <em class="jxr_javadoccomment">   * @return All feature sources except those matching the ids</em>
-<a class="jxr_linenumber" name="L56" href="#L56">56</a>  <em class="jxr_javadoccomment">   */</em>
-<a class="jxr_linenumber" name="L57" href="#L57">57</a>    @NonNull @PreAuthorize(<span class="jxr_string">"permitAll()"</span>)
-<a class="jxr_linenumber" name="L58" href="#L58">58</a>    @Query(<span class="jxr_string">"from TMFeatureSource fs where id not in :ids"</span>)
-<a class="jxr_linenumber" name="L59" href="#L59">59</a>    List&lt;TMFeatureSource&gt; getAllExcludingIds(@Param(<span class="jxr_string">"ids"</span>) List&lt;Long&gt; ids);
-<a class="jxr_linenumber" name="L60" href="#L60">60</a>  
-<a class="jxr_linenumber" name="L61" href="#L61">61</a>    <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L62" href="#L62">62</a>  <em class="jxr_javadoccomment">   * Find a feature-source by title. This is a non-deterministic operation since the title is not unique. Useful for</em>
-<a class="jxr_linenumber" name="L63" href="#L63">63</a>  <em class="jxr_javadoccomment">   * testing.</em>
-<a class="jxr_linenumber" name="L64" href="#L64">64</a>  <em class="jxr_javadoccomment">   *</em>
-<a class="jxr_linenumber" name="L65" href="#L65">65</a>  <em class="jxr_javadoccomment">   * @param title The title of the feature-source</em>
-<a class="jxr_linenumber" name="L66" href="#L66">66</a>  <em class="jxr_javadoccomment">   * @return The feature-source</em>
-<a class="jxr_linenumber" name="L67" href="#L67">67</a>  <em class="jxr_javadoccomment">   */</em>
-<a class="jxr_linenumber" name="L68" href="#L68">68</a>    @PreAuthorize(value = <span class="jxr_string">"permitAll()"</span>)
-<a class="jxr_linenumber" name="L69" href="#L69">69</a>    Optional&lt;TMFeatureSource&gt; getByTitle(String title);
-<a class="jxr_linenumber" name="L70" href="#L70">70</a>  }
+<a class="jxr_linenumber" name="L48" href="#L48">48</a>    @RestResource(exported = false)
+<a class="jxr_linenumber" name="L49" href="#L49">49</a>    @NonNull @PreAuthorize(<span class="jxr_string">"permitAll()"</span>)
+<a class="jxr_linenumber" name="L50" href="#L50">50</a>    @Query(<span class="jxr_string">"from TMFeatureSource fs where id in :ids"</span>)
+<a class="jxr_linenumber" name="L51" href="#L51">51</a>    List&lt;TMFeatureSource&gt; findByIds(@Param(<span class="jxr_string">"ids"</span>) List&lt;Long&gt; ids);
+<a class="jxr_linenumber" name="L52" href="#L52">52</a>  
+<a class="jxr_linenumber" name="L53" href="#L53">53</a>    <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L54" href="#L54">54</a>  <em class="jxr_javadoccomment">   * Find multiple feature-sources except some. Example URL:</em>
+<a class="jxr_linenumber" name="L55" href="#L55">55</a>  <em class="jxr_javadoccomment">   * /api/admin/feature-sources/search/getAllExcludingIds?ids=1,2,3</em>
+<a class="jxr_linenumber" name="L56" href="#L56">56</a>  <em class="jxr_javadoccomment">   *</em>
+<a class="jxr_linenumber" name="L57" href="#L57">57</a>  <em class="jxr_javadoccomment">   * &lt;p&gt;No feature sources are returned if ids is an empty list.</em>
+<a class="jxr_linenumber" name="L58" href="#L58">58</a>  <em class="jxr_javadoccomment">   *</em>
+<a class="jxr_linenumber" name="L59" href="#L59">59</a>  <em class="jxr_javadoccomment">   * @param ids The ids not to include</em>
+<a class="jxr_linenumber" name="L60" href="#L60">60</a>  <em class="jxr_javadoccomment">   * @return All feature sources except those matching the ids</em>
+<a class="jxr_linenumber" name="L61" href="#L61">61</a>  <em class="jxr_javadoccomment">   */</em>
+<a class="jxr_linenumber" name="L62" href="#L62">62</a>    @RestResource(exported = false)
+<a class="jxr_linenumber" name="L63" href="#L63">63</a>    @NonNull @PreAuthorize(<span class="jxr_string">"permitAll()"</span>)
+<a class="jxr_linenumber" name="L64" href="#L64">64</a>    @Query(<span class="jxr_string">"from TMFeatureSource fs where id not in :ids"</span>)
+<a class="jxr_linenumber" name="L65" href="#L65">65</a>    List&lt;TMFeatureSource&gt; getAllExcludingIds(@Param(<span class="jxr_string">"ids"</span>) List&lt;Long&gt; ids);
+<a class="jxr_linenumber" name="L66" href="#L66">66</a>  
+<a class="jxr_linenumber" name="L67" href="#L67">67</a>    <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L68" href="#L68">68</a>  <em class="jxr_javadoccomment">   * Find a feature-source by title. This is a non-deterministic operation since the title is not unique. Useful for</em>
+<a class="jxr_linenumber" name="L69" href="#L69">69</a>  <em class="jxr_javadoccomment">   * testing.</em>
+<a class="jxr_linenumber" name="L70" href="#L70">70</a>  <em class="jxr_javadoccomment">   *</em>
+<a class="jxr_linenumber" name="L71" href="#L71">71</a>  <em class="jxr_javadoccomment">   * @param title The title of the feature-source</em>
+<a class="jxr_linenumber" name="L72" href="#L72">72</a>  <em class="jxr_javadoccomment">   * @return The feature-source</em>
+<a class="jxr_linenumber" name="L73" href="#L73">73</a>  <em class="jxr_javadoccomment">   */</em>
+<a class="jxr_linenumber" name="L74" href="#L74">74</a>    @RestResource(exported = false)
+<a class="jxr_linenumber" name="L75" href="#L75">75</a>    @PreAuthorize(value = <span class="jxr_string">"permitAll()"</span>)
+<a class="jxr_linenumber" name="L76" href="#L76">76</a>    Optional&lt;TMFeatureSource&gt; getByTitle(String title);
+<a class="jxr_linenumber" name="L77" href="#L77">77</a>  
+<a class="jxr_linenumber" name="L78" href="#L78">78</a>    <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L79" href="#L79">79</a>  <em class="jxr_javadoccomment">   * The stored authentication, for {@link org.tailormap.api.repository.events.ServiceAuthenticationEventHandler} to</em>
+<a class="jxr_linenumber" name="L80" href="#L80">80</a>  <em class="jxr_javadoccomment">   * keep it on update. Not exported, so Spring Data REST doesn't return it.</em>
+<a class="jxr_linenumber" name="L81" href="#L81">81</a>  <em class="jxr_javadoccomment">   */</em>
+<a class="jxr_linenumber" name="L82" href="#L82">82</a>    @RestResource(exported = false)
+<a class="jxr_linenumber" name="L83" href="#L83">83</a>    @Query(<span class="jxr_string">"select fs.authentication from TMFeatureSource fs where fs.id = :id"</span>)
+<a class="jxr_linenumber" name="L84" href="#L84">84</a>    Optional&lt;ServiceAuthentication&gt; findAuthenticationById(@Param(<span class="jxr_string">"id"</span>) Long id);
+<a class="jxr_linenumber" name="L85" href="#L85">85</a>  }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>

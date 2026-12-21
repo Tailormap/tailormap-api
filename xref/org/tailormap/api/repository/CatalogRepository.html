@@ -21,27 +21,31 @@
 <a class="jxr_linenumber" name="L13" href="#L13">13</a>  <strong class="jxr_keyword">import</strong> org.springframework.data.jpa.repository.Query;
 <a class="jxr_linenumber" name="L14" href="#L14">14</a>  <strong class="jxr_keyword">import</strong> org.springframework.data.repository.history.RevisionRepository;
 <a class="jxr_linenumber" name="L15" href="#L15">15</a>  <strong class="jxr_keyword">import</strong> org.springframework.data.repository.query.Param;
-<a class="jxr_linenumber" name="L16" href="#L16">16</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.persistence.Catalog;
-<a class="jxr_linenumber" name="L17" href="#L17">17</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.security.annotation.PreAuthorizeAdmin;
-<a class="jxr_linenumber" name="L18" href="#L18">18</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.security.annotation.PreAuthorizeAdminOrAdminStories;
-<a class="jxr_linenumber" name="L19" href="#L19">19</a>  
-<a class="jxr_linenumber" name="L20" href="#L20">20</a>  @PreAuthorizeAdmin
-<a class="jxr_linenumber" name="L21" href="#L21">21</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">interface</strong> <a name="CatalogRepository" href="../../../../org/tailormap/api/repository/CatalogRepository.html#CatalogRepository">CatalogRepository</a> <strong class="jxr_keyword">extends</strong> JpaRepository&lt;Catalog, String&gt;, RevisionRepository&lt;Catalog, String, Long&gt; {
-<a class="jxr_linenumber" name="L22" href="#L22">22</a>    @PreAuthorizeAdminOrAdminStories
-<a class="jxr_linenumber" name="L23" href="#L23">23</a>    @Override
-<a class="jxr_linenumber" name="L24" href="#L24">24</a>    @NonNull Optional&lt;Catalog&gt; findById(@NonNull String id);
-<a class="jxr_linenumber" name="L25" href="#L25">25</a>  
-<a class="jxr_linenumber" name="L26" href="#L26">26</a>    <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L27" href="#L27">27</a>  <em class="jxr_javadoccomment">   * Find a catalog by id with a pessimistic write lock. This will prevent other transactions from modifying the</em>
-<a class="jxr_linenumber" name="L28" href="#L28">28</a>  <em class="jxr_javadoccomment">   * catalog until the current transaction is complete.</em>
-<a class="jxr_linenumber" name="L29" href="#L29">29</a>  <em class="jxr_javadoccomment">   *</em>
-<a class="jxr_linenumber" name="L30" href="#L30">30</a>  <em class="jxr_javadoccomment">   * @param id the id of the catalog</em>
-<a class="jxr_linenumber" name="L31" href="#L31">31</a>  <em class="jxr_javadoccomment">   * @return an Optional containing the catalog if found, or empty if not found</em>
-<a class="jxr_linenumber" name="L32" href="#L32">32</a>  <em class="jxr_javadoccomment">   */</em>
-<a class="jxr_linenumber" name="L33" href="#L33">33</a>    @Query(<span class="jxr_string">"SELECT c FROM Catalog c WHERE c.id = :id"</span>)
-<a class="jxr_linenumber" name="L34" href="#L34">34</a>    @Lock(LockModeType.PESSIMISTIC_WRITE)
-<a class="jxr_linenumber" name="L35" href="#L35">35</a>    Optional&lt;Catalog&gt; findByIdWithLock(@Param(<span class="jxr_string">"id"</span>) String id);
-<a class="jxr_linenumber" name="L36" href="#L36">36</a>  }
+<a class="jxr_linenumber" name="L16" href="#L16">16</a>  <strong class="jxr_keyword">import</strong> org.springframework.data.<strong class="jxr_keyword">rest</strong>.core.annotation.RepositoryRestResource;
+<a class="jxr_linenumber" name="L17" href="#L17">17</a>  <strong class="jxr_keyword">import</strong> org.springframework.data.<strong class="jxr_keyword">rest</strong>.core.annotation.RestResource;
+<a class="jxr_linenumber" name="L18" href="#L18">18</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.persistence.Catalog;
+<a class="jxr_linenumber" name="L19" href="#L19">19</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.security.annotation.PreAuthorizeAdmin;
+<a class="jxr_linenumber" name="L20" href="#L20">20</a>  <strong class="jxr_keyword">import</strong> org.tailormap.api.security.annotation.PreAuthorizeAdminOrAdminStories;
+<a class="jxr_linenumber" name="L21" href="#L21">21</a>  
+<a class="jxr_linenumber" name="L22" href="#L22">22</a>  @PreAuthorizeAdmin
+<a class="jxr_linenumber" name="L23" href="#L23">23</a>  @RepositoryRestResource
+<a class="jxr_linenumber" name="L24" href="#L24">24</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">interface</strong> <a name="CatalogRepository" href="../../../../org/tailormap/api/repository/CatalogRepository.html#CatalogRepository">CatalogRepository</a> <strong class="jxr_keyword">extends</strong> JpaRepository&lt;Catalog, String&gt;, RevisionRepository&lt;Catalog, String, Long&gt; {
+<a class="jxr_linenumber" name="L25" href="#L25">25</a>    @PreAuthorizeAdminOrAdminStories
+<a class="jxr_linenumber" name="L26" href="#L26">26</a>    @Override
+<a class="jxr_linenumber" name="L27" href="#L27">27</a>    @NonNull Optional&lt;Catalog&gt; findById(@NonNull String id);
+<a class="jxr_linenumber" name="L28" href="#L28">28</a>  
+<a class="jxr_linenumber" name="L29" href="#L29">29</a>    <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L30" href="#L30">30</a>  <em class="jxr_javadoccomment">   * Find a catalog by id with a pessimistic write lock. This will prevent other transactions from modifying the</em>
+<a class="jxr_linenumber" name="L31" href="#L31">31</a>  <em class="jxr_javadoccomment">   * catalog until the current transaction is complete.</em>
+<a class="jxr_linenumber" name="L32" href="#L32">32</a>  <em class="jxr_javadoccomment">   *</em>
+<a class="jxr_linenumber" name="L33" href="#L33">33</a>  <em class="jxr_javadoccomment">   * @param id the id of the catalog</em>
+<a class="jxr_linenumber" name="L34" href="#L34">34</a>  <em class="jxr_javadoccomment">   * @return an Optional containing the catalog if found, or empty if not found</em>
+<a class="jxr_linenumber" name="L35" href="#L35">35</a>  <em class="jxr_javadoccomment">   */</em>
+<a class="jxr_linenumber" name="L36" href="#L36">36</a>    @RestResource(exported = false)
+<a class="jxr_linenumber" name="L37" href="#L37">37</a>    @Query(<span class="jxr_string">"SELECT c FROM Catalog c WHERE c.id = :id"</span>)
+<a class="jxr_linenumber" name="L38" href="#L38">38</a>    @Lock(LockModeType.PESSIMISTIC_WRITE)
+<a class="jxr_linenumber" name="L39" href="#L39">39</a>    Optional&lt;Catalog&gt; findByIdWithLock(@Param(<span class="jxr_string">"id"</span>) String id);
+<a class="jxr_linenumber" name="L40" href="#L40">40</a>  }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>

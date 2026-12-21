@@ -2251,6 +2251,16 @@ default PasswordEncoder (bcrypt).</div>
 <dd>
 <div class="block">get all uploads with the given ids, including their content, e.g. for downloading as a zip.</div>
 </dd>
+<dt><a href="org/tailormap/api/repository/FeatureSourceRepository.html#findAuthenticationById(java.lang.Long)" class="member-name-link">findAuthenticationById(Long)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/FeatureSourceRepository.html" title="interface in org.tailormap.api.repository">FeatureSourceRepository</a></dt>
+<dd>
+<div class="block">The stored authentication, for <a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html" title="class in org.tailormap.api.repository.events"><code>ServiceAuthenticationEventHandler</code></a> to
+keep it on update.</div>
+</dd>
+<dt><a href="org/tailormap/api/repository/GeoServiceRepository.html#findAuthenticationById(java.lang.String)" class="member-name-link">findAuthenticationById(String)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/GeoServiceRepository.html" title="interface in org.tailormap.api.repository">GeoServiceRepository</a></dt>
+<dd>
+<div class="block">The stored authentication, for <a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html" title="class in org.tailormap.api.repository.events"><code>ServiceAuthenticationEventHandler</code></a> to
+keep it on update.</div>
+</dd>
 <dt><a href="org/tailormap/api/repository/UploadRepository.html#findByCategory(org.tailormap.api.persistence.UploadCategory)" class="member-name-link">findByCategory(UploadCategory)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/UploadRepository.html" title="interface in org.tailormap.api.repository">UploadRepository</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/UserRepository.html#findByEmail(java.lang.String)" class="member-name-link">findByEmail(String)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/UserRepository.html" title="interface in org.tailormap.api.repository">UserRepository</a></dt>
@@ -8243,7 +8253,7 @@ Actuator configprops endpoint, which can include passwords and other confidentia
 <div class="block">Passwords are never returned to the client (see <a href="org/tailormap/api/security/ServiceAuthenticationMixin.html" title="class in org.tailormap.api.security"><code>ServiceAuthenticationMixin</code></a>), so a
 client can't send the current password back on update.</div>
 </dd>
-<dt><a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html#%3Cinit%3E(org.springframework.jdbc.core.JdbcTemplate)" class="member-name-link">ServiceAuthenticationEventHandler(JdbcTemplate)</a> - Constructor for class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html" title="class in org.tailormap.api.repository.events">ServiceAuthenticationEventHandler</a></dt>
+<dt><a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html#%3Cinit%3E(org.tailormap.api.repository.GeoServiceRepository,org.tailormap.api.repository.FeatureSourceRepository)" class="member-name-link">ServiceAuthenticationEventHandler(GeoServiceRepository, FeatureSourceRepository)</a> - Constructor for class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ServiceAuthenticationEventHandler.html" title="class in org.tailormap.api.repository.events">ServiceAuthenticationEventHandler</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/security/ServiceAuthenticationMixin.html" class="type-name-link" title="class in org.tailormap.api.security">ServiceAuthenticationMixin</a> - Class in <a href="org/tailormap/api/security/package-summary.html">org.tailormap.api.security</a></dt>
 <dd>
