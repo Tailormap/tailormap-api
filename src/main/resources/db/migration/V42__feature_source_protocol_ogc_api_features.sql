@@ -5,4 +5,4 @@ alter table history.feature_source_revisions
 
 alter table history.feature_source_revisions
     add constraint feature_source_revisions_protocol_check
-        check (protocol in ('WFS', 'JDBC', 'OGCAPIFEATURES'));
+        check (protocol in ('WFS', 'JDBC', 'OGC_API_FEATURES'));

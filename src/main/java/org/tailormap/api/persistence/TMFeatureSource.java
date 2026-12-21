@@ -52,7 +52,7 @@ public class TMFeatureSource extends AuditMetadata {
      * OGC API - Features. The URL is the landing page. The viewer reads the service from the browser, so the
      * backend loads no capabilities or feature types.
      */
-    OGCAPIFEATURES("ogcapifeatures");
+    OGC_API_FEATURES("ogc_api_features");
 
     private final String value;
 

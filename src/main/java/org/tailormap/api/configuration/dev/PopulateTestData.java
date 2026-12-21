@@ -651,7 +651,7 @@ public class PopulateTestData {
         // Layers linked to the same-named collections of the global OGC API - Features service. GeoServer also
         // applies the viewer's attribute filters (CQL_FILTER) to the map.
         new GeoService()
-            .setId("snapshot-geoserver-ogcapifeatures")
+            .setId("snapshot-geoserver-ogc-api-features")
             .setProtocol(WMS)
             .setTitle("Test GeoServer (OGC API - Features)")
             .setUrl("https://snapshot.tailormap.nl/geoserver/wms")
@@ -661,7 +661,7 @@ public class PopulateTestData {
         // Same WMS as "pdok-rws-nwbwegen", linked to the PDOK OGC API - Features collections. MapServer doesn't
         // filter the map.
         new GeoService()
-            .setId("pdok-nwbwegen-ogcapifeatures")
+            .setId("pdok-nwbwegen-ogc-api-features")
             .setProtocol(WMS)
             .setUrl("https://service.pdok.nl/rws/nwbwegen/wms/v1_0?service=WMS")
             .setAuthorizationRules(ruleAnonymousRead)
@@ -932,17 +932,17 @@ public class PopulateTestData {
 
     // Not in featureSources: they have no feature types to load or configure
     TMFeatureSource geoServerOgcApiFeatures = new TMFeatureSource()
-        .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
+        .setProtocol(TMFeatureSource.Protocol.OGC_API_FEATURES)
         .setUrl("https://snapshot.tailormap.nl/geoserver/ogc/features/v1")
         .setTitle("Test GeoServer (OGC API - Features)");
     featureSourceRepository.save(geoServerOgcApiFeatures);
     TMFeatureSource nwbWegenOgcApiFeatures = new TMFeatureSource()
-        .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
+        .setProtocol(TMFeatureSource.Protocol.OGC_API_FEATURES)
         .setUrl("https://api.pdok.nl/rws/nationaal-wegenbestand-wegen/ogc/v1")
         .setTitle("PDOK RWS Nationaal Wegenbestand (OGC API - Features)");
     featureSourceRepository.save(nwbWegenOgcApiFeatures);
     CatalogNode ogcApiFeaturesFeatureSourceCatalogNode = new CatalogNode()
-        .id("ogcapifeatures_feature_sources")
+        .id("ogc_api_features_feature_sources")
         .title("OGC API - Features feature sources")
         .addItemsItem(new TailormapObjectRef()
             .kind(TailormapObjectRef.KindEnum.FEATURE_SOURCE)
@@ -955,11 +955,11 @@ public class PopulateTestData {
 
     // The collection ids are the same as the WMS layer names
     Map.of(
-            "snapshot-geoserver-ogcapifeatures",
+            "snapshot-geoserver-ogc-api-features",
             Map.entry(
                 geoServerOgcApiFeatures,
                 List.of("postgis:begroeidterreindeel", "postgis:kadastraal_perceel")),
-            "pdok-nwbwegen-ogcapifeatures",
+            "pdok-nwbwegen-ogc-api-features",
             Map.entry(nwbWegenOgcApiFeatures, List.of("wegvakken")))
         .forEach((serviceId, featureSourceAndLayers) -> geoServiceRepository
             .findById(serviceId)
@@ -1545,7 +1545,7 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .root(true)
                 .title("Layers")
                 .childrenIds(List.of(
-                    "lvl:wfs", "lvl:ogcapifeatures", "lvl:jdbc", "lvl:proxied", "lvl:archeo")))
+                    "lvl:wfs", "lvl:ogc-api-features", "lvl:jdbc", "lvl:proxied", "lvl:archeo")))
             // WFS feature sources for testing paging, counting and sorting
             .addLayerNodesItem(new AppTreeLevelNode()
                 .objectType("AppTreeLevelNode")
@@ -1604,30 +1604,30 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .visible(false))
             .addLayerNodesItem(new AppTreeLevelNode()
                 .objectType("AppTreeLevelNode")
-                .id("lvl:ogcapifeatures")
+                .id("lvl:ogc-api-features")
                 .title("OGC API - Features")
                 .description(
                     "Layers with an OGC API - Features feature source, read directly by the viewer.")
                 .childrenIds(List.of(
-                    "lyr:snapshot-geoserver-ogcapifeatures:postgis:begroeidterreindeel",
-                    "lyr:snapshot-geoserver-ogcapifeatures:postgis:kadastraal_perceel",
-                    "lyr:pdok-nwbwegen-ogcapifeatures:wegvakken")))
+                    "lyr:snapshot-geoserver-ogc-api-features:postgis:begroeidterreindeel",
+                    "lyr:snapshot-geoserver-ogc-api-features:postgis:kadastraal_perceel",
+                    "lyr:pdok-nwbwegen-ogc-api-features:wegvakken")))
             .addLayerNodesItem(new AppTreeLayerNode()
                 .objectType("AppTreeLayerNode")
-                .id("lyr:snapshot-geoserver-ogcapifeatures:postgis:begroeidterreindeel")
-                .serviceId("snapshot-geoserver-ogcapifeatures")
+                .id("lyr:snapshot-geoserver-ogc-api-features:postgis:begroeidterreindeel")
+                .serviceId("snapshot-geoserver-ogc-api-features")
                 .layerName("postgis:begroeidterreindeel")
                 .visible(false))
             .addLayerNodesItem(new AppTreeLayerNode()
                 .objectType("AppTreeLayerNode")
-                .id("lyr:snapshot-geoserver-ogcapifeatures:postgis:kadastraal_perceel")
-                .serviceId("snapshot-geoserver-ogcapifeatures")
+                .id("lyr:snapshot-geoserver-ogc-api-features:postgis:kadastraal_perceel")
+                .serviceId("snapshot-geoserver-ogc-api-features")
                 .layerName("postgis:kadastraal_perceel")
                 .visible(false))
             .addLayerNodesItem(new AppTreeLayerNode()
                 .objectType("AppTreeLayerNode")
-                .id("lyr:pdok-nwbwegen-ogcapifeatures:wegvakken")
-                .serviceId("pdok-nwbwegen-ogcapifeatures")
+                .id("lyr:pdok-nwbwegen-ogc-api-features:wegvakken")
+                .serviceId("pdok-nwbwegen-ogc-api-features")
                 .layerName("wegvakken")
                 .visible(false))
             // JDBC feature sources for testing the different spatial databases

@@ -303,8 +303,8 @@ class ViewerControllerIntegrationTest {
   void should_return_ogc_api_features_collection_for_layer() throws Exception {
     final String path = apiBasePath + "/app/default/map";
     final String layerPath =
-        "$.appLayers[?(@.id == 'lyr:snapshot-geoserver-ogcapifeatures:postgis:begroeidterreindeel')]";
-    final String nwbLayerPath = "$.appLayers[?(@.id == 'lyr:pdok-nwbwegen-ogcapifeatures:wegvakken')]";
+        "$.appLayers[?(@.id == 'lyr:snapshot-geoserver-ogc-api-features:postgis:begroeidterreindeel')]";
+    final String nwbLayerPath = "$.appLayers[?(@.id == 'lyr:pdok-nwbwegen-ogc-api-features:wegvakken')]";
     mockMvc.perform(get(path).accept(MediaType.APPLICATION_JSON).with(setServletPath(path)))
         .andExpect(status().isOk())
         // Linked by the default layer settings of the service: the collection id is the layer name

@@ -184,7 +184,7 @@ class FeatureSourceAdminControllerIntegrationTest {
             .contentType(MediaType.APPLICATION_JSON)
             .content(json(Map.of(
                 "title", "OGC API - Features",
-                "protocol", "OGCAPIFEATURES",
+                "protocol", "OGC_API_FEATURES",
                 "url", "https://ogc-api.invalid/features/v1/?f=json"))))
         .andExpect(status().isCreated())
         .andReturn();
@@ -197,7 +197,7 @@ class FeatureSourceAdminControllerIntegrationTest {
 
     mockMvc.perform(get(selfLink).accept(MediaType.APPLICATION_JSON))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.protocol").value("OGCAPIFEATURES"))
+        .andExpect(jsonPath("$.protocol").value("OGC_API_FEATURES"))
         .andExpect(jsonPath("$.url").value("https://ogc-api.invalid/features/v1"))
         .andExpect(jsonPath("$.allFeatureTypes").isEmpty());
   }

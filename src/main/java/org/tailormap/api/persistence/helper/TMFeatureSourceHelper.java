@@ -65,7 +65,7 @@ public class TMFeatureSourceHelper implements CapabilitiesLoadingProgressReporti
     switch (featureSource.getProtocol()) {
       case WFS -> new WFSFeatureSourceHelper().loadCapabilities(featureSource, timeout, this, event);
       case JDBC -> new JDBCFeatureSourceHelper().loadCapabilities(featureSource, timeout, this, event);
-      case OGCAPIFEATURES -> {
+      case OGC_API_FEATURES -> {
         // Nothing to load: the viewer reads the service directly
       }
       default -> throw new UnsupportedOperationException("Unsupported protocol: " + featureSource.getProtocol());
@@ -81,7 +81,7 @@ public class TMFeatureSourceHelper implements CapabilitiesLoadingProgressReporti
       throws IOException, IllegalArgumentException {
     switch (featureSource.getProtocol()) {
       case WFS -> validateUrl(featureSource);
-      case OGCAPIFEATURES -> {
+      case OGC_API_FEATURES -> {
         validateUrl(featureSource);
         featureSource.setUrl(normalizeLandingPageUrl(featureSource.getUrl()));
       }

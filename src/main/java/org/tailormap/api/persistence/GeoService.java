@@ -455,7 +455,7 @@ public class GeoService extends AuditMetadata {
    * global collection ids keep the prefix, like the global WMS layer names.
    *
    * @return the collection, or {@code null} if the layer isn't linked to a feature source with protocol
-   *     {@link TMFeatureSource.Protocol#OGCAPIFEATURES}
+   *     {@link TMFeatureSource.Protocol#OGC_API_FEATURES}
    */
   public @Nullable OgcApiFeaturesCollection findOgcApiFeaturesCollectionForLayer(
       GeoServiceLayer layer, FeatureSourceRepository featureSourceRepository) {
@@ -465,7 +465,7 @@ public class GeoService extends AuditMetadata {
     }
     return featureSourceRepository
         .findById(ref.featureSourceId())
-        .filter(fs -> fs.getProtocol() == TMFeatureSource.Protocol.OGCAPIFEATURES)
+        .filter(fs -> fs.getProtocol() == TMFeatureSource.Protocol.OGC_API_FEATURES)
         .map(fs -> new OgcApiFeaturesCollection(fs, ref.featureTypeName()))
         .orElse(null);
   }

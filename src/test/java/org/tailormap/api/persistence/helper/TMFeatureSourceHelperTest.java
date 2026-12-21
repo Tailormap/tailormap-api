@@ -71,7 +71,7 @@ class TMFeatureSourceHelperTest {
   @Test
   void should_throw_exception_for_invalid_ogc_api_features_url() {
     TMFeatureSource featureSource = new TMFeatureSource()
-        .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
+        .setProtocol(TMFeatureSource.Protocol.OGC_API_FEATURES)
         .setUrl("ftp://example.com/ogc/v1");
     assertThrows(IllegalArgumentException.class, () -> tmFeatureSourceHelper.createFeatureSource(featureSource));
   }
@@ -79,7 +79,7 @@ class TMFeatureSourceHelperTest {
   @Test
   void should_throw_exception_for_syntactically_invalid_ogc_api_features_url() {
     TMFeatureSource featureSource = new TMFeatureSource()
-        .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
+        .setProtocol(TMFeatureSource.Protocol.OGC_API_FEATURES)
         .setUrl("https://example.com/ogc v1");
     assertThrows(IllegalArgumentException.class, () -> tmFeatureSourceHelper.createFeatureSource(featureSource));
   }
@@ -88,7 +88,7 @@ class TMFeatureSourceHelperTest {
   void should_create_ogc_api_features_source_without_reading_the_service() throws Exception {
     // The host doesn't exist: loading anything from it would fail
     TMFeatureSource featureSource = new TMFeatureSource()
-        .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
+        .setProtocol(TMFeatureSource.Protocol.OGC_API_FEATURES)
         .setUrl("https://ogc-api.invalid/features/v1/?f=json");
 
     tmFeatureSourceHelper.createFeatureSource(featureSource);

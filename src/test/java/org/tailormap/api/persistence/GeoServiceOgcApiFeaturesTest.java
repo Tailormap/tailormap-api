@@ -26,7 +26,7 @@ class GeoServiceOgcApiFeaturesTest {
   private static final long WFS_SOURCE_ID = 2L;
 
   private final TMFeatureSource ogcApiSource = new TMFeatureSource()
-      .setProtocol(TMFeatureSource.Protocol.OGCAPIFEATURES)
+      .setProtocol(TMFeatureSource.Protocol.OGC_API_FEATURES)
       .setUrl("https://example.com/ogc/v1");
   private final GeoServiceLayer layer = new GeoServiceLayer().name("Gemeentegebied");
   private FeatureSourceRepository featureSourceRepository;
