@@ -148,6 +148,8 @@ public class PopulateTestData {
   private final FeatureSourceFactoryHelper featureSourceFactoryHelper;
   private final UploadRepository uploadRepository;
   private final PageRepository pageRepository;
+  // Inserts the test drawing, see DrawingService
+  @SuppressWarnings("PMD.NoJdbcForConfigurationDatabase")
   private final JdbcClient jdbcClient;
 
   @Value("${spatial.dbs.connect:false}")
@@ -194,6 +196,7 @@ public class PopulateTestData {
   private static final String GEMEENTE_FEATURE_TYPE_NAME = "bestuurlijkegebieden:Gemeentegebied";
   private static final String NWB_WEGVAKKEN_FEATURE_TYPE_NAME = "nwbwegen:wegvakken";
 
+  @SuppressWarnings("PMD.NoJdbcForConfigurationDatabase")
   public PopulateTestData(
       ApplicationContext appContext,
       UserRepository userRepository,
