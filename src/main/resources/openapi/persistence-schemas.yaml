@@ -283,6 +283,11 @@ components:
           type: array
           items:
             $ref: './common-schemas.yaml#/components/schemas/CombinationList'
+        newFeatureGeometryType:
+          description: 'Geometry type for new features when the type of the default geometry attribute is the generic
+            `geometry` type. When not set, the viewer allows drawing any geometry type. Only point, linestring and
+            polygon are used. Ignored when the default geometry attribute has another type.'
+          $ref: '#/components/schemas/TMGeometryType'
 
     FeatureTypeTemplate:
       type: object
