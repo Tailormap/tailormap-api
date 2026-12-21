@@ -35,7 +35,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import org.tailormap.api.admin.model.CrsInfo;
 import org.tailormap.api.persistence.json.Bounds;
 
 /**
@@ -92,6 +96,16 @@ public class CoordinateReferenceSystemCatalog {
       @Nullable String unit,
       @Nullable String areaOfUse,
       @Nullable Bounds bounds) {
+    public CrsInfo toCrsInfo() {
+      return new CrsInfo()
+          .code(code)
+          .name(name)
+          .type(CrsInfo.TypeEnum.fromValue(type.getValue()))
+          .unit(unit)
+          .areaOfUse(areaOfUse)
+          .bounds(bounds);
+    }
+
     private boolean matches(String lowerCaseFilter) {
       return code.toLowerCase(Locale.ROOT).contains(lowerCaseFilter)
           || name.toLowerCase(Locale.ROOT).contains(lowerCaseFilter);
@@ -102,6 +116,14 @@ public class CoordinateReferenceSystemCatalog {
   public static class CatalogUnavailableException extends Exception {
     public CatalogUnavailableException(String message, @Nullable Throwable cause) {
       super(message, cause);
+    }
+
+    /** Returns a 503 response that asks the client to retry, for when a request needs the catalogue. */
+    public ResponseStatusException toResponseStatusException() {
+      logger.warn("{}", getMessage());
+      ResponseStatusException ex = new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, getMessage());
+      ex.getHeaders().set(HttpHeaders.RETRY_AFTER, "10");
+      return ex;
     }
   }
 
