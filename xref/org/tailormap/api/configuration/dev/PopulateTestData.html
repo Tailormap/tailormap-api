@@ -2383,7 +2383,7 @@
 <a class="jxr_linenumber" name="L2375" href="#L2375">2375</a>     configurationRepository.save(config);
 <a class="jxr_linenumber" name="L2376" href="#L2376">2376</a> 
 <a class="jxr_linenumber" name="L2377" href="#L2377">2377</a>     config = configurationRepository
-<a class="jxr_linenumber" name="L2378" href="#L2378">2378</a>         .findByKey(<span class="jxr_string">"selected-coordinate-reference-systems"</span>)
+<a class="jxr_linenumber" name="L2378" href="#L2378">2378</a>         .findByKey(Configuration.SELECTED_COORDINATE_REFERENCE_SYSTEMS)
 <a class="jxr_linenumber" name="L2379" href="#L2379">2379</a>         .orElse(<strong class="jxr_keyword">new</strong> Configuration());
 <a class="jxr_linenumber" name="L2380" href="#L2380">2380</a>     config.setAvailableForViewer(<strong class="jxr_keyword">true</strong>);
 <a class="jxr_linenumber" name="L2381" href="#L2381">2381</a>     config.setValue(<strong class="jxr_keyword">null</strong>);

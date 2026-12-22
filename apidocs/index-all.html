@@ -1063,6 +1063,10 @@ RepositoryConstraintViolationException gets converted to JSON.</div>
 </dd>
 <dt><a href="org/tailormap/api/controller/ConfigurationController.html#%3Cinit%3E(org.tailormap.api.repository.ConfigurationRepository)" class="member-name-link">ConfigurationController(ConfigurationRepository)</a> - Constructor for class org.tailormap.api.controller.<a href="org/tailormap/api/controller/ConfigurationController.html" title="class in org.tailormap.api.controller">ConfigurationController</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html" class="type-name-link" title="class in org.tailormap.api.repository.events">ConfigurationEventHandler</a> - Class in <a href="org/tailormap/api/repository/events/package-summary.html">org.tailormap.api.repository.events</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html#%3Cinit%3E(org.tailormap.api.geotools.CoordinateReferenceSystemCatalog,tools.jackson.databind.json.JsonMapper)" class="member-name-link">ConfigurationEventHandler(CoordinateReferenceSystemCatalog, JsonMapper)</a> - Constructor for class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html" title="class in org.tailormap.api.repository.events">ConfigurationEventHandler</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/ConfigurationRepository.html" class="type-name-link" title="interface in org.tailormap.api.repository">ConfigurationRepository</a> - Interface in <a href="org/tailormap/api/repository/package-summary.html">org.tailormap.api.repository</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/util/HttpProxyUtil.html#configureProxyRequestBuilderForUri(java.net.http.HttpRequest.Builder,java.net.URI,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">configureProxyRequestBuilderForUri(HttpRequest.Builder, URI, HttpServletRequest)</a> - Static method in class org.tailormap.api.util.<a href="org/tailormap/api/util/HttpProxyUtil.html" title="class in org.tailormap.api.util">HttpProxyUtil</a></dt>
@@ -5183,7 +5187,10 @@ minimum: 1</div>
 <div class="block">Available projections for this application.</div>
 </dd>
 <dt><a href="org/tailormap/api/controller/ProjectionController.html#getProjectionWKT(java.lang.String)" class="member-name-link">getProjectionWKT(String)</a> - Method in class org.tailormap.api.controller.<a href="org/tailormap/api/controller/ProjectionController.html" title="class in org.tailormap.api.controller">ProjectionController</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Returns the WKT definition of a projection (coordinate reference system) as provided by GeoTools, independent of
+any application, layer or user.</div>
+</dd>
 <dt><a href="org/tailormap/api/viewer/model/UserResponse.html#getProperties()" class="member-name-link">getProperties()</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/UserResponse.html" title="class in org.tailormap.api.viewer.model">UserResponse</a></dt>
 <dd>
 <div class="block">Get properties</div>
@@ -6305,6 +6312,8 @@ or app layer settings, and still in the feature type.</div>
 <h2 class="title" id="I:H">H</h2>
 <dl class="index">
 <dt><a href="org/tailormap/api/repository/events/OIDCConfigurationEventHandler.html#handleAfterCreateOrSaveOrDelete(org.tailormap.api.persistence.OIDCConfiguration)" class="member-name-link">handleAfterCreateOrSaveOrDelete(OIDCConfiguration)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/OIDCConfigurationEventHandler.html" title="class in org.tailormap.api.repository.events">OIDCConfigurationEventHandler</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html#handleBeforeCreateOrSave(org.tailormap.api.persistence.Configuration)" class="member-name-link">handleBeforeCreateOrSave(Configuration)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html" title="class in org.tailormap.api.repository.events">ConfigurationEventHandler</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/events/OIDCConfigurationEventHandler.html#handleBeforeCreateOrSave(org.tailormap.api.persistence.OIDCConfiguration)" class="member-name-link">handleBeforeCreateOrSave(OIDCConfiguration)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/OIDCConfigurationEventHandler.html" title="class in org.tailormap.api.repository.events">OIDCConfigurationEventHandler</a></dt>
 <dd>&nbsp;</dd>
@@ -8185,6 +8194,8 @@ which are not covered by a Spring Security filter chain.</div>
 <dt><a href="org/tailormap/api/persistence/json/AttributeValueSettings.html#selectable(java.lang.Boolean)" class="member-name-link">selectable(Boolean)</a> - Method in class org.tailormap.api.persistence.json.<a href="org/tailormap/api/persistence/json/AttributeValueSettings.html" title="class in org.tailormap.api.persistence.json">AttributeValueSettings</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/AttributeValueSettings.html#selectable(java.lang.Boolean)" class="member-name-link">selectable(Boolean)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/AttributeValueSettings.html" title="class in org.tailormap.api.viewer.model">AttributeValueSettings</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/persistence/Configuration.html#SELECTED_COORDINATE_REFERENCE_SYSTEMS" class="member-name-link">SELECTED_COORDINATE_REFERENCE_SYSTEMS</a> - Static variable in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/Configuration.html" title="class in org.tailormap.api.persistence">Configuration</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/json/AppLayerSettings.html#selectedStyles(java.util.List)" class="member-name-link">selectedStyles(List)</a> - Method in class org.tailormap.api.persistence.json.<a href="org/tailormap/api/persistence/json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a></dt>
 <dd>&nbsp;</dd>
@@ -10684,10 +10695,16 @@ constraint.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/helper/GeoToolsHelper.html#toAttributeType(org.geotools.api.feature.type.AttributeType)" class="member-name-link">toAttributeType(AttributeType)</a> - Static method in class org.tailormap.api.persistence.helper.<a href="org/tailormap/api/persistence/helper/GeoToolsHelper.html" title="class in org.tailormap.api.persistence.helper">GeoToolsHelper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.Entry.html#toCrsInfo()" class="member-name-link">toCrsInfo()</a> - Method in record class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.Entry.html" title="class in org.tailormap.api.geotools">CoordinateReferenceSystemCatalog.Entry</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/GeoService.html#toJsonPojo(org.tailormap.api.persistence.helper.GeoServiceHelper)" class="member-name-link">toJsonPojo(GeoServiceHelper)</a> - Method in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/GeoService.html" title="class in org.tailormap.api.persistence">GeoService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/helper/ApplicationHelper.html#toMapResponse(org.tailormap.api.persistence.Application)" class="member-name-link">toMapResponse(Application)</a> - Method in class org.tailormap.api.persistence.helper.<a href="org/tailormap/api/persistence/helper/ApplicationHelper.html" title="class in org.tailormap.api.persistence.helper">ApplicationHelper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.CatalogUnavailableException.html#toResponseStatusException()" class="member-name-link">toResponseStatusException()</a> - Method in exception class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.CatalogUnavailableException.html" title="class in org.tailormap.api.geotools">CoordinateReferenceSystemCatalog.CatalogUnavailableException</a></dt>
+<dd>
+<div class="block">Returns a 503 response that asks the client to retry, for when a request needs the catalogue.</div>
+</dd>
 <dt><a href="org/tailormap/api/admin/model/CapabilitiesLoadingEvent.html#toString()" class="member-name-link">toString()</a> - Method in class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/CapabilitiesLoadingEvent.html" title="class in org.tailormap.api.admin.model">CapabilitiesLoadingEvent</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/admin/model/CrsDetails.html#toString()" class="member-name-link">toString()</a> - Method in class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/CrsDetails.html" title="class in org.tailormap.api.admin.model">CrsDetails</a></dt>
