@@ -7,6 +7,7 @@ package org.tailormap.api.geotools.processing;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.closeTo;
+import static org.hamcrest.Matchers.lessThanOrEqualTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,8 +18,11 @@ import org.geotools.geometry.jts.WKTReader2;
 import org.geotools.referencing.CRS;
 import org.junit.jupiter.api.Test;
 import org.junitpioneer.jupiter.Stopwatch;
+import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.io.ParseException;
+import org.locationtech.jts.util.GeometricShapeFactory;
 import org.tailormap.api.StaticTestData;
 import org.tailormap.api.geotools.TransformationUtil;
 
@@ -162,5 +166,38 @@ class GeometryProcessorTest extends StaticTestData {
     assertEquals(
         GeometryProcessor.processGeometry(multiSurface, false, true, null),
         GeometryProcessor.geometryToWKT(multiSurface));
+  }
+
+  @Test
+  void should_simplify_polygon_in_degrees_relative_to_its_size() throws ParseException {
+    // a circle of about 4 km in WGS84 degrees, with too many coordinates
+    GeometricShapeFactory shapeFactory = new GeometricShapeFactory();
+    shapeFactory.setCentre(new Coordinate(5.1, 52.1));
+    shapeFactory.setSize(0.04);
+    shapeFactory.setNumPoints(2000);
+    final Geometry circle = shapeFactory.createCircle();
+
+    final Geometry simplified = new WKTReader2().read(GeometryProcessor.processGeometry(circle, true, true, null));
+    assertThat(simplified.getNumPoints(), lessThanOrEqualTo(600));
+    assertThat(
+        "intersection area should be about the area of the original",
+        simplified.intersection(circle).getArea() / circle.getArea(),
+        closeTo(1, 0.01));
+  }
+
+  @Test
+  void should_keep_geometry_simplified_in_the_last_step() throws ParseException {
+    // a zigzag line 100000 long with a peak-to-peak amplitude of 400, so only the last step (a tolerance of 1/100
+    // of
+    // the size) removes the zigzag
+    Coordinate[] coordinates = new Coordinate[1001];
+    for (int i = 0; i < coordinates.length; i++) {
+      coordinates[i] = new Coordinate(i * 100.0, i % 2 == 0 ? 200 : -200);
+    }
+    final Geometry zigzag = new GeometryFactory().createLineString(coordinates);
+
+    final Geometry simplified = new WKTReader2().read(GeometryProcessor.processGeometry(zigzag, true, true, null));
+    assertEquals(Geometry.TYPENAME_LINESTRING, simplified.getGeometryType(), "should not be the bounding box");
+    assertThat(simplified.getNumPoints(), lessThanOrEqualTo(600));
   }
 }

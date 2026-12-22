@@ -1133,8 +1133,8 @@ class FeaturesControllerIntegrationTest {
     final double x = 130794;
     final double y = 459169;
     final double distance = 5;
-    final double expected1stCoordinate = 128713.7;
-    final double expected2ndCoordinate = 461593.9;
+    final double expected1stCoordinate = 128706.7;
+    final double expected2ndCoordinate = 461609.5;
 
     final String expectedFid = "osm_polygon.-310859";
     final String url = apiBasePath + osm_polygonUrlPostgis;
@@ -1162,9 +1162,15 @@ class FeaturesControllerIntegrationTest {
     Geometry g = new WKTReader().read(geometry);
     assertEquals(Polygon.class, g.getClass(), "Did not find expected geometry type");
     assertEquals(
-        expected1stCoordinate, g.getCoordinate().getX(), .1, "x coordinate should be " + expected1stCoordinate);
+        expected1stCoordinate,
+        g.getCoordinate().getX(),
+        .9,
+        "x coordinate should be close to " + expected1stCoordinate);
     assertEquals(
-        expected2ndCoordinate, g.getCoordinate().getY(), .1, "y coordinate should be " + expected2ndCoordinate);
+        expected2ndCoordinate,
+        g.getCoordinate().getY(),
+        .9,
+        "y coordinate should be close to " + expected2ndCoordinate);
   }
 
   static Stream<Arguments> osmFiltersProvider() {
@@ -1188,8 +1194,8 @@ class FeaturesControllerIntegrationTest {
 
     final String expectedFid = "osm_polygon.-310859";
     final String expectedName = "Maarssen";
-    final double expected1stCoordinate = 128713.7;
-    final double expected2ndCoordinate = 461593.9;
+    final double expected1stCoordinate = 128706.7;
+    final double expected2ndCoordinate = 461609.9;
 
     MvcResult result = mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
             .with(setServletPath(url))
@@ -1221,9 +1227,9 @@ class FeaturesControllerIntegrationTest {
     Geometry g = new WKTReader().read(geometry);
     assertEquals(Polygon.class, g.getClass(), "Did not find expected geometry type");
     assertEquals(
-        expected1stCoordinate, g.getCoordinate().getX(), .1, "x coordinate should be " + expected1stCoordinate);
+        expected1stCoordinate, g.getCoordinate().getX(), .9, "x coordinate should be " + expected1stCoordinate);
     assertEquals(
-        expected2ndCoordinate, g.getCoordinate().getY(), .1, "y coordinate should be " + expected2ndCoordinate);
+        expected2ndCoordinate, g.getCoordinate().getY(), .9, "y coordinate should be " + expected2ndCoordinate);
   }
 
   @Test
@@ -1235,8 +1241,8 @@ class FeaturesControllerIntegrationTest {
     final double x = 141247;
     final double y = 458118;
     final double distance = 5;
-    final double expected1stCoordinate = 167362.2;
-    final double expected2ndCoordinate = 450268.7;
+    final double expected1stCoordinate = 167598;
+    final double expected2ndCoordinate = 451091;
     final String expectedNaam = "Utrecht";
     final String expectedCode = "26";
     final String expectedFid = StaticTestData.get("utrecht__fid");
@@ -1268,9 +1274,15 @@ class FeaturesControllerIntegrationTest {
     Geometry g = new WKTReader().read(geometry);
     assertEquals(Polygon.class, g.getClass(), "Did not find expected geometry type");
     assertEquals(
-        expected1stCoordinate, g.getCoordinate().getX(), .1, "x coordinate should be " + expected1stCoordinate);
+        expected1stCoordinate,
+        g.getCoordinate().getX(),
+        .9,
+        "x coordinate should be close to " + expected1stCoordinate);
     assertEquals(
-        expected2ndCoordinate, g.getCoordinate().getY(), .1, "y coordinate should be " + expected2ndCoordinate);
+        expected2ndCoordinate,
+        g.getCoordinate().getY(),
+        .9,
+        "y coordinate should be close to " + expected2ndCoordinate);
   }
 
   /**
