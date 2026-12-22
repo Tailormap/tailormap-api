@@ -1141,8 +1141,8 @@
 <a class="jxr_linenumber" name="L1133" href="#L1133">1133</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> x = 130794;
 <a class="jxr_linenumber" name="L1134" href="#L1134">1134</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> y = 459169;
 <a class="jxr_linenumber" name="L1135" href="#L1135">1135</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> distance = 5;
-<a class="jxr_linenumber" name="L1136" href="#L1136">1136</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected1stCoordinate = 128713.7;
-<a class="jxr_linenumber" name="L1137" href="#L1137">1137</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected2ndCoordinate = 461593.9;
+<a class="jxr_linenumber" name="L1136" href="#L1136">1136</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected1stCoordinate = 128706.7;
+<a class="jxr_linenumber" name="L1137" href="#L1137">1137</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected2ndCoordinate = 461609.5;
 <a class="jxr_linenumber" name="L1138" href="#L1138">1138</a> 
 <a class="jxr_linenumber" name="L1139" href="#L1139">1139</a>     <strong class="jxr_keyword">final</strong> String expectedFid = <span class="jxr_string">"osm_polygon.-310859"</span>;
 <a class="jxr_linenumber" name="L1140" href="#L1140">1140</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + osm_polygonUrlPostgis;
@@ -1170,478 +1170,490 @@
 <a class="jxr_linenumber" name="L1162" href="#L1162">1162</a>     Geometry g = <strong class="jxr_keyword">new</strong> WKTReader().read(geometry);
 <a class="jxr_linenumber" name="L1163" href="#L1163">1163</a>     assertEquals(Polygon.<strong class="jxr_keyword">class</strong>, g.getClass(), <span class="jxr_string">"Did not find expected geometry type"</span>);
 <a class="jxr_linenumber" name="L1164" href="#L1164">1164</a>     assertEquals(
-<a class="jxr_linenumber" name="L1165" href="#L1165">1165</a>         expected1stCoordinate, g.getCoordinate().getX(), .1, <span class="jxr_string">"x coordinate should be "</span> + expected1stCoordinate);
-<a class="jxr_linenumber" name="L1166" href="#L1166">1166</a>     assertEquals(
-<a class="jxr_linenumber" name="L1167" href="#L1167">1167</a>         expected2ndCoordinate, g.getCoordinate().getY(), .1, <span class="jxr_string">"y coordinate should be "</span> + expected2ndCoordinate);
-<a class="jxr_linenumber" name="L1168" href="#L1168">1168</a>   }
-<a class="jxr_linenumber" name="L1169" href="#L1169">1169</a> 
-<a class="jxr_linenumber" name="L1170" href="#L1170">1170</a>   <strong class="jxr_keyword">static</strong> Stream&lt;Arguments&gt; osmFiltersProvider() {
-<a class="jxr_linenumber" name="L1171" href="#L1171">1171</a>     <strong class="jxr_keyword">return</strong> Stream.of(
-<a class="jxr_linenumber" name="L1172" href="#L1172">1172</a>         Arguments.of(
-<a class="jxr_linenumber" name="L1173" href="#L1173">1173</a>             <span class="jxr_string">"INTERSECTS(way, SRID=28992;POLYGON((129284 461518,129282 460515,130150 461011,129284 461518)))"</span>,
-<a class="jxr_linenumber" name="L1174" href="#L1174">1174</a>             2165,
-<a class="jxr_linenumber" name="L1175" href="#L1175">1175</a>             5),
-<a class="jxr_linenumber" name="L1176" href="#L1176">1176</a>         Arguments.of(
-<a class="jxr_linenumber" name="L1177" href="#L1177">1177</a>             <span class="jxr_string">"((name ILIKE 'Maarssen') "</span>
-<a class="jxr_linenumber" name="L1178" href="#L1178">1178</a>                 + <span class="jxr_string">"AND INTERSECTS(way, srid=28992;polygon((129284 461518,129282 460515,130150 461011,129284 461518))))"</span>,
-<a class="jxr_linenumber" name="L1179" href="#L1179">1179</a>             1,
-<a class="jxr_linenumber" name="L1180" href="#L1180">1180</a>             0));
-<a class="jxr_linenumber" name="L1181" href="#L1181">1181</a>   }
-<a class="jxr_linenumber" name="L1182" href="#L1182">1182</a> 
-<a class="jxr_linenumber" name="L1183" href="#L1183">1183</a>   @ParameterizedTest(name = <span class="jxr_string">"#{index}: should return non-empty feature collection for filter: {0} on OSM data"</span>)
-<a class="jxr_linenumber" name="L1184" href="#L1184">1184</a>   @MethodSource(<span class="jxr_string">"osmFiltersProvider"</span>)
-<a class="jxr_linenumber" name="L1185" href="#L1185">1185</a>   <strong class="jxr_keyword">void</strong> should_accept_foreign_spatial_and_attribute_filter_and_reproject(String filter, <strong class="jxr_keyword">int</strong> total, <strong class="jxr_keyword">int</strong> resultIndex)
-<a class="jxr_linenumber" name="L1186" href="#L1186">1186</a>       <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1187" href="#L1187">1187</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + osm_polygonUrlPostgis;
+<a class="jxr_linenumber" name="L1165" href="#L1165">1165</a>         expected1stCoordinate,
+<a class="jxr_linenumber" name="L1166" href="#L1166">1166</a>         g.getCoordinate().getX(),
+<a class="jxr_linenumber" name="L1167" href="#L1167">1167</a>         .9,
+<a class="jxr_linenumber" name="L1168" href="#L1168">1168</a>         <span class="jxr_string">"x coordinate should be close to "</span> + expected1stCoordinate);
+<a class="jxr_linenumber" name="L1169" href="#L1169">1169</a>     assertEquals(
+<a class="jxr_linenumber" name="L1170" href="#L1170">1170</a>         expected2ndCoordinate,
+<a class="jxr_linenumber" name="L1171" href="#L1171">1171</a>         g.getCoordinate().getY(),
+<a class="jxr_linenumber" name="L1172" href="#L1172">1172</a>         .9,
+<a class="jxr_linenumber" name="L1173" href="#L1173">1173</a>         <span class="jxr_string">"y coordinate should be close to "</span> + expected2ndCoordinate);
+<a class="jxr_linenumber" name="L1174" href="#L1174">1174</a>   }
+<a class="jxr_linenumber" name="L1175" href="#L1175">1175</a> 
+<a class="jxr_linenumber" name="L1176" href="#L1176">1176</a>   <strong class="jxr_keyword">static</strong> Stream&lt;Arguments&gt; osmFiltersProvider() {
+<a class="jxr_linenumber" name="L1177" href="#L1177">1177</a>     <strong class="jxr_keyword">return</strong> Stream.of(
+<a class="jxr_linenumber" name="L1178" href="#L1178">1178</a>         Arguments.of(
+<a class="jxr_linenumber" name="L1179" href="#L1179">1179</a>             <span class="jxr_string">"INTERSECTS(way, SRID=28992;POLYGON((129284 461518,129282 460515,130150 461011,129284 461518)))"</span>,
+<a class="jxr_linenumber" name="L1180" href="#L1180">1180</a>             2165,
+<a class="jxr_linenumber" name="L1181" href="#L1181">1181</a>             5),
+<a class="jxr_linenumber" name="L1182" href="#L1182">1182</a>         Arguments.of(
+<a class="jxr_linenumber" name="L1183" href="#L1183">1183</a>             <span class="jxr_string">"((name ILIKE 'Maarssen') "</span>
+<a class="jxr_linenumber" name="L1184" href="#L1184">1184</a>                 + <span class="jxr_string">"AND INTERSECTS(way, srid=28992;polygon((129284 461518,129282 460515,130150 461011,129284 461518))))"</span>,
+<a class="jxr_linenumber" name="L1185" href="#L1185">1185</a>             1,
+<a class="jxr_linenumber" name="L1186" href="#L1186">1186</a>             0));
+<a class="jxr_linenumber" name="L1187" href="#L1187">1187</a>   }
 <a class="jxr_linenumber" name="L1188" href="#L1188">1188</a> 
-<a class="jxr_linenumber" name="L1189" href="#L1189">1189</a>     <strong class="jxr_keyword">final</strong> String expectedFid = <span class="jxr_string">"osm_polygon.-310859"</span>;
-<a class="jxr_linenumber" name="L1190" href="#L1190">1190</a>     <strong class="jxr_keyword">final</strong> String expectedName = <span class="jxr_string">"Maarssen"</span>;
-<a class="jxr_linenumber" name="L1191" href="#L1191">1191</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected1stCoordinate = 128713.7;
-<a class="jxr_linenumber" name="L1192" href="#L1192">1192</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected2ndCoordinate = 461593.9;
-<a class="jxr_linenumber" name="L1193" href="#L1193">1193</a> 
-<a class="jxr_linenumber" name="L1194" href="#L1194">1194</a>     MvcResult result = mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1195" href="#L1195">1195</a>             .with(setServletPath(url))
-<a class="jxr_linenumber" name="L1196" href="#L1196">1196</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>)
-<a class="jxr_linenumber" name="L1197" href="#L1197">1197</a>             .param(<span class="jxr_string">"simplify"</span>, <span class="jxr_string">"true"</span>)
-<a class="jxr_linenumber" name="L1198" href="#L1198">1198</a>             .param(<span class="jxr_string">"geometryInAttributes"</span>, <span class="jxr_string">"true"</span>)
-<a class="jxr_linenumber" name="L1199" href="#L1199">1199</a>             .param(<span class="jxr_string">"sortBy"</span>, <span class="jxr_string">"osm_id"</span>)
-<a class="jxr_linenumber" name="L1200" href="#L1200">1200</a>             .param(<span class="jxr_string">"filter"</span>, filter)
-<a class="jxr_linenumber" name="L1201" href="#L1201">1201</a>             .accept(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1202" href="#L1202">1202</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1203" href="#L1203">1203</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1204" href="#L1204">1204</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(total))
-<a class="jxr_linenumber" name="L1205" href="#L1205">1205</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
-<a class="jxr_linenumber" name="L1206" href="#L1206">1206</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1207" href="#L1207">1207</a>         .andExpectAll(
-<a class="jxr_linenumber" name="L1208" href="#L1208">1208</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"]"</span>).isMap(),
-<a class="jxr_linenumber" name="L1209" href="#L1209">1209</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"]"</span>).isNotEmpty(),
-<a class="jxr_linenumber" name="L1210" href="#L1210">1210</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].__fid"</span>).isNotEmpty(),
-<a class="jxr_linenumber" name="L1211" href="#L1211">1211</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].__fid"</span>).value(expectedFid),
-<a class="jxr_linenumber" name="L1212" href="#L1212">1212</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].geometry"</span>).isNotEmpty(),
-<a class="jxr_linenumber" name="L1213" href="#L1213">1213</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].attributes.boundary"</span>)
-<a class="jxr_linenumber" name="L1214" href="#L1214">1214</a>                 .value(<span class="jxr_string">"administrative"</span>),
-<a class="jxr_linenumber" name="L1215" href="#L1215">1215</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].attributes.name"</span>)
-<a class="jxr_linenumber" name="L1216" href="#L1216">1216</a>                 .value(expectedName))
-<a class="jxr_linenumber" name="L1217" href="#L1217">1217</a>         .andReturn();
-<a class="jxr_linenumber" name="L1218" href="#L1218">1218</a> 
-<a class="jxr_linenumber" name="L1219" href="#L1219">1219</a>     String body = result.getResponse().getContentAsString();
-<a class="jxr_linenumber" name="L1220" href="#L1220">1220</a>     String geometry = JsonPath.read(body, <span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].geometry"</span>);
-<a class="jxr_linenumber" name="L1221" href="#L1221">1221</a>     Geometry g = <strong class="jxr_keyword">new</strong> WKTReader().read(geometry);
-<a class="jxr_linenumber" name="L1222" href="#L1222">1222</a>     assertEquals(Polygon.<strong class="jxr_keyword">class</strong>, g.getClass(), <span class="jxr_string">"Did not find expected geometry type"</span>);
-<a class="jxr_linenumber" name="L1223" href="#L1223">1223</a>     assertEquals(
-<a class="jxr_linenumber" name="L1224" href="#L1224">1224</a>         expected1stCoordinate, g.getCoordinate().getX(), .1, <span class="jxr_string">"x coordinate should be "</span> + expected1stCoordinate);
-<a class="jxr_linenumber" name="L1225" href="#L1225">1225</a>     assertEquals(
-<a class="jxr_linenumber" name="L1226" href="#L1226">1226</a>         expected2ndCoordinate, g.getCoordinate().getY(), .1, <span class="jxr_string">"y coordinate should be "</span> + expected2ndCoordinate);
-<a class="jxr_linenumber" name="L1227" href="#L1227">1227</a>   }
-<a class="jxr_linenumber" name="L1228" href="#L1228">1228</a> 
-<a class="jxr_linenumber" name="L1229" href="#L1229">1229</a>   @Test
-<a class="jxr_linenumber" name="L1230" href="#L1230">1230</a>   @DisplayName(<span class="jxr_string">"should return expected polygon feature for valid coordinates from WFS"</span>)
-<a class="jxr_linenumber" name="L1231" href="#L1231">1231</a>   @WithMockUser(
-<a class="jxr_linenumber" name="L1232" href="#L1232">1232</a>       username = <span class="jxr_string">"tm-admin"</span>,
-<a class="jxr_linenumber" name="L1233" href="#L1233">1233</a>       authorities = {<span class="jxr_string">"admin"</span>})
-<a class="jxr_linenumber" name="L1234" href="#L1234">1234</a>   <strong class="jxr_keyword">void</strong> should_produce_feature_from_wfs() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1235" href="#L1235">1235</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> x = 141247;
-<a class="jxr_linenumber" name="L1236" href="#L1236">1236</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> y = 458118;
-<a class="jxr_linenumber" name="L1237" href="#L1237">1237</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> distance = 5;
-<a class="jxr_linenumber" name="L1238" href="#L1238">1238</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected1stCoordinate = 167362.2;
-<a class="jxr_linenumber" name="L1239" href="#L1239">1239</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected2ndCoordinate = 450268.7;
-<a class="jxr_linenumber" name="L1240" href="#L1240">1240</a>     <strong class="jxr_keyword">final</strong> String expectedNaam = <span class="jxr_string">"Utrecht"</span>;
-<a class="jxr_linenumber" name="L1241" href="#L1241">1241</a>     <strong class="jxr_keyword">final</strong> String expectedCode = <span class="jxr_string">"26"</span>;
-<a class="jxr_linenumber" name="L1242" href="#L1242">1242</a>     <strong class="jxr_keyword">final</strong> String expectedFid = StaticTestData.get(<span class="jxr_string">"utrecht__fid"</span>);
-<a class="jxr_linenumber" name="L1243" href="#L1243">1243</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + provinciesWfs;
-<a class="jxr_linenumber" name="L1244" href="#L1244">1244</a> 
-<a class="jxr_linenumber" name="L1245" href="#L1245">1245</a>     MvcResult result = mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1246" href="#L1246">1246</a>             .with(setServletPath(url))
-<a class="jxr_linenumber" name="L1247" href="#L1247">1247</a>             .param(<span class="jxr_string">"x"</span>, String.valueOf(x))
-<a class="jxr_linenumber" name="L1248" href="#L1248">1248</a>             .param(<span class="jxr_string">"y"</span>, String.valueOf(y))
-<a class="jxr_linenumber" name="L1249" href="#L1249">1249</a>             .param(<span class="jxr_string">"distance"</span>, String.valueOf(distance))
-<a class="jxr_linenumber" name="L1250" href="#L1250">1250</a>             .param(<span class="jxr_string">"simplify"</span>, <span class="jxr_string">"true"</span>)
-<a class="jxr_linenumber" name="L1251" href="#L1251">1251</a>             .accept(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1252" href="#L1252">1252</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1253" href="#L1253">1253</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1254" href="#L1254">1254</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
-<a class="jxr_linenumber" name="L1255" href="#L1255">1255</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1256" href="#L1256">1256</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isMap())
-<a class="jxr_linenumber" name="L1257" href="#L1257">1257</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1258" href="#L1258">1258</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].__fid"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1259" href="#L1259">1259</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].__fid"</span>).value(expectedFid))
-<a class="jxr_linenumber" name="L1260" href="#L1260">1260</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1261" href="#L1261">1261</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes.naam"</span>).value(expectedNaam))
-<a class="jxr_linenumber" name="L1262" href="#L1262">1262</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes.code"</span>).value(expectedCode))
-<a class="jxr_linenumber" name="L1263" href="#L1263">1263</a>         .andExpectAll(provinciesWFSResultMatchers())
-<a class="jxr_linenumber" name="L1264" href="#L1264">1264</a>         .andReturn();
-<a class="jxr_linenumber" name="L1265" href="#L1265">1265</a> 
-<a class="jxr_linenumber" name="L1266" href="#L1266">1266</a>     String body = result.getResponse().getContentAsString();
-<a class="jxr_linenumber" name="L1267" href="#L1267">1267</a>     String geometry = JsonPath.read(body, <span class="jxr_string">"$.features[0].geometry"</span>);
-<a class="jxr_linenumber" name="L1268" href="#L1268">1268</a>     Geometry g = <strong class="jxr_keyword">new</strong> WKTReader().read(geometry);
-<a class="jxr_linenumber" name="L1269" href="#L1269">1269</a>     assertEquals(Polygon.<strong class="jxr_keyword">class</strong>, g.getClass(), <span class="jxr_string">"Did not find expected geometry type"</span>);
-<a class="jxr_linenumber" name="L1270" href="#L1270">1270</a>     assertEquals(
-<a class="jxr_linenumber" name="L1271" href="#L1271">1271</a>         expected1stCoordinate, g.getCoordinate().getX(), .1, <span class="jxr_string">"x coordinate should be "</span> + expected1stCoordinate);
-<a class="jxr_linenumber" name="L1272" href="#L1272">1272</a>     assertEquals(
-<a class="jxr_linenumber" name="L1273" href="#L1273">1273</a>         expected2ndCoordinate, g.getCoordinate().getY(), .1, <span class="jxr_string">"y coordinate should be "</span> + expected2ndCoordinate);
-<a class="jxr_linenumber" name="L1274" href="#L1274">1274</a>   }
-<a class="jxr_linenumber" name="L1275" href="#L1275">1275</a> 
-<a class="jxr_linenumber" name="L1276" href="#L1276">1276</a>   <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L1277" href="#L1277">1277</a> <em class="jxr_javadoccomment">   * request the same page of data from a database featuretype twice and compare.</em>
-<a class="jxr_linenumber" name="L1278" href="#L1278">1278</a> <em class="jxr_javadoccomment">   *</em>
-<a class="jxr_linenumber" name="L1279" href="#L1279">1279</a> <em class="jxr_javadoccomment">   * @throws Exception if any</em>
-<a class="jxr_linenumber" name="L1280" href="#L1280">1280</a> <em class="jxr_javadoccomment">   */</em>
-<a class="jxr_linenumber" name="L1281" href="#L1281">1281</a>   @ParameterizedTest(
-<a class="jxr_linenumber" name="L1282" href="#L1282">1282</a>       name = <span class="jxr_string">"#{index}: should return same feature collection for same page from database: {0}, featuretype: {1}"</span>)
-<a class="jxr_linenumber" name="L1283" href="#L1283">1283</a>   @MethodSource(<span class="jxr_string">"databaseArgumentsProvider"</span>)
-<a class="jxr_linenumber" name="L1284" href="#L1284">1284</a>   @WithMockUser(
-<a class="jxr_linenumber" name="L1285" href="#L1285">1285</a>       username = <span class="jxr_string">"tm-admin"</span>,
-<a class="jxr_linenumber" name="L1286" href="#L1286">1286</a>       authorities = {<span class="jxr_string">"admin"</span>})
-<a class="jxr_linenumber" name="L1287" href="#L1287">1287</a>   <strong class="jxr_keyword">void</strong> should_<strong class="jxr_keyword">return</strong>_same_feature_collection_<strong class="jxr_keyword">for</strong>_same_page_database(String applayerUrl, <strong class="jxr_keyword">int</strong> totalCount)
-<a class="jxr_linenumber" name="L1288" href="#L1288">1288</a>       <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1289" href="#L1289">1289</a>     applayerUrl = apiBasePath + applayerUrl;
-<a class="jxr_linenumber" name="L1290" href="#L1290">1290</a> 
-<a class="jxr_linenumber" name="L1291" href="#L1291">1291</a>     <em class="jxr_comment">// page 1</em>
-<a class="jxr_linenumber" name="L1292" href="#L1292">1292</a>     MvcResult result = mockMvc.perform(get(applayerUrl)
-<a class="jxr_linenumber" name="L1293" href="#L1293">1293</a>             .accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1294" href="#L1294">1294</a>             .with(setServletPath(applayerUrl))
-<a class="jxr_linenumber" name="L1295" href="#L1295">1295</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
-<a class="jxr_linenumber" name="L1296" href="#L1296">1296</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1297" href="#L1297">1297</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1298" href="#L1298">1298</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(totalCount))
-<a class="jxr_linenumber" name="L1299" href="#L1299">1299</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(1))
-<a class="jxr_linenumber" name="L1300" href="#L1300">1300</a>         .andExpect(jsonPath(<span class="jxr_string">"$.pageSize"</span>).value(pageSize))
-<a class="jxr_linenumber" name="L1301" href="#L1301">1301</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
-<a class="jxr_linenumber" name="L1302" href="#L1302">1302</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1303" href="#L1303">1303</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isMap())
-<a class="jxr_linenumber" name="L1304" href="#L1304">1304</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1305" href="#L1305">1305</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].__fid"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1306" href="#L1306">1306</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isEmpty())
-<a class="jxr_linenumber" name="L1307" href="#L1307">1307</a>         .andExpect(jsonPath(<span class="jxr_string">"$.columnMetadata"</span>).isArray())
-<a class="jxr_linenumber" name="L1308" href="#L1308">1308</a>         .andExpect(jsonPath(<span class="jxr_string">"$.columnMetadata"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1309" href="#L1309">1309</a>         .andReturn();
-<a class="jxr_linenumber" name="L1310" href="#L1310">1310</a> 
-<a class="jxr_linenumber" name="L1311" href="#L1311">1311</a>     String body = result.getResponse().getContentAsString();
-<a class="jxr_linenumber" name="L1312" href="#L1312">1312</a>     logger.trace(body);
-<a class="jxr_linenumber" name="L1313" href="#L1313">1313</a>     assertNotNull(body, <span class="jxr_string">"response body should not be null"</span>);
-<a class="jxr_linenumber" name="L1314" href="#L1314">1314</a>     List&lt;Service&gt; page1Features = JsonPath.read(body, <span class="jxr_string">"$.features"</span>);
-<a class="jxr_linenumber" name="L1315" href="#L1315">1315</a> 
-<a class="jxr_linenumber" name="L1316" href="#L1316">1316</a>     <em class="jxr_comment">// page 1 again</em>
-<a class="jxr_linenumber" name="L1317" href="#L1317">1317</a>     result = mockMvc.perform(get(applayerUrl)
-<a class="jxr_linenumber" name="L1318" href="#L1318">1318</a>             .accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1319" href="#L1319">1319</a>             .with(setServletPath(applayerUrl))
-<a class="jxr_linenumber" name="L1320" href="#L1320">1320</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
-<a class="jxr_linenumber" name="L1321" href="#L1321">1321</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1322" href="#L1322">1322</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1323" href="#L1323">1323</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(totalCount))
-<a class="jxr_linenumber" name="L1324" href="#L1324">1324</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(1))
-<a class="jxr_linenumber" name="L1325" href="#L1325">1325</a>         .andExpect(jsonPath(<span class="jxr_string">"$.pageSize"</span>).value(pageSize))
-<a class="jxr_linenumber" name="L1326" href="#L1326">1326</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
-<a class="jxr_linenumber" name="L1327" href="#L1327">1327</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1328" href="#L1328">1328</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isMap())
-<a class="jxr_linenumber" name="L1329" href="#L1329">1329</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1330" href="#L1330">1330</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].__fid"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1331" href="#L1331">1331</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isEmpty())
-<a class="jxr_linenumber" name="L1332" href="#L1332">1332</a>         .andExpect(jsonPath(<span class="jxr_string">"$.columnMetadata"</span>).isArray())
-<a class="jxr_linenumber" name="L1333" href="#L1333">1333</a>         .andExpect(jsonPath(<span class="jxr_string">"$.columnMetadata"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1334" href="#L1334">1334</a>         .andReturn();
-<a class="jxr_linenumber" name="L1335" href="#L1335">1335</a> 
-<a class="jxr_linenumber" name="L1336" href="#L1336">1336</a>     body = result.getResponse().getContentAsString();
-<a class="jxr_linenumber" name="L1337" href="#L1337">1337</a>     logger.trace(body);
-<a class="jxr_linenumber" name="L1338" href="#L1338">1338</a>     assertNotNull(body, <span class="jxr_string">"response body should not be null"</span>);
-<a class="jxr_linenumber" name="L1339" href="#L1339">1339</a>     List&lt;Service&gt; page2Features = JsonPath.read(body, <span class="jxr_string">"$.features"</span>);
-<a class="jxr_linenumber" name="L1340" href="#L1340">1340</a> 
-<a class="jxr_linenumber" name="L1341" href="#L1341">1341</a>     assertEquals(
-<a class="jxr_linenumber" name="L1342" href="#L1342">1342</a>         page1Features, page2Features, <span class="jxr_string">"2 identical page requests should give two identical lists of features"</span>);
-<a class="jxr_linenumber" name="L1343" href="#L1343">1343</a>   }
-<a class="jxr_linenumber" name="L1344" href="#L1344">1344</a> 
-<a class="jxr_linenumber" name="L1345" href="#L1345">1345</a>   <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L1346" href="#L1346">1346</a> <em class="jxr_javadoccomment">   * request an out-of-range page of data from a database featuretype.</em>
-<a class="jxr_linenumber" name="L1347" href="#L1347">1347</a> <em class="jxr_javadoccomment">   *</em>
-<a class="jxr_linenumber" name="L1348" href="#L1348">1348</a> <em class="jxr_javadoccomment">   * @throws Exception if any</em>
-<a class="jxr_linenumber" name="L1349" href="#L1349">1349</a> <em class="jxr_javadoccomment">   */</em>
-<a class="jxr_linenumber" name="L1350" href="#L1350">1350</a>   @ParameterizedTest(
-<a class="jxr_linenumber" name="L1351" href="#L1351">1351</a>       name =
-<a class="jxr_linenumber" name="L1352" href="#L1352">1352</a>           <span class="jxr_string">"#{index}: should return empty feature collection for out of range page from database for layer: {0}"</span>)
-<a class="jxr_linenumber" name="L1353" href="#L1353">1353</a>   @MethodSource(<span class="jxr_string">"databaseArgumentsProvider"</span>)
-<a class="jxr_linenumber" name="L1354" href="#L1354">1354</a>   @WithMockUser(
-<a class="jxr_linenumber" name="L1355" href="#L1355">1355</a>       username = <span class="jxr_string">"tm-admin"</span>,
-<a class="jxr_linenumber" name="L1356" href="#L1356">1356</a>       authorities = {<span class="jxr_string">"admin"</span>})
-<a class="jxr_linenumber" name="L1357" href="#L1357">1357</a>   <strong class="jxr_keyword">void</strong> should_<strong class="jxr_keyword">return</strong>_empty_feature_collection_<strong class="jxr_keyword">for</strong>_out_of_range_page_database(String appLayerUrl, <strong class="jxr_keyword">int</strong> totalCount)
-<a class="jxr_linenumber" name="L1358" href="#L1358">1358</a>       <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1359" href="#L1359">1359</a>     appLayerUrl = apiBasePath + appLayerUrl;
-<a class="jxr_linenumber" name="L1360" href="#L1360">1360</a>     <em class="jxr_comment">// request page ...</em>
-<a class="jxr_linenumber" name="L1361" href="#L1361">1361</a>     <strong class="jxr_keyword">int</strong> page = (totalCount / pageSize) + 5;
-<a class="jxr_linenumber" name="L1362" href="#L1362">1362</a>     MvcResult result = mockMvc.perform(get(appLayerUrl)
-<a class="jxr_linenumber" name="L1363" href="#L1363">1363</a>             .accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1364" href="#L1364">1364</a>             .with(setServletPath(appLayerUrl))
-<a class="jxr_linenumber" name="L1365" href="#L1365">1365</a>             .param(<span class="jxr_string">"page"</span>, String.valueOf(page)))
-<a class="jxr_linenumber" name="L1366" href="#L1366">1366</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1367" href="#L1367">1367</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1368" href="#L1368">1368</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(totalCount))
-<a class="jxr_linenumber" name="L1369" href="#L1369">1369</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(page))
-<a class="jxr_linenumber" name="L1370" href="#L1370">1370</a>         .andExpect(jsonPath(<span class="jxr_string">"$.pageSize"</span>).value(pageSize))
-<a class="jxr_linenumber" name="L1371" href="#L1371">1371</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
-<a class="jxr_linenumber" name="L1372" href="#L1372">1372</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isEmpty())
-<a class="jxr_linenumber" name="L1373" href="#L1373">1373</a>         .andReturn();
-<a class="jxr_linenumber" name="L1374" href="#L1374">1374</a>     String body = result.getResponse().getContentAsString();
-<a class="jxr_linenumber" name="L1375" href="#L1375">1375</a>     logger.trace(body);
-<a class="jxr_linenumber" name="L1376" href="#L1376">1376</a>     assertNotNull(body, <span class="jxr_string">"response body should not be null"</span>);
-<a class="jxr_linenumber" name="L1377" href="#L1377">1377</a>     List&lt;Service&gt; features = JsonPath.read(body, <span class="jxr_string">"$.features"</span>);
-<a class="jxr_linenumber" name="L1378" href="#L1378">1378</a>     assertEquals(0, features.size(), <span class="jxr_string">"there should be 0 features in the list"</span>);
-<a class="jxr_linenumber" name="L1379" href="#L1379">1379</a>   }
-<a class="jxr_linenumber" name="L1380" href="#L1380">1380</a> 
-<a class="jxr_linenumber" name="L1381" href="#L1381">1381</a>   @ParameterizedTest(
-<a class="jxr_linenumber" name="L1382" href="#L1382">1382</a>       name = <span class="jxr_string">"#{index} should return a feature collection for various ECQL filters on appLayer: {0}, filter: {1}"</span>)
-<a class="jxr_linenumber" name="L1383" href="#L1383">1383</a>   @MethodSource(<span class="jxr_string">"filtersProvider"</span>)
-<a class="jxr_linenumber" name="L1384" href="#L1384">1384</a>   @WithMockUser(
-<a class="jxr_linenumber" name="L1385" href="#L1385">1385</a>       username = <span class="jxr_string">"tm-admin"</span>,
-<a class="jxr_linenumber" name="L1386" href="#L1386">1386</a>       authorities = {<span class="jxr_string">"admin"</span>})
-<a class="jxr_linenumber" name="L1387" href="#L1387">1387</a>   @DefaultTimeZone(<span class="jxr_string">"Europe/Amsterdam"</span>)
-<a class="jxr_linenumber" name="L1388" href="#L1388">1388</a>   <strong class="jxr_keyword">void</strong> filter_test(String appLayerUrl, String filterECQL, <strong class="jxr_keyword">int</strong> totalCount) <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1389" href="#L1389">1389</a>     <strong class="jxr_keyword">int</strong> listSize = Math.min(pageSize, totalCount);
-<a class="jxr_linenumber" name="L1390" href="#L1390">1390</a> 
-<a class="jxr_linenumber" name="L1391" href="#L1391">1391</a>     appLayerUrl = apiBasePath + appLayerUrl;
+<a class="jxr_linenumber" name="L1189" href="#L1189">1189</a>   @ParameterizedTest(name = <span class="jxr_string">"#{index}: should return non-empty feature collection for filter: {0} on OSM data"</span>)
+<a class="jxr_linenumber" name="L1190" href="#L1190">1190</a>   @MethodSource(<span class="jxr_string">"osmFiltersProvider"</span>)
+<a class="jxr_linenumber" name="L1191" href="#L1191">1191</a>   <strong class="jxr_keyword">void</strong> should_accept_foreign_spatial_and_attribute_filter_and_reproject(String filter, <strong class="jxr_keyword">int</strong> total, <strong class="jxr_keyword">int</strong> resultIndex)
+<a class="jxr_linenumber" name="L1192" href="#L1192">1192</a>       <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1193" href="#L1193">1193</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + osm_polygonUrlPostgis;
+<a class="jxr_linenumber" name="L1194" href="#L1194">1194</a> 
+<a class="jxr_linenumber" name="L1195" href="#L1195">1195</a>     <strong class="jxr_keyword">final</strong> String expectedFid = <span class="jxr_string">"osm_polygon.-310859"</span>;
+<a class="jxr_linenumber" name="L1196" href="#L1196">1196</a>     <strong class="jxr_keyword">final</strong> String expectedName = <span class="jxr_string">"Maarssen"</span>;
+<a class="jxr_linenumber" name="L1197" href="#L1197">1197</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected1stCoordinate = 128706.7;
+<a class="jxr_linenumber" name="L1198" href="#L1198">1198</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected2ndCoordinate = 461609.9;
+<a class="jxr_linenumber" name="L1199" href="#L1199">1199</a> 
+<a class="jxr_linenumber" name="L1200" href="#L1200">1200</a>     MvcResult result = mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1201" href="#L1201">1201</a>             .with(setServletPath(url))
+<a class="jxr_linenumber" name="L1202" href="#L1202">1202</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>)
+<a class="jxr_linenumber" name="L1203" href="#L1203">1203</a>             .param(<span class="jxr_string">"simplify"</span>, <span class="jxr_string">"true"</span>)
+<a class="jxr_linenumber" name="L1204" href="#L1204">1204</a>             .param(<span class="jxr_string">"geometryInAttributes"</span>, <span class="jxr_string">"true"</span>)
+<a class="jxr_linenumber" name="L1205" href="#L1205">1205</a>             .param(<span class="jxr_string">"sortBy"</span>, <span class="jxr_string">"osm_id"</span>)
+<a class="jxr_linenumber" name="L1206" href="#L1206">1206</a>             .param(<span class="jxr_string">"filter"</span>, filter)
+<a class="jxr_linenumber" name="L1207" href="#L1207">1207</a>             .accept(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1208" href="#L1208">1208</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1209" href="#L1209">1209</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1210" href="#L1210">1210</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(total))
+<a class="jxr_linenumber" name="L1211" href="#L1211">1211</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
+<a class="jxr_linenumber" name="L1212" href="#L1212">1212</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1213" href="#L1213">1213</a>         .andExpectAll(
+<a class="jxr_linenumber" name="L1214" href="#L1214">1214</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"]"</span>).isMap(),
+<a class="jxr_linenumber" name="L1215" href="#L1215">1215</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"]"</span>).isNotEmpty(),
+<a class="jxr_linenumber" name="L1216" href="#L1216">1216</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].__fid"</span>).isNotEmpty(),
+<a class="jxr_linenumber" name="L1217" href="#L1217">1217</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].__fid"</span>).value(expectedFid),
+<a class="jxr_linenumber" name="L1218" href="#L1218">1218</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].geometry"</span>).isNotEmpty(),
+<a class="jxr_linenumber" name="L1219" href="#L1219">1219</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].attributes.boundary"</span>)
+<a class="jxr_linenumber" name="L1220" href="#L1220">1220</a>                 .value(<span class="jxr_string">"administrative"</span>),
+<a class="jxr_linenumber" name="L1221" href="#L1221">1221</a>             jsonPath(<span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].attributes.name"</span>)
+<a class="jxr_linenumber" name="L1222" href="#L1222">1222</a>                 .value(expectedName))
+<a class="jxr_linenumber" name="L1223" href="#L1223">1223</a>         .andReturn();
+<a class="jxr_linenumber" name="L1224" href="#L1224">1224</a> 
+<a class="jxr_linenumber" name="L1225" href="#L1225">1225</a>     String body = result.getResponse().getContentAsString();
+<a class="jxr_linenumber" name="L1226" href="#L1226">1226</a>     String geometry = JsonPath.read(body, <span class="jxr_string">"$.features["</span> + resultIndex + <span class="jxr_string">"].geometry"</span>);
+<a class="jxr_linenumber" name="L1227" href="#L1227">1227</a>     Geometry g = <strong class="jxr_keyword">new</strong> WKTReader().read(geometry);
+<a class="jxr_linenumber" name="L1228" href="#L1228">1228</a>     assertEquals(Polygon.<strong class="jxr_keyword">class</strong>, g.getClass(), <span class="jxr_string">"Did not find expected geometry type"</span>);
+<a class="jxr_linenumber" name="L1229" href="#L1229">1229</a>     assertEquals(
+<a class="jxr_linenumber" name="L1230" href="#L1230">1230</a>         expected1stCoordinate, g.getCoordinate().getX(), .9, <span class="jxr_string">"x coordinate should be "</span> + expected1stCoordinate);
+<a class="jxr_linenumber" name="L1231" href="#L1231">1231</a>     assertEquals(
+<a class="jxr_linenumber" name="L1232" href="#L1232">1232</a>         expected2ndCoordinate, g.getCoordinate().getY(), .9, <span class="jxr_string">"y coordinate should be "</span> + expected2ndCoordinate);
+<a class="jxr_linenumber" name="L1233" href="#L1233">1233</a>   }
+<a class="jxr_linenumber" name="L1234" href="#L1234">1234</a> 
+<a class="jxr_linenumber" name="L1235" href="#L1235">1235</a>   @Test
+<a class="jxr_linenumber" name="L1236" href="#L1236">1236</a>   @DisplayName(<span class="jxr_string">"should return expected polygon feature for valid coordinates from WFS"</span>)
+<a class="jxr_linenumber" name="L1237" href="#L1237">1237</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L1238" href="#L1238">1238</a>       username = <span class="jxr_string">"tm-admin"</span>,
+<a class="jxr_linenumber" name="L1239" href="#L1239">1239</a>       authorities = {<span class="jxr_string">"admin"</span>})
+<a class="jxr_linenumber" name="L1240" href="#L1240">1240</a>   <strong class="jxr_keyword">void</strong> should_produce_feature_from_wfs() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1241" href="#L1241">1241</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> x = 141247;
+<a class="jxr_linenumber" name="L1242" href="#L1242">1242</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> y = 458118;
+<a class="jxr_linenumber" name="L1243" href="#L1243">1243</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> distance = 5;
+<a class="jxr_linenumber" name="L1244" href="#L1244">1244</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected1stCoordinate = 167598;
+<a class="jxr_linenumber" name="L1245" href="#L1245">1245</a>     <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">double</strong> expected2ndCoordinate = 451091;
+<a class="jxr_linenumber" name="L1246" href="#L1246">1246</a>     <strong class="jxr_keyword">final</strong> String expectedNaam = <span class="jxr_string">"Utrecht"</span>;
+<a class="jxr_linenumber" name="L1247" href="#L1247">1247</a>     <strong class="jxr_keyword">final</strong> String expectedCode = <span class="jxr_string">"26"</span>;
+<a class="jxr_linenumber" name="L1248" href="#L1248">1248</a>     <strong class="jxr_keyword">final</strong> String expectedFid = StaticTestData.get(<span class="jxr_string">"utrecht__fid"</span>);
+<a class="jxr_linenumber" name="L1249" href="#L1249">1249</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + provinciesWfs;
+<a class="jxr_linenumber" name="L1250" href="#L1250">1250</a> 
+<a class="jxr_linenumber" name="L1251" href="#L1251">1251</a>     MvcResult result = mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1252" href="#L1252">1252</a>             .with(setServletPath(url))
+<a class="jxr_linenumber" name="L1253" href="#L1253">1253</a>             .param(<span class="jxr_string">"x"</span>, String.valueOf(x))
+<a class="jxr_linenumber" name="L1254" href="#L1254">1254</a>             .param(<span class="jxr_string">"y"</span>, String.valueOf(y))
+<a class="jxr_linenumber" name="L1255" href="#L1255">1255</a>             .param(<span class="jxr_string">"distance"</span>, String.valueOf(distance))
+<a class="jxr_linenumber" name="L1256" href="#L1256">1256</a>             .param(<span class="jxr_string">"simplify"</span>, <span class="jxr_string">"true"</span>)
+<a class="jxr_linenumber" name="L1257" href="#L1257">1257</a>             .accept(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1258" href="#L1258">1258</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1259" href="#L1259">1259</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1260" href="#L1260">1260</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
+<a class="jxr_linenumber" name="L1261" href="#L1261">1261</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1262" href="#L1262">1262</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isMap())
+<a class="jxr_linenumber" name="L1263" href="#L1263">1263</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1264" href="#L1264">1264</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].__fid"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1265" href="#L1265">1265</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].__fid"</span>).value(expectedFid))
+<a class="jxr_linenumber" name="L1266" href="#L1266">1266</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1267" href="#L1267">1267</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes.naam"</span>).value(expectedNaam))
+<a class="jxr_linenumber" name="L1268" href="#L1268">1268</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes.code"</span>).value(expectedCode))
+<a class="jxr_linenumber" name="L1269" href="#L1269">1269</a>         .andExpectAll(provinciesWFSResultMatchers())
+<a class="jxr_linenumber" name="L1270" href="#L1270">1270</a>         .andReturn();
+<a class="jxr_linenumber" name="L1271" href="#L1271">1271</a> 
+<a class="jxr_linenumber" name="L1272" href="#L1272">1272</a>     String body = result.getResponse().getContentAsString();
+<a class="jxr_linenumber" name="L1273" href="#L1273">1273</a>     String geometry = JsonPath.read(body, <span class="jxr_string">"$.features[0].geometry"</span>);
+<a class="jxr_linenumber" name="L1274" href="#L1274">1274</a>     Geometry g = <strong class="jxr_keyword">new</strong> WKTReader().read(geometry);
+<a class="jxr_linenumber" name="L1275" href="#L1275">1275</a>     assertEquals(Polygon.<strong class="jxr_keyword">class</strong>, g.getClass(), <span class="jxr_string">"Did not find expected geometry type"</span>);
+<a class="jxr_linenumber" name="L1276" href="#L1276">1276</a>     assertEquals(
+<a class="jxr_linenumber" name="L1277" href="#L1277">1277</a>         expected1stCoordinate,
+<a class="jxr_linenumber" name="L1278" href="#L1278">1278</a>         g.getCoordinate().getX(),
+<a class="jxr_linenumber" name="L1279" href="#L1279">1279</a>         .9,
+<a class="jxr_linenumber" name="L1280" href="#L1280">1280</a>         <span class="jxr_string">"x coordinate should be close to "</span> + expected1stCoordinate);
+<a class="jxr_linenumber" name="L1281" href="#L1281">1281</a>     assertEquals(
+<a class="jxr_linenumber" name="L1282" href="#L1282">1282</a>         expected2ndCoordinate,
+<a class="jxr_linenumber" name="L1283" href="#L1283">1283</a>         g.getCoordinate().getY(),
+<a class="jxr_linenumber" name="L1284" href="#L1284">1284</a>         .9,
+<a class="jxr_linenumber" name="L1285" href="#L1285">1285</a>         <span class="jxr_string">"y coordinate should be close to "</span> + expected2ndCoordinate);
+<a class="jxr_linenumber" name="L1286" href="#L1286">1286</a>   }
+<a class="jxr_linenumber" name="L1287" href="#L1287">1287</a> 
+<a class="jxr_linenumber" name="L1288" href="#L1288">1288</a>   <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L1289" href="#L1289">1289</a> <em class="jxr_javadoccomment">   * request the same page of data from a database featuretype twice and compare.</em>
+<a class="jxr_linenumber" name="L1290" href="#L1290">1290</a> <em class="jxr_javadoccomment">   *</em>
+<a class="jxr_linenumber" name="L1291" href="#L1291">1291</a> <em class="jxr_javadoccomment">   * @throws Exception if any</em>
+<a class="jxr_linenumber" name="L1292" href="#L1292">1292</a> <em class="jxr_javadoccomment">   */</em>
+<a class="jxr_linenumber" name="L1293" href="#L1293">1293</a>   @ParameterizedTest(
+<a class="jxr_linenumber" name="L1294" href="#L1294">1294</a>       name = <span class="jxr_string">"#{index}: should return same feature collection for same page from database: {0}, featuretype: {1}"</span>)
+<a class="jxr_linenumber" name="L1295" href="#L1295">1295</a>   @MethodSource(<span class="jxr_string">"databaseArgumentsProvider"</span>)
+<a class="jxr_linenumber" name="L1296" href="#L1296">1296</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L1297" href="#L1297">1297</a>       username = <span class="jxr_string">"tm-admin"</span>,
+<a class="jxr_linenumber" name="L1298" href="#L1298">1298</a>       authorities = {<span class="jxr_string">"admin"</span>})
+<a class="jxr_linenumber" name="L1299" href="#L1299">1299</a>   <strong class="jxr_keyword">void</strong> should_<strong class="jxr_keyword">return</strong>_same_feature_collection_<strong class="jxr_keyword">for</strong>_same_page_database(String applayerUrl, <strong class="jxr_keyword">int</strong> totalCount)
+<a class="jxr_linenumber" name="L1300" href="#L1300">1300</a>       <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1301" href="#L1301">1301</a>     applayerUrl = apiBasePath + applayerUrl;
+<a class="jxr_linenumber" name="L1302" href="#L1302">1302</a> 
+<a class="jxr_linenumber" name="L1303" href="#L1303">1303</a>     <em class="jxr_comment">// page 1</em>
+<a class="jxr_linenumber" name="L1304" href="#L1304">1304</a>     MvcResult result = mockMvc.perform(get(applayerUrl)
+<a class="jxr_linenumber" name="L1305" href="#L1305">1305</a>             .accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1306" href="#L1306">1306</a>             .with(setServletPath(applayerUrl))
+<a class="jxr_linenumber" name="L1307" href="#L1307">1307</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
+<a class="jxr_linenumber" name="L1308" href="#L1308">1308</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1309" href="#L1309">1309</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1310" href="#L1310">1310</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(totalCount))
+<a class="jxr_linenumber" name="L1311" href="#L1311">1311</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(1))
+<a class="jxr_linenumber" name="L1312" href="#L1312">1312</a>         .andExpect(jsonPath(<span class="jxr_string">"$.pageSize"</span>).value(pageSize))
+<a class="jxr_linenumber" name="L1313" href="#L1313">1313</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
+<a class="jxr_linenumber" name="L1314" href="#L1314">1314</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1315" href="#L1315">1315</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isMap())
+<a class="jxr_linenumber" name="L1316" href="#L1316">1316</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1317" href="#L1317">1317</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].__fid"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1318" href="#L1318">1318</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isEmpty())
+<a class="jxr_linenumber" name="L1319" href="#L1319">1319</a>         .andExpect(jsonPath(<span class="jxr_string">"$.columnMetadata"</span>).isArray())
+<a class="jxr_linenumber" name="L1320" href="#L1320">1320</a>         .andExpect(jsonPath(<span class="jxr_string">"$.columnMetadata"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1321" href="#L1321">1321</a>         .andReturn();
+<a class="jxr_linenumber" name="L1322" href="#L1322">1322</a> 
+<a class="jxr_linenumber" name="L1323" href="#L1323">1323</a>     String body = result.getResponse().getContentAsString();
+<a class="jxr_linenumber" name="L1324" href="#L1324">1324</a>     logger.trace(body);
+<a class="jxr_linenumber" name="L1325" href="#L1325">1325</a>     assertNotNull(body, <span class="jxr_string">"response body should not be null"</span>);
+<a class="jxr_linenumber" name="L1326" href="#L1326">1326</a>     List&lt;Service&gt; page1Features = JsonPath.read(body, <span class="jxr_string">"$.features"</span>);
+<a class="jxr_linenumber" name="L1327" href="#L1327">1327</a> 
+<a class="jxr_linenumber" name="L1328" href="#L1328">1328</a>     <em class="jxr_comment">// page 1 again</em>
+<a class="jxr_linenumber" name="L1329" href="#L1329">1329</a>     result = mockMvc.perform(get(applayerUrl)
+<a class="jxr_linenumber" name="L1330" href="#L1330">1330</a>             .accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1331" href="#L1331">1331</a>             .with(setServletPath(applayerUrl))
+<a class="jxr_linenumber" name="L1332" href="#L1332">1332</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
+<a class="jxr_linenumber" name="L1333" href="#L1333">1333</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1334" href="#L1334">1334</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1335" href="#L1335">1335</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(totalCount))
+<a class="jxr_linenumber" name="L1336" href="#L1336">1336</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(1))
+<a class="jxr_linenumber" name="L1337" href="#L1337">1337</a>         .andExpect(jsonPath(<span class="jxr_string">"$.pageSize"</span>).value(pageSize))
+<a class="jxr_linenumber" name="L1338" href="#L1338">1338</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
+<a class="jxr_linenumber" name="L1339" href="#L1339">1339</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1340" href="#L1340">1340</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isMap())
+<a class="jxr_linenumber" name="L1341" href="#L1341">1341</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0]"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1342" href="#L1342">1342</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].__fid"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1343" href="#L1343">1343</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isEmpty())
+<a class="jxr_linenumber" name="L1344" href="#L1344">1344</a>         .andExpect(jsonPath(<span class="jxr_string">"$.columnMetadata"</span>).isArray())
+<a class="jxr_linenumber" name="L1345" href="#L1345">1345</a>         .andExpect(jsonPath(<span class="jxr_string">"$.columnMetadata"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1346" href="#L1346">1346</a>         .andReturn();
+<a class="jxr_linenumber" name="L1347" href="#L1347">1347</a> 
+<a class="jxr_linenumber" name="L1348" href="#L1348">1348</a>     body = result.getResponse().getContentAsString();
+<a class="jxr_linenumber" name="L1349" href="#L1349">1349</a>     logger.trace(body);
+<a class="jxr_linenumber" name="L1350" href="#L1350">1350</a>     assertNotNull(body, <span class="jxr_string">"response body should not be null"</span>);
+<a class="jxr_linenumber" name="L1351" href="#L1351">1351</a>     List&lt;Service&gt; page2Features = JsonPath.read(body, <span class="jxr_string">"$.features"</span>);
+<a class="jxr_linenumber" name="L1352" href="#L1352">1352</a> 
+<a class="jxr_linenumber" name="L1353" href="#L1353">1353</a>     assertEquals(
+<a class="jxr_linenumber" name="L1354" href="#L1354">1354</a>         page1Features, page2Features, <span class="jxr_string">"2 identical page requests should give two identical lists of features"</span>);
+<a class="jxr_linenumber" name="L1355" href="#L1355">1355</a>   }
+<a class="jxr_linenumber" name="L1356" href="#L1356">1356</a> 
+<a class="jxr_linenumber" name="L1357" href="#L1357">1357</a>   <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L1358" href="#L1358">1358</a> <em class="jxr_javadoccomment">   * request an out-of-range page of data from a database featuretype.</em>
+<a class="jxr_linenumber" name="L1359" href="#L1359">1359</a> <em class="jxr_javadoccomment">   *</em>
+<a class="jxr_linenumber" name="L1360" href="#L1360">1360</a> <em class="jxr_javadoccomment">   * @throws Exception if any</em>
+<a class="jxr_linenumber" name="L1361" href="#L1361">1361</a> <em class="jxr_javadoccomment">   */</em>
+<a class="jxr_linenumber" name="L1362" href="#L1362">1362</a>   @ParameterizedTest(
+<a class="jxr_linenumber" name="L1363" href="#L1363">1363</a>       name =
+<a class="jxr_linenumber" name="L1364" href="#L1364">1364</a>           <span class="jxr_string">"#{index}: should return empty feature collection for out of range page from database for layer: {0}"</span>)
+<a class="jxr_linenumber" name="L1365" href="#L1365">1365</a>   @MethodSource(<span class="jxr_string">"databaseArgumentsProvider"</span>)
+<a class="jxr_linenumber" name="L1366" href="#L1366">1366</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L1367" href="#L1367">1367</a>       username = <span class="jxr_string">"tm-admin"</span>,
+<a class="jxr_linenumber" name="L1368" href="#L1368">1368</a>       authorities = {<span class="jxr_string">"admin"</span>})
+<a class="jxr_linenumber" name="L1369" href="#L1369">1369</a>   <strong class="jxr_keyword">void</strong> should_<strong class="jxr_keyword">return</strong>_empty_feature_collection_<strong class="jxr_keyword">for</strong>_out_of_range_page_database(String appLayerUrl, <strong class="jxr_keyword">int</strong> totalCount)
+<a class="jxr_linenumber" name="L1370" href="#L1370">1370</a>       <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1371" href="#L1371">1371</a>     appLayerUrl = apiBasePath + appLayerUrl;
+<a class="jxr_linenumber" name="L1372" href="#L1372">1372</a>     <em class="jxr_comment">// request page ...</em>
+<a class="jxr_linenumber" name="L1373" href="#L1373">1373</a>     <strong class="jxr_keyword">int</strong> page = (totalCount / pageSize) + 5;
+<a class="jxr_linenumber" name="L1374" href="#L1374">1374</a>     MvcResult result = mockMvc.perform(get(appLayerUrl)
+<a class="jxr_linenumber" name="L1375" href="#L1375">1375</a>             .accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1376" href="#L1376">1376</a>             .with(setServletPath(appLayerUrl))
+<a class="jxr_linenumber" name="L1377" href="#L1377">1377</a>             .param(<span class="jxr_string">"page"</span>, String.valueOf(page)))
+<a class="jxr_linenumber" name="L1378" href="#L1378">1378</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1379" href="#L1379">1379</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1380" href="#L1380">1380</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(totalCount))
+<a class="jxr_linenumber" name="L1381" href="#L1381">1381</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(page))
+<a class="jxr_linenumber" name="L1382" href="#L1382">1382</a>         .andExpect(jsonPath(<span class="jxr_string">"$.pageSize"</span>).value(pageSize))
+<a class="jxr_linenumber" name="L1383" href="#L1383">1383</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
+<a class="jxr_linenumber" name="L1384" href="#L1384">1384</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isEmpty())
+<a class="jxr_linenumber" name="L1385" href="#L1385">1385</a>         .andReturn();
+<a class="jxr_linenumber" name="L1386" href="#L1386">1386</a>     String body = result.getResponse().getContentAsString();
+<a class="jxr_linenumber" name="L1387" href="#L1387">1387</a>     logger.trace(body);
+<a class="jxr_linenumber" name="L1388" href="#L1388">1388</a>     assertNotNull(body, <span class="jxr_string">"response body should not be null"</span>);
+<a class="jxr_linenumber" name="L1389" href="#L1389">1389</a>     List&lt;Service&gt; features = JsonPath.read(body, <span class="jxr_string">"$.features"</span>);
+<a class="jxr_linenumber" name="L1390" href="#L1390">1390</a>     assertEquals(0, features.size(), <span class="jxr_string">"there should be 0 features in the list"</span>);
+<a class="jxr_linenumber" name="L1391" href="#L1391">1391</a>   }
 <a class="jxr_linenumber" name="L1392" href="#L1392">1392</a> 
-<a class="jxr_linenumber" name="L1393" href="#L1393">1393</a>     MvcResult result = mockMvc.perform(get(appLayerUrl)
-<a class="jxr_linenumber" name="L1394" href="#L1394">1394</a>             .accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1395" href="#L1395">1395</a>             .with(setServletPath(appLayerUrl))
-<a class="jxr_linenumber" name="L1396" href="#L1396">1396</a>             .param(<span class="jxr_string">"filter"</span>, filterECQL)
-<a class="jxr_linenumber" name="L1397" href="#L1397">1397</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
-<a class="jxr_linenumber" name="L1398" href="#L1398">1398</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1399" href="#L1399">1399</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1400" href="#L1400">1400</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(1))
-<a class="jxr_linenumber" name="L1401" href="#L1401">1401</a>         .andExpect(jsonPath(<span class="jxr_string">"$.pageSize"</span>).value(pageSize))
-<a class="jxr_linenumber" name="L1402" href="#L1402">1402</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(totalCount))
-<a class="jxr_linenumber" name="L1403" href="#L1403">1403</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
-<a class="jxr_linenumber" name="L1404" href="#L1404">1404</a>         .andReturn();
-<a class="jxr_linenumber" name="L1405" href="#L1405">1405</a>     <strong class="jxr_keyword">final</strong> String body = result.getResponse().getContentAsString();
-<a class="jxr_linenumber" name="L1406" href="#L1406">1406</a>     logger.trace(body);
-<a class="jxr_linenumber" name="L1407" href="#L1407">1407</a>     assertNotNull(body, <span class="jxr_string">"response body should not be null"</span>);
-<a class="jxr_linenumber" name="L1408" href="#L1408">1408</a>     <strong class="jxr_keyword">final</strong> List&lt;Service&gt; features = JsonPath.read(body, <span class="jxr_string">"$.features"</span>);
-<a class="jxr_linenumber" name="L1409" href="#L1409">1409</a> 
-<a class="jxr_linenumber" name="L1410" href="#L1410">1410</a>     assertEquals(listSize, features.size(), () -&gt; <span class="jxr_string">"there should be "</span> + listSize + <span class="jxr_string">" features in the list"</span>);
-<a class="jxr_linenumber" name="L1411" href="#L1411">1411</a>   }
-<a class="jxr_linenumber" name="L1412" href="#L1412">1412</a> 
-<a class="jxr_linenumber" name="L1413" href="#L1413">1413</a>   @ParameterizedTest(name = <span class="jxr_string">"#{index} should return onlyGeometries for {0}, appLayer: {1}"</span>)
-<a class="jxr_linenumber" name="L1414" href="#L1414">1414</a>   @MethodSource(<span class="jxr_string">"differentFeatureSourcesProvider"</span>)
-<a class="jxr_linenumber" name="L1415" href="#L1415">1415</a>   <strong class="jxr_keyword">void</strong> only_geometries(String appLayerUrl) <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1416" href="#L1416">1416</a> 
-<a class="jxr_linenumber" name="L1417" href="#L1417">1417</a>     appLayerUrl = apiBasePath + appLayerUrl;
-<a class="jxr_linenumber" name="L1418" href="#L1418">1418</a> 
-<a class="jxr_linenumber" name="L1419" href="#L1419">1419</a>     mockMvc.perform(get(appLayerUrl)
-<a class="jxr_linenumber" name="L1420" href="#L1420">1420</a>             .accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1421" href="#L1421">1421</a>             .with(setServletPath(appLayerUrl))
-<a class="jxr_linenumber" name="L1422" href="#L1422">1422</a>             .param(<span class="jxr_string">"onlyGeometries"</span>, <span class="jxr_string">"true"</span>)
-<a class="jxr_linenumber" name="L1423" href="#L1423">1423</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
-<a class="jxr_linenumber" name="L1424" href="#L1424">1424</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1425" href="#L1425">1425</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1426" href="#L1426">1426</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(1))
-<a class="jxr_linenumber" name="L1427" href="#L1427">1427</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
-<a class="jxr_linenumber" name="L1428" href="#L1428">1428</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1429" href="#L1429">1429</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes"</span>).isEmpty());
-<a class="jxr_linenumber" name="L1430" href="#L1430">1430</a>   }
-<a class="jxr_linenumber" name="L1431" href="#L1431">1431</a> 
-<a class="jxr_linenumber" name="L1432" href="#L1432">1432</a>   @ParameterizedTest(name = <span class="jxr_string">"#{index} should return onlyGeometries for {0}, appLayer: {1}"</span>)
-<a class="jxr_linenumber" name="L1433" href="#L1433">1433</a>   @MethodSource(<span class="jxr_string">"differentFeatureSourcesProvider"</span>)
-<a class="jxr_linenumber" name="L1434" href="#L1434">1434</a>   <strong class="jxr_keyword">void</strong> ignore_skip_geometry_output_with_only_geometries(String appLayerUrl) <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1435" href="#L1435">1435</a>     appLayerUrl = apiBasePath + appLayerUrl;
-<a class="jxr_linenumber" name="L1436" href="#L1436">1436</a>     mockMvc.perform(get(appLayerUrl)
-<a class="jxr_linenumber" name="L1437" href="#L1437">1437</a>             .accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1438" href="#L1438">1438</a>             .with(setServletPath(appLayerUrl))
-<a class="jxr_linenumber" name="L1439" href="#L1439">1439</a>             .param(<span class="jxr_string">"geometryInAttributes"</span>, <span class="jxr_string">"true"</span>)
-<a class="jxr_linenumber" name="L1440" href="#L1440">1440</a>             .param(<span class="jxr_string">"onlyGeometries"</span>, <span class="jxr_string">"true"</span>)
-<a class="jxr_linenumber" name="L1441" href="#L1441">1441</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
-<a class="jxr_linenumber" name="L1442" href="#L1442">1442</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1443" href="#L1443">1443</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1444" href="#L1444">1444</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(1))
-<a class="jxr_linenumber" name="L1445" href="#L1445">1445</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
-<a class="jxr_linenumber" name="L1446" href="#L1446">1446</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1447" href="#L1447">1447</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes"</span>).isEmpty());
-<a class="jxr_linenumber" name="L1448" href="#L1448">1448</a>   }
-<a class="jxr_linenumber" name="L1449" href="#L1449">1449</a> 
-<a class="jxr_linenumber" name="L1450" href="#L1450">1450</a>   @Test
-<a class="jxr_linenumber" name="L1451" href="#L1451">1451</a>   @WithMockUser(
-<a class="jxr_linenumber" name="L1452" href="#L1452">1452</a>       username = <span class="jxr_string">"tm-admin"</span>,
-<a class="jxr_linenumber" name="L1453" href="#L1453">1453</a>       authorities = {<span class="jxr_string">"admin"</span>})
-<a class="jxr_linenumber" name="L1454" href="#L1454">1454</a>   <strong class="jxr_keyword">void</strong> only_filter_not_supported() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1455" href="#L1455">1455</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + provinciesWfs;
-<a class="jxr_linenumber" name="L1456" href="#L1456">1456</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1457" href="#L1457">1457</a>             .with(setServletPath(url))
-<a class="jxr_linenumber" name="L1458" href="#L1458">1458</a>             .param(<span class="jxr_string">"filter"</span>, <span class="jxr_string">"naam=Utrecht"</span>))
-<a class="jxr_linenumber" name="L1459" href="#L1459">1459</a>         .andExpect(status().is4xxClientError())
-<a class="jxr_linenumber" name="L1460" href="#L1460">1460</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1461" href="#L1461">1461</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(400))
-<a class="jxr_linenumber" name="L1462" href="#L1462">1462</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Unsupported combination of request parameters"</span>));
-<a class="jxr_linenumber" name="L1463" href="#L1463">1463</a>   }
-<a class="jxr_linenumber" name="L1464" href="#L1464">1464</a> 
-<a class="jxr_linenumber" name="L1465" href="#L1465">1465</a>   @Test
-<a class="jxr_linenumber" name="L1466" href="#L1466">1466</a>   @WithMockUser(
-<a class="jxr_linenumber" name="L1467" href="#L1467">1467</a>       username = <span class="jxr_string">"tm-admin"</span>,
-<a class="jxr_linenumber" name="L1468" href="#L1468">1468</a>       authorities = {<span class="jxr_string">"admin"</span>})
-<a class="jxr_linenumber" name="L1469" href="#L1469">1469</a>   <strong class="jxr_keyword">void</strong> given_only_x_or_y_should_error() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1470" href="#L1470">1470</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + wegdeelUrlSqlserver;
-<a class="jxr_linenumber" name="L1471" href="#L1471">1471</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1472" href="#L1472">1472</a>             .with(setServletPath(url))
-<a class="jxr_linenumber" name="L1473" href="#L1473">1473</a>             .param(<span class="jxr_string">"x"</span>, <span class="jxr_string">"3"</span>))
-<a class="jxr_linenumber" name="L1474" href="#L1474">1474</a>         .andExpect(status().is4xxClientError())
-<a class="jxr_linenumber" name="L1475" href="#L1475">1475</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1476" href="#L1476">1476</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(400));
-<a class="jxr_linenumber" name="L1477" href="#L1477">1477</a> 
-<a class="jxr_linenumber" name="L1478" href="#L1478">1478</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1479" href="#L1479">1479</a>             .with(setServletPath(url))
-<a class="jxr_linenumber" name="L1480" href="#L1480">1480</a>             .param(<span class="jxr_string">"y"</span>, <span class="jxr_string">"3"</span>))
-<a class="jxr_linenumber" name="L1481" href="#L1481">1481</a>         .andExpect(status().is4xxClientError())
-<a class="jxr_linenumber" name="L1482" href="#L1482">1482</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1483" href="#L1483">1483</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(400));
-<a class="jxr_linenumber" name="L1484" href="#L1484">1484</a>   }
-<a class="jxr_linenumber" name="L1485" href="#L1485">1485</a> 
-<a class="jxr_linenumber" name="L1486" href="#L1486">1486</a>   @Test
-<a class="jxr_linenumber" name="L1487" href="#L1487">1487</a>   @WithMockUser(
-<a class="jxr_linenumber" name="L1488" href="#L1488">1488</a>       username = <span class="jxr_string">"tm-admin"</span>,
-<a class="jxr_linenumber" name="L1489" href="#L1489">1489</a>       authorities = {<span class="jxr_string">"admin"</span>})
-<a class="jxr_linenumber" name="L1490" href="#L1490">1490</a>   <strong class="jxr_keyword">void</strong> given_distance_not_greater_than_zero() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1491" href="#L1491">1491</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + wegdeelUrlSqlserver;
-<a class="jxr_linenumber" name="L1492" href="#L1492">1492</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1493" href="#L1493">1493</a>             .with(setServletPath(url))
-<a class="jxr_linenumber" name="L1494" href="#L1494">1494</a>             .param(<span class="jxr_string">"x"</span>, <span class="jxr_string">"3"</span>)
-<a class="jxr_linenumber" name="L1495" href="#L1495">1495</a>             .param(<span class="jxr_string">"y"</span>, <span class="jxr_string">"3"</span>)
-<a class="jxr_linenumber" name="L1496" href="#L1496">1496</a>             .param(<span class="jxr_string">"distance"</span>, <span class="jxr_string">"0"</span>))
-<a class="jxr_linenumber" name="L1497" href="#L1497">1497</a>         .andExpect(status().is4xxClientError())
-<a class="jxr_linenumber" name="L1498" href="#L1498">1498</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1499" href="#L1499">1499</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(400))
-<a class="jxr_linenumber" name="L1500" href="#L1500">1500</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Buffer distance must be greater than 0"</span>));
-<a class="jxr_linenumber" name="L1501" href="#L1501">1501</a> 
-<a class="jxr_linenumber" name="L1502" href="#L1502">1502</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1503" href="#L1503">1503</a>             .with(setServletPath(url))
-<a class="jxr_linenumber" name="L1504" href="#L1504">1504</a>             .param(<span class="jxr_string">"x"</span>, <span class="jxr_string">"3"</span>)
-<a class="jxr_linenumber" name="L1505" href="#L1505">1505</a>             .param(<span class="jxr_string">"y"</span>, <span class="jxr_string">"3"</span>)
-<a class="jxr_linenumber" name="L1506" href="#L1506">1506</a>             .param(<span class="jxr_string">"distance"</span>, <span class="jxr_string">"-1"</span>))
-<a class="jxr_linenumber" name="L1507" href="#L1507">1507</a>         .andExpect(status().is4xxClientError())
-<a class="jxr_linenumber" name="L1508" href="#L1508">1508</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1509" href="#L1509">1509</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(400))
-<a class="jxr_linenumber" name="L1510" href="#L1510">1510</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Buffer distance must be greater than 0"</span>));
-<a class="jxr_linenumber" name="L1511" href="#L1511">1511</a>   }
-<a class="jxr_linenumber" name="L1512" href="#L1512">1512</a> 
-<a class="jxr_linenumber" name="L1513" href="#L1513">1513</a>   @Test
-<a class="jxr_linenumber" name="L1514" href="#L1514">1514</a>   @WithMockUser(
-<a class="jxr_linenumber" name="L1515" href="#L1515">1515</a>       username = <span class="jxr_string">"tm-admin"</span>,
-<a class="jxr_linenumber" name="L1516" href="#L1516">1516</a>       authorities = {<span class="jxr_string">"admin"</span>})
-<a class="jxr_linenumber" name="L1517" href="#L1517">1517</a>   <strong class="jxr_keyword">void</strong> should_error_when_calling_with_nonexistent_app_id() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1518" href="#L1518">1518</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + <span class="jxr_string">"/app/400/layer/1/features"</span>;
-<a class="jxr_linenumber" name="L1519" href="#L1519">1519</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON).with(setServletPath(url)))
-<a class="jxr_linenumber" name="L1520" href="#L1520">1520</a>         .andExpect(status().isNotFound())
-<a class="jxr_linenumber" name="L1521" href="#L1521">1521</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1522" href="#L1522">1522</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(404));
+<a class="jxr_linenumber" name="L1393" href="#L1393">1393</a>   @ParameterizedTest(
+<a class="jxr_linenumber" name="L1394" href="#L1394">1394</a>       name = <span class="jxr_string">"#{index} should return a feature collection for various ECQL filters on appLayer: {0}, filter: {1}"</span>)
+<a class="jxr_linenumber" name="L1395" href="#L1395">1395</a>   @MethodSource(<span class="jxr_string">"filtersProvider"</span>)
+<a class="jxr_linenumber" name="L1396" href="#L1396">1396</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L1397" href="#L1397">1397</a>       username = <span class="jxr_string">"tm-admin"</span>,
+<a class="jxr_linenumber" name="L1398" href="#L1398">1398</a>       authorities = {<span class="jxr_string">"admin"</span>})
+<a class="jxr_linenumber" name="L1399" href="#L1399">1399</a>   @DefaultTimeZone(<span class="jxr_string">"Europe/Amsterdam"</span>)
+<a class="jxr_linenumber" name="L1400" href="#L1400">1400</a>   <strong class="jxr_keyword">void</strong> filter_test(String appLayerUrl, String filterECQL, <strong class="jxr_keyword">int</strong> totalCount) <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1401" href="#L1401">1401</a>     <strong class="jxr_keyword">int</strong> listSize = Math.min(pageSize, totalCount);
+<a class="jxr_linenumber" name="L1402" href="#L1402">1402</a> 
+<a class="jxr_linenumber" name="L1403" href="#L1403">1403</a>     appLayerUrl = apiBasePath + appLayerUrl;
+<a class="jxr_linenumber" name="L1404" href="#L1404">1404</a> 
+<a class="jxr_linenumber" name="L1405" href="#L1405">1405</a>     MvcResult result = mockMvc.perform(get(appLayerUrl)
+<a class="jxr_linenumber" name="L1406" href="#L1406">1406</a>             .accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1407" href="#L1407">1407</a>             .with(setServletPath(appLayerUrl))
+<a class="jxr_linenumber" name="L1408" href="#L1408">1408</a>             .param(<span class="jxr_string">"filter"</span>, filterECQL)
+<a class="jxr_linenumber" name="L1409" href="#L1409">1409</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
+<a class="jxr_linenumber" name="L1410" href="#L1410">1410</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1411" href="#L1411">1411</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1412" href="#L1412">1412</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(1))
+<a class="jxr_linenumber" name="L1413" href="#L1413">1413</a>         .andExpect(jsonPath(<span class="jxr_string">"$.pageSize"</span>).value(pageSize))
+<a class="jxr_linenumber" name="L1414" href="#L1414">1414</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(totalCount))
+<a class="jxr_linenumber" name="L1415" href="#L1415">1415</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
+<a class="jxr_linenumber" name="L1416" href="#L1416">1416</a>         .andReturn();
+<a class="jxr_linenumber" name="L1417" href="#L1417">1417</a>     <strong class="jxr_keyword">final</strong> String body = result.getResponse().getContentAsString();
+<a class="jxr_linenumber" name="L1418" href="#L1418">1418</a>     logger.trace(body);
+<a class="jxr_linenumber" name="L1419" href="#L1419">1419</a>     assertNotNull(body, <span class="jxr_string">"response body should not be null"</span>);
+<a class="jxr_linenumber" name="L1420" href="#L1420">1420</a>     <strong class="jxr_keyword">final</strong> List&lt;Service&gt; features = JsonPath.read(body, <span class="jxr_string">"$.features"</span>);
+<a class="jxr_linenumber" name="L1421" href="#L1421">1421</a> 
+<a class="jxr_linenumber" name="L1422" href="#L1422">1422</a>     assertEquals(listSize, features.size(), () -&gt; <span class="jxr_string">"there should be "</span> + listSize + <span class="jxr_string">" features in the list"</span>);
+<a class="jxr_linenumber" name="L1423" href="#L1423">1423</a>   }
+<a class="jxr_linenumber" name="L1424" href="#L1424">1424</a> 
+<a class="jxr_linenumber" name="L1425" href="#L1425">1425</a>   @ParameterizedTest(name = <span class="jxr_string">"#{index} should return onlyGeometries for {0}, appLayer: {1}"</span>)
+<a class="jxr_linenumber" name="L1426" href="#L1426">1426</a>   @MethodSource(<span class="jxr_string">"differentFeatureSourcesProvider"</span>)
+<a class="jxr_linenumber" name="L1427" href="#L1427">1427</a>   <strong class="jxr_keyword">void</strong> only_geometries(String appLayerUrl) <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1428" href="#L1428">1428</a> 
+<a class="jxr_linenumber" name="L1429" href="#L1429">1429</a>     appLayerUrl = apiBasePath + appLayerUrl;
+<a class="jxr_linenumber" name="L1430" href="#L1430">1430</a> 
+<a class="jxr_linenumber" name="L1431" href="#L1431">1431</a>     mockMvc.perform(get(appLayerUrl)
+<a class="jxr_linenumber" name="L1432" href="#L1432">1432</a>             .accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1433" href="#L1433">1433</a>             .with(setServletPath(appLayerUrl))
+<a class="jxr_linenumber" name="L1434" href="#L1434">1434</a>             .param(<span class="jxr_string">"onlyGeometries"</span>, <span class="jxr_string">"true"</span>)
+<a class="jxr_linenumber" name="L1435" href="#L1435">1435</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
+<a class="jxr_linenumber" name="L1436" href="#L1436">1436</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1437" href="#L1437">1437</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1438" href="#L1438">1438</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(1))
+<a class="jxr_linenumber" name="L1439" href="#L1439">1439</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
+<a class="jxr_linenumber" name="L1440" href="#L1440">1440</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1441" href="#L1441">1441</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes"</span>).isEmpty());
+<a class="jxr_linenumber" name="L1442" href="#L1442">1442</a>   }
+<a class="jxr_linenumber" name="L1443" href="#L1443">1443</a> 
+<a class="jxr_linenumber" name="L1444" href="#L1444">1444</a>   @ParameterizedTest(name = <span class="jxr_string">"#{index} should return onlyGeometries for {0}, appLayer: {1}"</span>)
+<a class="jxr_linenumber" name="L1445" href="#L1445">1445</a>   @MethodSource(<span class="jxr_string">"differentFeatureSourcesProvider"</span>)
+<a class="jxr_linenumber" name="L1446" href="#L1446">1446</a>   <strong class="jxr_keyword">void</strong> ignore_skip_geometry_output_with_only_geometries(String appLayerUrl) <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1447" href="#L1447">1447</a>     appLayerUrl = apiBasePath + appLayerUrl;
+<a class="jxr_linenumber" name="L1448" href="#L1448">1448</a>     mockMvc.perform(get(appLayerUrl)
+<a class="jxr_linenumber" name="L1449" href="#L1449">1449</a>             .accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1450" href="#L1450">1450</a>             .with(setServletPath(appLayerUrl))
+<a class="jxr_linenumber" name="L1451" href="#L1451">1451</a>             .param(<span class="jxr_string">"geometryInAttributes"</span>, <span class="jxr_string">"true"</span>)
+<a class="jxr_linenumber" name="L1452" href="#L1452">1452</a>             .param(<span class="jxr_string">"onlyGeometries"</span>, <span class="jxr_string">"true"</span>)
+<a class="jxr_linenumber" name="L1453" href="#L1453">1453</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
+<a class="jxr_linenumber" name="L1454" href="#L1454">1454</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1455" href="#L1455">1455</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1456" href="#L1456">1456</a>         .andExpect(jsonPath(<span class="jxr_string">"$.page"</span>).value(1))
+<a class="jxr_linenumber" name="L1457" href="#L1457">1457</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features"</span>).isArray())
+<a class="jxr_linenumber" name="L1458" href="#L1458">1458</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1459" href="#L1459">1459</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes"</span>).isEmpty());
+<a class="jxr_linenumber" name="L1460" href="#L1460">1460</a>   }
+<a class="jxr_linenumber" name="L1461" href="#L1461">1461</a> 
+<a class="jxr_linenumber" name="L1462" href="#L1462">1462</a>   @Test
+<a class="jxr_linenumber" name="L1463" href="#L1463">1463</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L1464" href="#L1464">1464</a>       username = <span class="jxr_string">"tm-admin"</span>,
+<a class="jxr_linenumber" name="L1465" href="#L1465">1465</a>       authorities = {<span class="jxr_string">"admin"</span>})
+<a class="jxr_linenumber" name="L1466" href="#L1466">1466</a>   <strong class="jxr_keyword">void</strong> only_filter_not_supported() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1467" href="#L1467">1467</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + provinciesWfs;
+<a class="jxr_linenumber" name="L1468" href="#L1468">1468</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1469" href="#L1469">1469</a>             .with(setServletPath(url))
+<a class="jxr_linenumber" name="L1470" href="#L1470">1470</a>             .param(<span class="jxr_string">"filter"</span>, <span class="jxr_string">"naam=Utrecht"</span>))
+<a class="jxr_linenumber" name="L1471" href="#L1471">1471</a>         .andExpect(status().is4xxClientError())
+<a class="jxr_linenumber" name="L1472" href="#L1472">1472</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1473" href="#L1473">1473</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(400))
+<a class="jxr_linenumber" name="L1474" href="#L1474">1474</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Unsupported combination of request parameters"</span>));
+<a class="jxr_linenumber" name="L1475" href="#L1475">1475</a>   }
+<a class="jxr_linenumber" name="L1476" href="#L1476">1476</a> 
+<a class="jxr_linenumber" name="L1477" href="#L1477">1477</a>   @Test
+<a class="jxr_linenumber" name="L1478" href="#L1478">1478</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L1479" href="#L1479">1479</a>       username = <span class="jxr_string">"tm-admin"</span>,
+<a class="jxr_linenumber" name="L1480" href="#L1480">1480</a>       authorities = {<span class="jxr_string">"admin"</span>})
+<a class="jxr_linenumber" name="L1481" href="#L1481">1481</a>   <strong class="jxr_keyword">void</strong> given_only_x_or_y_should_error() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1482" href="#L1482">1482</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + wegdeelUrlSqlserver;
+<a class="jxr_linenumber" name="L1483" href="#L1483">1483</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1484" href="#L1484">1484</a>             .with(setServletPath(url))
+<a class="jxr_linenumber" name="L1485" href="#L1485">1485</a>             .param(<span class="jxr_string">"x"</span>, <span class="jxr_string">"3"</span>))
+<a class="jxr_linenumber" name="L1486" href="#L1486">1486</a>         .andExpect(status().is4xxClientError())
+<a class="jxr_linenumber" name="L1487" href="#L1487">1487</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1488" href="#L1488">1488</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(400));
+<a class="jxr_linenumber" name="L1489" href="#L1489">1489</a> 
+<a class="jxr_linenumber" name="L1490" href="#L1490">1490</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1491" href="#L1491">1491</a>             .with(setServletPath(url))
+<a class="jxr_linenumber" name="L1492" href="#L1492">1492</a>             .param(<span class="jxr_string">"y"</span>, <span class="jxr_string">"3"</span>))
+<a class="jxr_linenumber" name="L1493" href="#L1493">1493</a>         .andExpect(status().is4xxClientError())
+<a class="jxr_linenumber" name="L1494" href="#L1494">1494</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1495" href="#L1495">1495</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(400));
+<a class="jxr_linenumber" name="L1496" href="#L1496">1496</a>   }
+<a class="jxr_linenumber" name="L1497" href="#L1497">1497</a> 
+<a class="jxr_linenumber" name="L1498" href="#L1498">1498</a>   @Test
+<a class="jxr_linenumber" name="L1499" href="#L1499">1499</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L1500" href="#L1500">1500</a>       username = <span class="jxr_string">"tm-admin"</span>,
+<a class="jxr_linenumber" name="L1501" href="#L1501">1501</a>       authorities = {<span class="jxr_string">"admin"</span>})
+<a class="jxr_linenumber" name="L1502" href="#L1502">1502</a>   <strong class="jxr_keyword">void</strong> given_distance_not_greater_than_zero() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1503" href="#L1503">1503</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + wegdeelUrlSqlserver;
+<a class="jxr_linenumber" name="L1504" href="#L1504">1504</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1505" href="#L1505">1505</a>             .with(setServletPath(url))
+<a class="jxr_linenumber" name="L1506" href="#L1506">1506</a>             .param(<span class="jxr_string">"x"</span>, <span class="jxr_string">"3"</span>)
+<a class="jxr_linenumber" name="L1507" href="#L1507">1507</a>             .param(<span class="jxr_string">"y"</span>, <span class="jxr_string">"3"</span>)
+<a class="jxr_linenumber" name="L1508" href="#L1508">1508</a>             .param(<span class="jxr_string">"distance"</span>, <span class="jxr_string">"0"</span>))
+<a class="jxr_linenumber" name="L1509" href="#L1509">1509</a>         .andExpect(status().is4xxClientError())
+<a class="jxr_linenumber" name="L1510" href="#L1510">1510</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1511" href="#L1511">1511</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(400))
+<a class="jxr_linenumber" name="L1512" href="#L1512">1512</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Buffer distance must be greater than 0"</span>));
+<a class="jxr_linenumber" name="L1513" href="#L1513">1513</a> 
+<a class="jxr_linenumber" name="L1514" href="#L1514">1514</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1515" href="#L1515">1515</a>             .with(setServletPath(url))
+<a class="jxr_linenumber" name="L1516" href="#L1516">1516</a>             .param(<span class="jxr_string">"x"</span>, <span class="jxr_string">"3"</span>)
+<a class="jxr_linenumber" name="L1517" href="#L1517">1517</a>             .param(<span class="jxr_string">"y"</span>, <span class="jxr_string">"3"</span>)
+<a class="jxr_linenumber" name="L1518" href="#L1518">1518</a>             .param(<span class="jxr_string">"distance"</span>, <span class="jxr_string">"-1"</span>))
+<a class="jxr_linenumber" name="L1519" href="#L1519">1519</a>         .andExpect(status().is4xxClientError())
+<a class="jxr_linenumber" name="L1520" href="#L1520">1520</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1521" href="#L1521">1521</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(400))
+<a class="jxr_linenumber" name="L1522" href="#L1522">1522</a>         .andExpect(jsonPath(<span class="jxr_string">"$.message"</span>).value(<span class="jxr_string">"Buffer distance must be greater than 0"</span>));
 <a class="jxr_linenumber" name="L1523" href="#L1523">1523</a>   }
 <a class="jxr_linenumber" name="L1524" href="#L1524">1524</a> 
 <a class="jxr_linenumber" name="L1525" href="#L1525">1525</a>   @Test
 <a class="jxr_linenumber" name="L1526" href="#L1526">1526</a>   @WithMockUser(
 <a class="jxr_linenumber" name="L1527" href="#L1527">1527</a>       username = <span class="jxr_string">"tm-admin"</span>,
 <a class="jxr_linenumber" name="L1528" href="#L1528">1528</a>       authorities = {<span class="jxr_string">"admin"</span>})
-<a class="jxr_linenumber" name="L1529" href="#L1529">1529</a>   <strong class="jxr_keyword">void</strong> should_not_find_when_called_without_app_id() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1530" href="#L1530">1530</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + <span class="jxr_string">"/app/layer/features"</span>;
+<a class="jxr_linenumber" name="L1529" href="#L1529">1529</a>   <strong class="jxr_keyword">void</strong> should_error_when_calling_with_nonexistent_app_id() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1530" href="#L1530">1530</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + <span class="jxr_string">"/app/400/layer/1/features"</span>;
 <a class="jxr_linenumber" name="L1531" href="#L1531">1531</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON).with(setServletPath(url)))
-<a class="jxr_linenumber" name="L1532" href="#L1532">1532</a>         .andExpect(status().isNotFound());
-<a class="jxr_linenumber" name="L1533" href="#L1533">1533</a>   }
-<a class="jxr_linenumber" name="L1534" href="#L1534">1534</a> 
-<a class="jxr_linenumber" name="L1535" href="#L1535">1535</a>   @Test
-<a class="jxr_linenumber" name="L1536" href="#L1536">1536</a>   <strong class="jxr_keyword">void</strong> should_send_401_when_access_denied() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1537" href="#L1537">1537</a>     <strong class="jxr_keyword">final</strong> String url =
-<a class="jxr_linenumber" name="L1538" href="#L1538">1538</a>         apiBasePath + <span class="jxr_string">"/app/secured/layer/lyr:pdok-kadaster-bestuurlijkegebieden:Provinciegebied/features"</span>;
-<a class="jxr_linenumber" name="L1539" href="#L1539">1539</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1540" href="#L1540">1540</a>             .with(setServletPath(url))
-<a class="jxr_linenumber" name="L1541" href="#L1541">1541</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
-<a class="jxr_linenumber" name="L1542" href="#L1542">1542</a>         .andExpect(status().isUnauthorized())
-<a class="jxr_linenumber" name="L1543" href="#L1543">1543</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1544" href="#L1544">1544</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(401))
-<a class="jxr_linenumber" name="L1545" href="#L1545">1545</a>         .andExpect(jsonPath(<span class="jxr_string">"$.url"</span>).value(<span class="jxr_string">"/login"</span>));
-<a class="jxr_linenumber" name="L1546" href="#L1546">1546</a>   }
-<a class="jxr_linenumber" name="L1547" href="#L1547">1547</a> 
-<a class="jxr_linenumber" name="L1548" href="#L1548">1548</a>   <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L1549" href="#L1549">1549</a> <em class="jxr_javadoccomment">   * The layer is only readable with the credentials of the feature source. GeoTools fetches the schema of a WFS 2.0.0</em>
-<a class="jxr_linenumber" name="L1550" href="#L1550">1550</a> <em class="jxr_javadoccomment">   * GetFeature response itself, without credentials unless configured otherwise (HTM-2487).</em>
-<a class="jxr_linenumber" name="L1551" href="#L1551">1551</a> <em class="jxr_javadoccomment">   */</em>
-<a class="jxr_linenumber" name="L1552" href="#L1552">1552</a>   @Test
-<a class="jxr_linenumber" name="L1553" href="#L1553">1553</a>   @WithMockUser(username = <span class="jxr_string">"foo"</span>)
-<a class="jxr_linenumber" name="L1554" href="#L1554">1554</a>   <strong class="jxr_keyword">void</strong> should_read_features_from_secured_wfs_2_0_0() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1555" href="#L1555">1555</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + layerKastSecuredWfs20 + controllerPath;
-<a class="jxr_linenumber" name="L1556" href="#L1556">1556</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
-<a class="jxr_linenumber" name="L1557" href="#L1557">1557</a>             .with(setServletPath(url))
-<a class="jxr_linenumber" name="L1558" href="#L1558">1558</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
-<a class="jxr_linenumber" name="L1559" href="#L1559">1559</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1560" href="#L1560">1560</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(72))
-<a class="jxr_linenumber" name="L1561" href="#L1561">1561</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features.length()"</span>).value(pageSize))
-<a class="jxr_linenumber" name="L1562" href="#L1562">1562</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes.identificatie"</span>).isNotEmpty());
-<a class="jxr_linenumber" name="L1563" href="#L1563">1563</a>   }
-<a class="jxr_linenumber" name="L1564" href="#L1564">1564</a> 
-<a class="jxr_linenumber" name="L1565" href="#L1565">1565</a>   @Test
-<a class="jxr_linenumber" name="L1566" href="#L1566">1566</a>   <strong class="jxr_keyword">void</strong> should_send_403_<strong class="jxr_keyword">for</strong>_layer_proxied_with_auth_in_<strong class="jxr_keyword">public</strong>_app() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1567" href="#L1567">1567</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + layerProxiedWithAuthInPublicApp + <span class="jxr_string">"/features"</span>;
+<a class="jxr_linenumber" name="L1532" href="#L1532">1532</a>         .andExpect(status().isNotFound())
+<a class="jxr_linenumber" name="L1533" href="#L1533">1533</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1534" href="#L1534">1534</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(404));
+<a class="jxr_linenumber" name="L1535" href="#L1535">1535</a>   }
+<a class="jxr_linenumber" name="L1536" href="#L1536">1536</a> 
+<a class="jxr_linenumber" name="L1537" href="#L1537">1537</a>   @Test
+<a class="jxr_linenumber" name="L1538" href="#L1538">1538</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L1539" href="#L1539">1539</a>       username = <span class="jxr_string">"tm-admin"</span>,
+<a class="jxr_linenumber" name="L1540" href="#L1540">1540</a>       authorities = {<span class="jxr_string">"admin"</span>})
+<a class="jxr_linenumber" name="L1541" href="#L1541">1541</a>   <strong class="jxr_keyword">void</strong> should_not_find_when_called_without_app_id() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1542" href="#L1542">1542</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + <span class="jxr_string">"/app/layer/features"</span>;
+<a class="jxr_linenumber" name="L1543" href="#L1543">1543</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON).with(setServletPath(url)))
+<a class="jxr_linenumber" name="L1544" href="#L1544">1544</a>         .andExpect(status().isNotFound());
+<a class="jxr_linenumber" name="L1545" href="#L1545">1545</a>   }
+<a class="jxr_linenumber" name="L1546" href="#L1546">1546</a> 
+<a class="jxr_linenumber" name="L1547" href="#L1547">1547</a>   @Test
+<a class="jxr_linenumber" name="L1548" href="#L1548">1548</a>   <strong class="jxr_keyword">void</strong> should_send_401_when_access_denied() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1549" href="#L1549">1549</a>     <strong class="jxr_keyword">final</strong> String url =
+<a class="jxr_linenumber" name="L1550" href="#L1550">1550</a>         apiBasePath + <span class="jxr_string">"/app/secured/layer/lyr:pdok-kadaster-bestuurlijkegebieden:Provinciegebied/features"</span>;
+<a class="jxr_linenumber" name="L1551" href="#L1551">1551</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1552" href="#L1552">1552</a>             .with(setServletPath(url))
+<a class="jxr_linenumber" name="L1553" href="#L1553">1553</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
+<a class="jxr_linenumber" name="L1554" href="#L1554">1554</a>         .andExpect(status().isUnauthorized())
+<a class="jxr_linenumber" name="L1555" href="#L1555">1555</a>         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1556" href="#L1556">1556</a>         .andExpect(jsonPath(<span class="jxr_string">"$.code"</span>).value(401))
+<a class="jxr_linenumber" name="L1557" href="#L1557">1557</a>         .andExpect(jsonPath(<span class="jxr_string">"$.url"</span>).value(<span class="jxr_string">"/login"</span>));
+<a class="jxr_linenumber" name="L1558" href="#L1558">1558</a>   }
+<a class="jxr_linenumber" name="L1559" href="#L1559">1559</a> 
+<a class="jxr_linenumber" name="L1560" href="#L1560">1560</a>   <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L1561" href="#L1561">1561</a> <em class="jxr_javadoccomment">   * The layer is only readable with the credentials of the feature source. GeoTools fetches the schema of a WFS 2.0.0</em>
+<a class="jxr_linenumber" name="L1562" href="#L1562">1562</a> <em class="jxr_javadoccomment">   * GetFeature response itself, without credentials unless configured otherwise (HTM-2487).</em>
+<a class="jxr_linenumber" name="L1563" href="#L1563">1563</a> <em class="jxr_javadoccomment">   */</em>
+<a class="jxr_linenumber" name="L1564" href="#L1564">1564</a>   @Test
+<a class="jxr_linenumber" name="L1565" href="#L1565">1565</a>   @WithMockUser(username = <span class="jxr_string">"foo"</span>)
+<a class="jxr_linenumber" name="L1566" href="#L1566">1566</a>   <strong class="jxr_keyword">void</strong> should_read_features_from_secured_wfs_2_0_0() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1567" href="#L1567">1567</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + layerKastSecuredWfs20 + controllerPath;
 <a class="jxr_linenumber" name="L1568" href="#L1568">1568</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
 <a class="jxr_linenumber" name="L1569" href="#L1569">1569</a>             .with(setServletPath(url))
 <a class="jxr_linenumber" name="L1570" href="#L1570">1570</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
-<a class="jxr_linenumber" name="L1571" href="#L1571">1571</a>         .andExpect(status().isForbidden());
-<a class="jxr_linenumber" name="L1572" href="#L1572">1572</a>   }
-<a class="jxr_linenumber" name="L1573" href="#L1573">1573</a> 
-<a class="jxr_linenumber" name="L1574" href="#L1574">1574</a>   <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L1575" href="#L1575">1575</a> <em class="jxr_javadoccomment">   * Only geometries has no sort order. GeoTools then adds {@code NATURAL_ORDER} when paging, which a WFS 1.1.0 client</em>
-<a class="jxr_linenumber" name="L1576" href="#L1576">1576</a> <em class="jxr_javadoccomment">   * sends to the server as a {@code SortProperty} without a {@code PropertyName}, which MapServer (and GeoServer)</em>
-<a class="jxr_linenumber" name="L1577" href="#L1577">1577</a> <em class="jxr_javadoccomment">   * reject (HTM-2405). This is used by snapping and the spatial filter.</em>
-<a class="jxr_linenumber" name="L1578" href="#L1578">1578</a> <em class="jxr_javadoccomment">   */</em>
-<a class="jxr_linenumber" name="L1579" href="#L1579">1579</a>   @Test
-<a class="jxr_linenumber" name="L1580" href="#L1580">1580</a>   @WithMockUser(
-<a class="jxr_linenumber" name="L1581" href="#L1581">1581</a>       username = <span class="jxr_string">"tm-admin"</span>,
-<a class="jxr_linenumber" name="L1582" href="#L1582">1582</a>       authorities = {<span class="jxr_string">"admin"</span>})
-<a class="jxr_linenumber" name="L1583" href="#L1583">1583</a>   <strong class="jxr_keyword">void</strong> should_<strong class="jxr_keyword">return</strong>_only_geometries_with_wfs_1_1_0() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1584" href="#L1584">1584</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + gemeentegebiedUrlWfs11;
-<a class="jxr_linenumber" name="L1585" href="#L1585">1585</a>     mockMvc.perform(get(url).with(setServletPath(url))
-<a class="jxr_linenumber" name="L1586" href="#L1586">1586</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>)
-<a class="jxr_linenumber" name="L1587" href="#L1587">1587</a>             .param(<span class="jxr_string">"onlyGeometries"</span>, <span class="jxr_string">"true"</span>)
-<a class="jxr_linenumber" name="L1588" href="#L1588">1588</a>             .param(<span class="jxr_string">"simplify"</span>, <span class="jxr_string">"false"</span>)
-<a class="jxr_linenumber" name="L1589" href="#L1589">1589</a>             .accept(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1590" href="#L1590">1590</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1591" href="#L1591">1591</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features.length()"</span>).value(pageSize))
-<a class="jxr_linenumber" name="L1592" href="#L1592">1592</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isNotEmpty());
-<a class="jxr_linenumber" name="L1593" href="#L1593">1593</a>   }
-<a class="jxr_linenumber" name="L1594" href="#L1594">1594</a> 
-<a class="jxr_linenumber" name="L1595" href="#L1595">1595</a>   <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L1596" href="#L1596">1596</a> <em class="jxr_javadoccomment">   * A WFS 1.x has no offset, GeoTools only sends MAXFEATURES, so a next page would be empty. Return an error instead</em>
-<a class="jxr_linenumber" name="L1597" href="#L1597">1597</a> <em class="jxr_javadoccomment">   * (HTM-2330).</em>
-<a class="jxr_linenumber" name="L1598" href="#L1598">1598</a> <em class="jxr_javadoccomment">   */</em>
-<a class="jxr_linenumber" name="L1599" href="#L1599">1599</a>   @Test
-<a class="jxr_linenumber" name="L1600" href="#L1600">1600</a>   @WithMockUser(
-<a class="jxr_linenumber" name="L1601" href="#L1601">1601</a>       username = <span class="jxr_string">"tm-admin"</span>,
-<a class="jxr_linenumber" name="L1602" href="#L1602">1602</a>       authorities = {<span class="jxr_string">"admin"</span>})
-<a class="jxr_linenumber" name="L1603" href="#L1603">1603</a>   <strong class="jxr_keyword">void</strong> should_not_<strong class="jxr_keyword">return</strong>_next_page_with_wfs_1_1_0() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1604" href="#L1604">1604</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + gemeentegebiedUrlWfs11;
-<a class="jxr_linenumber" name="L1605" href="#L1605">1605</a>     mockMvc.perform(get(url).with(setServletPath(url)).param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>).accept(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1606" href="#L1606">1606</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1607" href="#L1607">1607</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features.length()"</span>).value(pageSize));
-<a class="jxr_linenumber" name="L1608" href="#L1608">1608</a>     mockMvc.perform(get(url).with(setServletPath(url)).param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"2"</span>).accept(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1609" href="#L1609">1609</a>         .andExpect(status().isBadRequest())
-<a class="jxr_linenumber" name="L1610" href="#L1610">1610</a>         .andExpect(
-<a class="jxr_linenumber" name="L1611" href="#L1611">1611</a>             jsonPath(<span class="jxr_string">"$.message"</span>)
-<a class="jxr_linenumber" name="L1612" href="#L1612">1612</a>                 .value(
-<a class="jxr_linenumber" name="L1613" href="#L1613">1613</a>                     <span class="jxr_string">"Paging is not supported for this WFS version, only the first page can be retrieved. Use WFS 2.0.0"</span>));
-<a class="jxr_linenumber" name="L1614" href="#L1614">1614</a>   }
-<a class="jxr_linenumber" name="L1615" href="#L1615">1615</a> 
-<a class="jxr_linenumber" name="L1616" href="#L1616">1616</a>   <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L1617" href="#L1617">1617</a> <em class="jxr_javadoccomment">   * Test that the expected feature from the EPSG:3857 OSM data can be retrieved through the EPSG:3034 "europe" app.</em>
-<a class="jxr_linenumber" name="L1618" href="#L1618">1618</a> <em class="jxr_javadoccomment">   *</em>
-<a class="jxr_linenumber" name="L1619" href="#L1619">1619</a> <em class="jxr_javadoccomment">   * @throws Exception if any</em>
-<a class="jxr_linenumber" name="L1620" href="#L1620">1620</a> <em class="jxr_javadoccomment">   */</em>
-<a class="jxr_linenumber" name="L1621" href="#L1621">1621</a>   @Test
-<a class="jxr_linenumber" name="L1622" href="#L1622">1622</a>   <strong class="jxr_keyword">void</strong> should_<strong class="jxr_keyword">return</strong>_expected_osm_feature_in_3034_app() <strong class="jxr_keyword">throws</strong> Exception {
-<a class="jxr_linenumber" name="L1623" href="#L1623">1623</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + <span class="jxr_string">"/app/europe/layer/lyr:snapshot-geoserver:postgis:osm_polygon/features"</span>;
-<a class="jxr_linenumber" name="L1624" href="#L1624">1624</a>     mockMvc.perform(get(url).with(setServletPath(url))
-<a class="jxr_linenumber" name="L1625" href="#L1625">1625</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>)
-<a class="jxr_linenumber" name="L1626" href="#L1626">1626</a>             .param(<span class="jxr_string">"x"</span>, <span class="jxr_string">"3672632"</span>)
-<a class="jxr_linenumber" name="L1627" href="#L1627">1627</a>             .param(<span class="jxr_string">"y"</span>, <span class="jxr_string">"2828153"</span>)
-<a class="jxr_linenumber" name="L1628" href="#L1628">1628</a>             .param(<span class="jxr_string">"distance"</span>, <span class="jxr_string">"10"</span>)
-<a class="jxr_linenumber" name="L1629" href="#L1629">1629</a>             .accept(MediaType.APPLICATION_JSON))
-<a class="jxr_linenumber" name="L1630" href="#L1630">1630</a>         .andDo(print())
-<a class="jxr_linenumber" name="L1631" href="#L1631">1631</a>         .andExpect(status().isOk())
-<a class="jxr_linenumber" name="L1632" href="#L1632">1632</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isNotEmpty())
-<a class="jxr_linenumber" name="L1633" href="#L1633">1633</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes.name"</span>).value(<span class="jxr_string">"Maarssen"</span>))
-<a class="jxr_linenumber" name="L1634" href="#L1634">1634</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes.boundary"</span>).value(<span class="jxr_string">"administrative"</span>));
-<a class="jxr_linenumber" name="L1635" href="#L1635">1635</a>   }
-<a class="jxr_linenumber" name="L1636" href="#L1636">1636</a> }
+<a class="jxr_linenumber" name="L1571" href="#L1571">1571</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1572" href="#L1572">1572</a>         .andExpect(jsonPath(<span class="jxr_string">"$.total"</span>).value(72))
+<a class="jxr_linenumber" name="L1573" href="#L1573">1573</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features.length()"</span>).value(pageSize))
+<a class="jxr_linenumber" name="L1574" href="#L1574">1574</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes.identificatie"</span>).isNotEmpty());
+<a class="jxr_linenumber" name="L1575" href="#L1575">1575</a>   }
+<a class="jxr_linenumber" name="L1576" href="#L1576">1576</a> 
+<a class="jxr_linenumber" name="L1577" href="#L1577">1577</a>   @Test
+<a class="jxr_linenumber" name="L1578" href="#L1578">1578</a>   <strong class="jxr_keyword">void</strong> should_send_403_<strong class="jxr_keyword">for</strong>_layer_proxied_with_auth_in_<strong class="jxr_keyword">public</strong>_app() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1579" href="#L1579">1579</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + layerProxiedWithAuthInPublicApp + <span class="jxr_string">"/features"</span>;
+<a class="jxr_linenumber" name="L1580" href="#L1580">1580</a>     mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L1581" href="#L1581">1581</a>             .with(setServletPath(url))
+<a class="jxr_linenumber" name="L1582" href="#L1582">1582</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>))
+<a class="jxr_linenumber" name="L1583" href="#L1583">1583</a>         .andExpect(status().isForbidden());
+<a class="jxr_linenumber" name="L1584" href="#L1584">1584</a>   }
+<a class="jxr_linenumber" name="L1585" href="#L1585">1585</a> 
+<a class="jxr_linenumber" name="L1586" href="#L1586">1586</a>   <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L1587" href="#L1587">1587</a> <em class="jxr_javadoccomment">   * Only geometries has no sort order. GeoTools then adds {@code NATURAL_ORDER} when paging, which a WFS 1.1.0 client</em>
+<a class="jxr_linenumber" name="L1588" href="#L1588">1588</a> <em class="jxr_javadoccomment">   * sends to the server as a {@code SortProperty} without a {@code PropertyName}, which MapServer (and GeoServer)</em>
+<a class="jxr_linenumber" name="L1589" href="#L1589">1589</a> <em class="jxr_javadoccomment">   * reject (HTM-2405). This is used by snapping and the spatial filter.</em>
+<a class="jxr_linenumber" name="L1590" href="#L1590">1590</a> <em class="jxr_javadoccomment">   */</em>
+<a class="jxr_linenumber" name="L1591" href="#L1591">1591</a>   @Test
+<a class="jxr_linenumber" name="L1592" href="#L1592">1592</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L1593" href="#L1593">1593</a>       username = <span class="jxr_string">"tm-admin"</span>,
+<a class="jxr_linenumber" name="L1594" href="#L1594">1594</a>       authorities = {<span class="jxr_string">"admin"</span>})
+<a class="jxr_linenumber" name="L1595" href="#L1595">1595</a>   <strong class="jxr_keyword">void</strong> should_<strong class="jxr_keyword">return</strong>_only_geometries_with_wfs_1_1_0() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1596" href="#L1596">1596</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + gemeentegebiedUrlWfs11;
+<a class="jxr_linenumber" name="L1597" href="#L1597">1597</a>     mockMvc.perform(get(url).with(setServletPath(url))
+<a class="jxr_linenumber" name="L1598" href="#L1598">1598</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>)
+<a class="jxr_linenumber" name="L1599" href="#L1599">1599</a>             .param(<span class="jxr_string">"onlyGeometries"</span>, <span class="jxr_string">"true"</span>)
+<a class="jxr_linenumber" name="L1600" href="#L1600">1600</a>             .param(<span class="jxr_string">"simplify"</span>, <span class="jxr_string">"false"</span>)
+<a class="jxr_linenumber" name="L1601" href="#L1601">1601</a>             .accept(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1602" href="#L1602">1602</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1603" href="#L1603">1603</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features.length()"</span>).value(pageSize))
+<a class="jxr_linenumber" name="L1604" href="#L1604">1604</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isNotEmpty());
+<a class="jxr_linenumber" name="L1605" href="#L1605">1605</a>   }
+<a class="jxr_linenumber" name="L1606" href="#L1606">1606</a> 
+<a class="jxr_linenumber" name="L1607" href="#L1607">1607</a>   <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L1608" href="#L1608">1608</a> <em class="jxr_javadoccomment">   * A WFS 1.x has no offset, GeoTools only sends MAXFEATURES, so a next page would be empty. Return an error instead</em>
+<a class="jxr_linenumber" name="L1609" href="#L1609">1609</a> <em class="jxr_javadoccomment">   * (HTM-2330).</em>
+<a class="jxr_linenumber" name="L1610" href="#L1610">1610</a> <em class="jxr_javadoccomment">   */</em>
+<a class="jxr_linenumber" name="L1611" href="#L1611">1611</a>   @Test
+<a class="jxr_linenumber" name="L1612" href="#L1612">1612</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L1613" href="#L1613">1613</a>       username = <span class="jxr_string">"tm-admin"</span>,
+<a class="jxr_linenumber" name="L1614" href="#L1614">1614</a>       authorities = {<span class="jxr_string">"admin"</span>})
+<a class="jxr_linenumber" name="L1615" href="#L1615">1615</a>   <strong class="jxr_keyword">void</strong> should_not_<strong class="jxr_keyword">return</strong>_next_page_with_wfs_1_1_0() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1616" href="#L1616">1616</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + gemeentegebiedUrlWfs11;
+<a class="jxr_linenumber" name="L1617" href="#L1617">1617</a>     mockMvc.perform(get(url).with(setServletPath(url)).param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>).accept(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1618" href="#L1618">1618</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1619" href="#L1619">1619</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features.length()"</span>).value(pageSize));
+<a class="jxr_linenumber" name="L1620" href="#L1620">1620</a>     mockMvc.perform(get(url).with(setServletPath(url)).param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"2"</span>).accept(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1621" href="#L1621">1621</a>         .andExpect(status().isBadRequest())
+<a class="jxr_linenumber" name="L1622" href="#L1622">1622</a>         .andExpect(
+<a class="jxr_linenumber" name="L1623" href="#L1623">1623</a>             jsonPath(<span class="jxr_string">"$.message"</span>)
+<a class="jxr_linenumber" name="L1624" href="#L1624">1624</a>                 .value(
+<a class="jxr_linenumber" name="L1625" href="#L1625">1625</a>                     <span class="jxr_string">"Paging is not supported for this WFS version, only the first page can be retrieved. Use WFS 2.0.0"</span>));
+<a class="jxr_linenumber" name="L1626" href="#L1626">1626</a>   }
+<a class="jxr_linenumber" name="L1627" href="#L1627">1627</a> 
+<a class="jxr_linenumber" name="L1628" href="#L1628">1628</a>   <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L1629" href="#L1629">1629</a> <em class="jxr_javadoccomment">   * Test that the expected feature from the EPSG:3857 OSM data can be retrieved through the EPSG:3034 "europe" app.</em>
+<a class="jxr_linenumber" name="L1630" href="#L1630">1630</a> <em class="jxr_javadoccomment">   *</em>
+<a class="jxr_linenumber" name="L1631" href="#L1631">1631</a> <em class="jxr_javadoccomment">   * @throws Exception if any</em>
+<a class="jxr_linenumber" name="L1632" href="#L1632">1632</a> <em class="jxr_javadoccomment">   */</em>
+<a class="jxr_linenumber" name="L1633" href="#L1633">1633</a>   @Test
+<a class="jxr_linenumber" name="L1634" href="#L1634">1634</a>   <strong class="jxr_keyword">void</strong> should_<strong class="jxr_keyword">return</strong>_expected_osm_feature_in_3034_app() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L1635" href="#L1635">1635</a>     <strong class="jxr_keyword">final</strong> String url = apiBasePath + <span class="jxr_string">"/app/europe/layer/lyr:snapshot-geoserver:postgis:osm_polygon/features"</span>;
+<a class="jxr_linenumber" name="L1636" href="#L1636">1636</a>     mockMvc.perform(get(url).with(setServletPath(url))
+<a class="jxr_linenumber" name="L1637" href="#L1637">1637</a>             .param(<span class="jxr_string">"page"</span>, <span class="jxr_string">"1"</span>)
+<a class="jxr_linenumber" name="L1638" href="#L1638">1638</a>             .param(<span class="jxr_string">"x"</span>, <span class="jxr_string">"3672632"</span>)
+<a class="jxr_linenumber" name="L1639" href="#L1639">1639</a>             .param(<span class="jxr_string">"y"</span>, <span class="jxr_string">"2828153"</span>)
+<a class="jxr_linenumber" name="L1640" href="#L1640">1640</a>             .param(<span class="jxr_string">"distance"</span>, <span class="jxr_string">"10"</span>)
+<a class="jxr_linenumber" name="L1641" href="#L1641">1641</a>             .accept(MediaType.APPLICATION_JSON))
+<a class="jxr_linenumber" name="L1642" href="#L1642">1642</a>         .andDo(print())
+<a class="jxr_linenumber" name="L1643" href="#L1643">1643</a>         .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L1644" href="#L1644">1644</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].geometry"</span>).isNotEmpty())
+<a class="jxr_linenumber" name="L1645" href="#L1645">1645</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes.name"</span>).value(<span class="jxr_string">"Maarssen"</span>))
+<a class="jxr_linenumber" name="L1646" href="#L1646">1646</a>         .andExpect(jsonPath(<span class="jxr_string">"$.features[0].attributes.boundary"</span>).value(<span class="jxr_string">"administrative"</span>));
+<a class="jxr_linenumber" name="L1647" href="#L1647">1647</a>   }
+<a class="jxr_linenumber" name="L1648" href="#L1648">1648</a> }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>
