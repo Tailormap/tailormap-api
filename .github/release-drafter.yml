@@ -33,6 +33,10 @@ categories:
     when:
       labels:
         - 'documentation'
+  - title: '🔧 Refactoring'
+    when:
+      labels:
+        - 'refactoring'
   - title: '🚨 Removed / ⚠️ Deprecated'
     when:
       labels:
