@@ -210,8 +210,10 @@ specific to this project.
   of the admin server-sent events, which use the same mapper. An empty value on update keeps the stored value: for a
   plain property, a private `@JsonSetter` that ignores an empty value (a PATCH is applied to the entity loaded from
   the database). For a property inside a generated class, which can't have that logic, a `@HandleBeforeSave` that
-  reads the stored value from the database: the request was applied to a detached entity, so the query returns the
-  stored value.
+  reads the stored value from the database with a `@Query` that selects only that property. Don't find the entity to
+  read a stored value: Spring Data REST keeps the persistence context open during a request (also with
+  `spring.jpa.open-in-view=false`), so that returns the instance with the changes of the request. A unit test with a
+  mocked repository doesn't detect this, use an integration test.
 - **SQL**: With Spring `JdbcClient`, always use named parameters (`:name` in the SQL with `.param("name", value)`),
   never positional `?` parameters.
 
