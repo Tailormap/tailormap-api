@@ -5,6 +5,8 @@
  */
 package org.tailormap.api.repository.events;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -52,6 +54,27 @@ class ConfigurationEventHandlerIntegrationTest {
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"jsonValue\":[{\"code\":\"EPSG:28992\"},{\"code\":\"EPSG:99999\"}]}"))
         .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  @WithMockUser(
+      username = "admin",
+      authorities = {Group.ADMIN})
+  void should_reject_removing_crs_in_use() throws Exception {
+    // EPSG:28992 is used by the default application
+    mockMvc.perform(patch(url())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"jsonValue\":[{\"code\":\"EPSG:3857\"},{\"code\":\"EPSG:3034\"}]}"))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  @WithMockUser(
+      username = "admin",
+      authorities = {Group.ADMIN})
+  void should_reject_deleting_selected_crses() throws Exception {
+    mockMvc.perform(delete(url())).andExpect(status().isBadRequest());
+    mockMvc.perform(get(url()).accept(MediaType.APPLICATION_JSON)).andExpect(status().isOk());
   }
 
   @Test
