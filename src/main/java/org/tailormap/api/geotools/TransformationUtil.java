@@ -58,6 +58,20 @@ public class TransformationUtil {
     return CRS.decode(crs, true);
   }
 
+  /**
+   * Get the numeric SRID from a CRS code.
+   *
+   * @param crsCode a CRS code such as {@code EPSG:28992}, or only the number
+   * @return the SRID, e.g. {@code 28992}, or {@code null} when the code does not end with a number
+   */
+  @Nullable public static Integer toSrid(@NonNull String crsCode) {
+    try {
+      return Integer.valueOf(crsCode.substring(crsCode.lastIndexOf(':') + 1));
+    } catch (NumberFormatException e) {
+      return null;
+    }
+  }
+
   @Nullable public static MathTransform getTransformation(@NonNull String sourceCrs, @NonNull String targetCrs)
       throws FactoryException {
     final CoordinateReferenceSystem sourceCRS = decodeLongitudeFirst(sourceCrs);

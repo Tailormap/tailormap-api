@@ -410,7 +410,11 @@ public class EditFeatureController implements Constants {
           Geometry geometry = parseGeometryAttribute(
               attr.getName(), modelFeature.getAttributes().get(attr.getName()));
           if (transform != null && geometry != null) {
-            geometry.setSRID(Integer.parseInt(application.getCrs().substring("EPSG:".length())));
+            Integer srid = TransformationUtil.toSrid(application.getCrs());
+            // srid should never be null, but just in case, we don't set it if it is null
+            if (srid != null) {
+              geometry.setSRID(srid);
+            }
             if (logger.isTraceEnabled()) {
               logger.trace(
                   "Transforming geometry {} from {} to {}",
