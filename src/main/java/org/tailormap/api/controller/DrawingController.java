@@ -10,6 +10,7 @@ import io.micrometer.core.annotation.Timed;
 import jakarta.validation.Valid;
 import java.io.Serializable;
 import java.lang.invoke.MethodHandles;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.NonNull;
@@ -168,11 +169,7 @@ public class DrawingController {
   }
 
   private static int getApplicationSrid(Application application) {
-    Integer srid = TransformationUtil.toSrid(application.getCrs());
-    if (srid == null) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Invalid CRS on application: " + application.getCrs());
-    }
-    return srid;
+    // let general error handling take care of null application or crs, as this should not happen
+    return Objects.requireNonNull(TransformationUtil.toSrid(application.getCrs()));
   }
 }
