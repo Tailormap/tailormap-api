@@ -174,7 +174,7 @@ public class CoordinateReferenceSystemCatalog {
     int skipped = 0;
     for (String code : codes) {
       // Leave out other authorities (AUTO, CRS)
-      if (!code.startsWith(EPSG_PREFIX) || parseSrid(code) == null) {
+      if (!code.startsWith(EPSG_PREFIX) || TransformationUtil.toSrid(code) == null) {
         continue;
       }
       try {
@@ -196,7 +196,7 @@ public class CoordinateReferenceSystemCatalog {
         skipped++;
       }
     }
-    entries.sort(Comparator.comparingInt(e -> Objects.requireNonNull(parseSrid(e.code()))));
+    entries.sort(Comparator.comparingInt(e -> Objects.requireNonNull(TransformationUtil.toSrid(e.code()))));
 
     Map<String, Entry> result = new LinkedHashMap<>();
     entries.forEach(e -> result.put(e.code(), e));
@@ -300,13 +300,5 @@ public class CoordinateReferenceSystemCatalog {
   private static boolean hasIdentifier(CoordinateReferenceSystem crs, String code) {
     return crs.getIdentifiers().stream()
         .anyMatch(id -> code.equalsIgnoreCase(id.getCodeSpace() + ":" + id.getCode()));
-  }
-
-  private static @Nullable Integer parseSrid(String code) {
-    try {
-      return Integer.parseInt(code.substring(EPSG_PREFIX.length()));
-    } catch (NumberFormatException e) {
-      return null;
-    }
   }
 }

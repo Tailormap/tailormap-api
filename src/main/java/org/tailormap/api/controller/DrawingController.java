@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.server.ResponseStatusException;
 import org.tailormap.api.annotation.AppRestController;
 import org.tailormap.api.drawing.DrawingService;
+import org.tailormap.api.geotools.TransformationUtil;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.viewer.model.Drawing;
 import tools.jackson.core.JacksonException;
@@ -166,12 +167,12 @@ public class DrawingController {
     return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
   }
 
-  private Integer getApplicationSrid(Application application) {
-    if (application.getCrs().contains(":")) {
-      return Integer.valueOf(
-          application.getCrs().substring(application.getCrs().lastIndexOf(":") + 1));
-    } else {
-      return Integer.valueOf(application.getCrs());
+  private static int getApplicationSrid(Application application) {
+    Integer srid = TransformationUtil.toSrid(application.getCrs());
+    if (srid == null) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Invalid CRS on application: " + application.getCrs());
     }
+    return srid;
   }
 }
