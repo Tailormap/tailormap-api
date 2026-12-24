@@ -1065,7 +1065,7 @@ RepositoryConstraintViolationException gets converted to JSON.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html" class="type-name-link" title="class in org.tailormap.api.repository.events">ConfigurationEventHandler</a> - Class in <a href="org/tailormap/api/repository/events/package-summary.html">org.tailormap.api.repository.events</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html#%3Cinit%3E(org.tailormap.api.geotools.CoordinateReferenceSystemCatalog,tools.jackson.databind.json.JsonMapper)" class="member-name-link">ConfigurationEventHandler(CoordinateReferenceSystemCatalog, JsonMapper)</a> - Constructor for class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html" title="class in org.tailormap.api.repository.events">ConfigurationEventHandler</a></dt>
+<dt><a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html#%3Cinit%3E(org.tailormap.api.geotools.CoordinateReferenceSystemCatalog,org.tailormap.api.repository.ConfigurationRepository,org.tailormap.api.repository.ApplicationRepository,tools.jackson.databind.json.JsonMapper)" class="member-name-link">ConfigurationEventHandler(CoordinateReferenceSystemCatalog, ConfigurationRepository, ApplicationRepository, JsonMapper)</a> - Constructor for class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html" title="class in org.tailormap.api.repository.events">ConfigurationEventHandler</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/ConfigurationRepository.html" class="type-name-link" title="interface in org.tailormap.api.repository">ConfigurationRepository</a> - Interface in <a href="org/tailormap/api/repository/package-summary.html">org.tailormap.api.repository</a></dt>
 <dd>&nbsp;</dd>
@@ -2324,6 +2324,10 @@ keep it on update.</div>
 <dt><a href="org/tailormap/api/solr/SolrHelper.html#findInIndex(org.tailormap.api.persistence.SearchIndex,java.lang.String,java.lang.String,java.lang.String,java.lang.Double,int,int,java.lang.String)" class="member-name-link">findInIndex(SearchIndex, String, String, String, Double, int, int, String)</a> - Method in class org.tailormap.api.solr.<a href="org/tailormap/api/solr/SolrHelper.html" title="class in org.tailormap.api.solr">SolrHelper</a></dt>
 <dd>
 <div class="block">Search in the index for a layer.</div>
+</dd>
+<dt><a href="org/tailormap/api/repository/ConfigurationRepository.html#findJsonValueByKey(java.lang.String)" class="member-name-link">findJsonValueByKey(String)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/ConfigurationRepository.html" title="interface in org.tailormap.api.repository">ConfigurationRepository</a></dt>
+<dd>
+<div class="block">Get the stored JSON value.</div>
 </dd>
 <dt><a href="org/tailormap/api/repository/UploadRepository.html#findLastModifiedById(java.util.UUID)" class="member-name-link">findLastModifiedById(UUID)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/UploadRepository.html" title="interface in org.tailormap.api.repository">UploadRepository</a></dt>
 <dd>&nbsp;</dd>
@@ -6316,6 +6320,8 @@ or app layer settings, and still in the feature type.</div>
 <dt><a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html#handleBeforeCreateOrSave(org.tailormap.api.persistence.Configuration)" class="member-name-link">handleBeforeCreateOrSave(Configuration)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html" title="class in org.tailormap.api.repository.events">ConfigurationEventHandler</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/repository/events/OIDCConfigurationEventHandler.html#handleBeforeCreateOrSave(org.tailormap.api.persistence.OIDCConfiguration)" class="member-name-link">handleBeforeCreateOrSave(OIDCConfiguration)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/OIDCConfigurationEventHandler.html" title="class in org.tailormap.api.repository.events">OIDCConfigurationEventHandler</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html#handleBeforeDelete(org.tailormap.api.persistence.Configuration)" class="member-name-link">handleBeforeDelete(Configuration)</a> - Method in class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/ConfigurationEventHandler.html" title="class in org.tailormap.api.repository.events">ConfigurationEventHandler</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/controller/PasswordResetController.html#handleException(jakarta.validation.ConstraintViolationException)" class="member-name-link">handleException(ConstraintViolationException)</a> - Method in class org.tailormap.api.controller.<a href="org/tailormap/api/controller/PasswordResetController.html" title="class in org.tailormap.api.controller">PasswordResetController</a></dt>
 <dd>&nbsp;</dd>

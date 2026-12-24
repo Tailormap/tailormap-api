@@ -58,12 +58,13 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E(org.tailormap.api.geotools.CoordinateReferenceSystemCatalog,tools.jackson.databind.json.JsonMapper)" tabindex="0">ConfigurationEventHandler(CoordinateReferenceSystemCatalog, JsonMapper)</a></li>
+<li><a href="#%3Cinit%3E(org.tailormap.api.geotools.CoordinateReferenceSystemCatalog,org.tailormap.api.repository.ConfigurationRepository,org.tailormap.api.repository.ApplicationRepository,tools.jackson.databind.json.JsonMapper)" tabindex="0">ConfigurationEventHandler(CoordinateReferenceSystemCatalog, ConfigurationRepository, ApplicationRepository, JsonMapper)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#handleBeforeCreateOrSave(org.tailormap.api.persistence.Configuration)" tabindex="0">handleBeforeCreateOrSave(Configuration)</a></li>
+<li><a href="#handleBeforeDelete(org.tailormap.api.persistence.Configuration)" tabindex="0">handleBeforeDelete(Configuration)</a></li>
 </ol>
 </li>
 </ol>
@@ -94,7 +95,9 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(org.tailormap.api.geotools.CoordinateReferenceSystemCatalog,tools.jackson.databind.json.JsonMapper)" class="member-name-link">ConfigurationEventHandler</a><wbr>(<a href="../../geotools/CoordinateReferenceSystemCatalog.html" title="class in org.tailormap.api.geotools">CoordinateReferenceSystemCatalog</a>&nbsp;catalog,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(org.tailormap.api.geotools.CoordinateReferenceSystemCatalog,org.tailormap.api.repository.ConfigurationRepository,org.tailormap.api.repository.ApplicationRepository,tools.jackson.databind.json.JsonMapper)" class="member-name-link">ConfigurationEventHandler</a><wbr>(<a href="../../geotools/CoordinateReferenceSystemCatalog.html" title="class in org.tailormap.api.geotools">CoordinateReferenceSystemCatalog</a>&nbsp;catalog,
+ <a href="../ConfigurationRepository.html" title="interface in org.tailormap.api.repository">ConfigurationRepository</a>&nbsp;configurationRepository,
+ <a href="../ApplicationRepository.html" title="interface in org.tailormap.api.repository">ApplicationRepository</a>&nbsp;applicationRepository,
  tools.jackson.databind.json.JsonMapper&nbsp;jsonMapper)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 </div>
@@ -114,6 +117,9 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#handleBeforeCreateOrSave(org.tailormap.api.persistence.Configuration)" class="member-name-link">handleBeforeCreateOrSave</a><wbr>(<a href="../../persistence/Configuration.html" title="class in org.tailormap.api.persistence">Configuration</a>&nbsp;configuration)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#handleBeforeDelete(org.tailormap.api.persistence.Configuration)" class="member-name-link">handleBeforeDelete</a><wbr>(<a href="../../persistence/Configuration.html" title="class in org.tailormap.api.persistence">Configuration</a>&nbsp;configuration)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -132,10 +138,12 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(org.tailormap.api.geotools.CoordinateReferenceSystemCatalog,tools.jackson.databind.json.JsonMapper)">
+<section class="detail" id="&lt;init&gt;(org.tailormap.api.geotools.CoordinateReferenceSystemCatalog,org.tailormap.api.repository.ConfigurationRepository,org.tailormap.api.repository.ApplicationRepository,tools.jackson.databind.json.JsonMapper)">
 <h3>ConfigurationEventHandler</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ConfigurationEventHandler</span><wbr><span class="parameters">(<a href="../../geotools/CoordinateReferenceSystemCatalog.html" title="class in org.tailormap.api.geotools">CoordinateReferenceSystemCatalog</a>&nbsp;catalog,
+ <a href="../ConfigurationRepository.html" title="interface in org.tailormap.api.repository">ConfigurationRepository</a>&nbsp;configurationRepository,
+ <a href="../ApplicationRepository.html" title="interface in org.tailormap.api.repository">ApplicationRepository</a>&nbsp;applicationRepository,
  tools.jackson.databind.json.JsonMapper&nbsp;jsonMapper)</span></div>
 </div>
 </section>
@@ -153,6 +161,14 @@ loadScripts(document, 'script');</script>
 <h3>handleBeforeCreateOrSave</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">handleBeforeCreateOrSave</span><wbr><span class="parameters">(<a href="../../persistence/Configuration.html" title="class in org.tailormap.api.persistence">Configuration</a>&nbsp;configuration)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="handleBeforeDelete(org.tailormap.api.persistence.Configuration)">
+<h3>handleBeforeDelete</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">handleBeforeDelete</span><wbr><span class="parameters">(<a href="../../persistence/Configuration.html" title="class in org.tailormap.api.persistence">Configuration</a>&nbsp;configuration)</span></div>
 </div>
 </section>
 </li>
