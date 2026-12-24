@@ -230,6 +230,10 @@ components:
           format: int32
         geometryType:
           $ref: './common-schemas.yaml#/components/schemas/TMGeometryType'
+        newFeatureGeometryType:
+          description: 'Geometry type for new features, only set when geometryType is `geometry` and an admin
+            selected a single type for new features. When not set, use geometryType.'
+          $ref: './common-schemas.yaml#/components/schemas/TMGeometryType'
         editable:
           type: boolean
           default: false
