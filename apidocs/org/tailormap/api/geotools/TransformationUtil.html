@@ -59,6 +59,8 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#decode(java.lang.String)" tabindex="0">decode(String)</a></li>
 <li><a href="#decodeLongitudeFirst(java.lang.String)" tabindex="0">decodeLongitudeFirst(String)</a></li>
+<li><a href="#toSrid(java.lang.String)" tabindex="0">toSrid(String)</a></li>
+<li><a href="#isSameCrs(java.lang.String,java.lang.String)" tabindex="0">isSameCrs(String, String)</a></li>
 <li><a href="#getTransformation(java.lang.String,java.lang.String)" tabindex="0">getTransformation(String, String)</a></li>
 <li><a href="#getTransformation(org.geotools.api.referencing.crs.CoordinateReferenceSystem,org.geotools.api.referencing.crs.CoordinateReferenceSystem)" tabindex="0">getTransformation(CoordinateReferenceSystem, CoordinateReferenceSystem)</a></li>
 <li><a href="#getTransformationToApplication(org.tailormap.api.persistence.Application,org.geotools.api.data.SimpleFeatureSource)" tabindex="0">getTransformationToApplication(Application, SimpleFeatureSource)</a></li>
@@ -128,6 +130,18 @@ EPSG:4326), unless longitude first is forced using the GeoTools property
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Determine whether we need to transform geometry to data source crs.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isSameCrs(java.lang.String,java.lang.String)" class="member-name-link">isSameCrs</a><wbr>(@Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crsCode1,
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crsCode2)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Check whether two CRS codes are for the same CRS, ignoring differences in how the code is written and in axis
+order.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#toSrid(java.lang.String)" class="member-name-link">toSrid</a><wbr>(@NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crsCode)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Get the numeric SRID from a CRS code.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.geotools.api.filter.Filter</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#transformFilterGeometries(org.geotools.api.filter.Filter,org.geotools.api.referencing.operation.MathTransform)" class="member-name-link">transformFilterGeometries</a><wbr>(@NonNull org.geotools.api.filter.Filter&nbsp;filter,
  @Nullable org.geotools.api.referencing.operation.MathTransform&nbsp;transform)</code></div>
@@ -180,6 +194,36 @@ transformations of geometries.</div>
 <dl class="notes">
 <dt>Throws:</dt>
 <dd><code>org.geotools.api.referencing.FactoryException</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="toSrid(java.lang.String)">
+<h3>toSrid</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">@Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a></span>&nbsp;<span class="element-name">toSrid</span><wbr><span class="parameters">(@NonNull <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crsCode)</span></div>
+<div class="block">Get the numeric SRID from a CRS code.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>crsCode</code> - a CRS code such as <code>EPSG:28992</code>, or only the number</dd>
+<dt>Returns:</dt>
+<dd>the SRID, e.g. <code>28992</code>, or <code>null</code> when the code does not end with a number</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isSameCrs(java.lang.String,java.lang.String)">
+<h3>isSameCrs</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isSameCrs</span><wbr><span class="parameters">(@Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crsCode1,
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crsCode2)</span></div>
+<div class="block">Check whether two CRS codes are for the same CRS, ignoring differences in how the code is written and in axis
+order.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd><code>true</code> when both codes can be decoded to the same CRS, <code>false</code> otherwise</dd>
 </dl>
 </div>
 </section>

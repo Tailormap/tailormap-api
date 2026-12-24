@@ -1250,7 +1250,10 @@ EPSG database.</div>
 <dt><a href="org/tailormap/api/admin/model/CrsPage.html#%3Cinit%3E()" class="member-name-link">CrsPage()</a> - Constructor for class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/CrsPage.html" title="class in org.tailormap.api.admin.model">CrsPage</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/helper/GeoToolsHelper.html#crsToString(org.geotools.api.referencing.crs.CoordinateReferenceSystem)" class="member-name-link">crsToString(CoordinateReferenceSystem)</a> - Static method in class org.tailormap.api.persistence.helper.<a href="org/tailormap/api/persistence/helper/GeoToolsHelper.html" title="class in org.tailormap.api.persistence.helper">GeoToolsHelper</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Get the EPSG code of a CRS, also when the CRS itself has no identifier (e.g. parsed from WKT without an
+authority).</div>
+</dd>
 <dt><a href="org/tailormap/api/security/CsrfCookieFilter.html" class="type-name-link" title="class in org.tailormap.api.security">CsrfCookieFilter</a> - Class in <a href="org/tailormap/api/security/package-summary.html">org.tailormap.api.security</a></dt>
 <dd>
 <div class="block">From <a href="https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html#csrf-integration-javascript-spa">Spring
@@ -6989,6 +6992,11 @@ work).</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/UploadCategory.html#isRestricted()" class="member-name-link">isRestricted()</a> - Method in enum class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/UploadCategory.html" title="enum class in org.tailormap.api.persistence">UploadCategory</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/geotools/TransformationUtil.html#isSameCrs(java.lang.String,java.lang.String)" class="member-name-link">isSameCrs(String, String)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/TransformationUtil.html" title="class in org.tailormap.api.geotools">TransformationUtil</a></dt>
+<dd>
+<div class="block">Check whether two CRS codes are for the same CRS, ignoring differences in how the code is written and in axis
+order.</div>
+</dd>
 <dt><a href="org/tailormap/api/solr/SolrService.html#isSolrServiceAvailable()" class="member-name-link">isSolrServiceAvailable()</a> - Method in class org.tailormap.api.solr.<a href="org/tailormap/api/solr/SolrService.html" title="class in org.tailormap.api.solr">SolrService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/geotools/wfs/SortingWFSClient.html#issueRequest(org.geotools.data.wfs.internal.GetFeatureRequest)" class="member-name-link">issueRequest(GetFeatureRequest)</a> - Method in class org.tailormap.api.geotools.wfs.<a href="org/tailormap/api/geotools/wfs/SortingWFSClient.html" title="class in org.tailormap.api.geotools.wfs">SortingWFSClient</a></dt>
@@ -10710,6 +10718,10 @@ constraint.</div>
 <dt><a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.CatalogUnavailableException.html#toResponseStatusException()" class="member-name-link">toResponseStatusException()</a> - Method in exception class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.CatalogUnavailableException.html" title="class in org.tailormap.api.geotools">CoordinateReferenceSystemCatalog.CatalogUnavailableException</a></dt>
 <dd>
 <div class="block">Returns a 503 response that asks the client to retry, for when a request needs the catalogue.</div>
+</dd>
+<dt><a href="org/tailormap/api/geotools/TransformationUtil.html#toSrid(java.lang.String)" class="member-name-link">toSrid(String)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/TransformationUtil.html" title="class in org.tailormap.api.geotools">TransformationUtil</a></dt>
+<dd>
+<div class="block">Get the numeric SRID from a CRS code.</div>
 </dd>
 <dt><a href="org/tailormap/api/admin/model/CapabilitiesLoadingEvent.html#toString()" class="member-name-link">toString()</a> - Method in class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/CapabilitiesLoadingEvent.html" title="class in org.tailormap.api.admin.model">CapabilitiesLoadingEvent</a></dt>
 <dd>&nbsp;</dd>

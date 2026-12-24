@@ -116,9 +116,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../json/Bounds.html" title="class in org.tailormap.api.persistence.json">Bounds</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#boundsFromCRSEnvelope(org.geotools.ows.wms.CRSEnvelope)" class="member-name-link">boundsFromCRSEnvelope</a><wbr>(org.geotools.ows.wms.CRSEnvelope&nbsp;crsEnvelope)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#crsToString(org.geotools.api.referencing.crs.CoordinateReferenceSystem)" class="member-name-link">crsToString</a><wbr>(org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;crs)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#crsToString(org.geotools.api.referencing.crs.CoordinateReferenceSystem)" class="member-name-link">crsToString</a><wbr>(@Nullable org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;crs)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Get the EPSG code of a CRS, also when the CRS itself has no identifier (e.g. parsed from WKT without an
+authority).</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../json/Bounds.html" title="class in org.tailormap.api.persistence.json">Bounds</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromCRS(org.geotools.api.referencing.crs.CoordinateReferenceSystem)" class="member-name-link">fromCRS</a><wbr>(org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;crs)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
@@ -189,7 +192,15 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="crsToString(org.geotools.api.referencing.crs.CoordinateReferenceSystem)">
 <h3>crsToString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">crsToString</span><wbr><span class="parameters">(org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;crs)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">@Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">crsToString</span><wbr><span class="parameters">(@Nullable org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;crs)</span></div>
+<div class="block">Get the EPSG code of a CRS, also when the CRS itself has no identifier (e.g. parsed from WKT without an
+authority).</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>crs</code> - the CRS to look up</dd>
+<dt>Returns:</dt>
+<dd>the code as <code>EPSG:nnnn</code>, or <code>null</code> when the CRS is null or has no EPSG equivalent</dd>
+</dl>
 </div>
 </section>
 </li>
