@@ -7,12 +7,14 @@ package org.tailormap.api.persistence.helper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.util.stream.Stream;
 import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
 import org.geotools.referencing.CRS;
 import org.geotools.referencing.util.CRSUtilities;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -79,5 +81,38 @@ class GeoToolsHelperTest {
   void decode_longitude_first_puts_easting_first(String crsString) throws Exception {
     assertEquals(
         CRS.AxisOrder.EAST_NORTH, CRS.getAxisOrder(TransformationUtil.decodeLongitudeFirst(crsString), false));
+  }
+
+  @ParameterizedTest(name = "{index} => {0}")
+  @MethodSource("crses")
+  void crs_to_string_returns_epsg_code(String crsString) throws Exception {
+    assertEquals(crsString, GeoToolsHelper.crsToString(TransformationUtil.decode(crsString)));
+    assertEquals(crsString, GeoToolsHelper.crsToString(TransformationUtil.decodeLongitudeFirst(crsString)));
+  }
+
+  @ParameterizedTest(name = "{index} => {0}")
+  @MethodSource("crses")
+  void crs_to_string_returns_epsg_code_for_crs_without_identifier(String crsString) throws Exception {
+    assertEquals(
+        crsString,
+        GeoToolsHelper.crsToString(withoutIdentifiers(TransformationUtil.decodeLongitudeFirst(crsString))));
+  }
+
+  @Test
+  void crs_to_string_returns_epsg_code_for_crs84() throws Exception {
+    assertEquals("EPSG:4326", GeoToolsHelper.crsToString(TransformationUtil.decode("CRS:84")));
+  }
+
+  @Test
+  void crs_to_string_returns_null_without_epsg_equivalent() throws Exception {
+    String wkt = withoutIdentifiers(TransformationUtil.decodeLongitudeFirst("EPSG:28992"))
+        .toWKT()
+        .replace("155000.0", "155123.0");
+    assertNull(GeoToolsHelper.crsToString(CRS.parseWKT(wkt)));
+    assertNull(GeoToolsHelper.crsToString(null));
+  }
+
+  private static CoordinateReferenceSystem withoutIdentifiers(CoordinateReferenceSystem crs) throws Exception {
+    return CRS.parseWKT(crs.toWKT().replaceAll(",\\s*AUTHORITY\\[[^]]*]", ""));
   }
 }

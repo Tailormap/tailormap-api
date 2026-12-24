@@ -5,13 +5,16 @@
  */
 package org.tailormap.api.persistence.helper;
 
+import java.lang.invoke.MethodHandles;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
 import org.geotools.api.feature.type.AttributeType;
+import org.geotools.api.referencing.FactoryException;
 import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
 import org.geotools.ows.wms.CRSEnvelope;
 import org.geotools.referencing.CRS;
+import org.jspecify.annotations.Nullable;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryCollection;
@@ -21,10 +24,14 @@ import org.locationtech.jts.geom.MultiPoint;
 import org.locationtech.jts.geom.MultiPolygon;
 import org.locationtech.jts.geom.Point;
 import org.locationtech.jts.geom.Polygon;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.tailormap.api.persistence.json.Bounds;
 import org.tailormap.api.persistence.json.TMAttributeType;
 
 public class GeoToolsHelper {
+  private static final Logger logger =
+      LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   public static Bounds boundsFromCRSEnvelope(CRSEnvelope crsEnvelope) {
     return crsEnvelope == null
@@ -72,8 +79,29 @@ public class GeoToolsHelper {
             .miny(envelope.getMinY());
   }
 
-  public static String crsToString(CoordinateReferenceSystem crs) {
-    return crs == null ? null : CRS.toSRS(crs);
+  /**
+   * Get the EPSG code of a CRS, also when the CRS itself has no identifier (e.g. parsed from WKT without an
+   * authority).
+   *
+   * @param crs the CRS to look up
+   * @return the code as {@code EPSG:nnnn}, or {@code null} when the CRS is null or has no EPSG equivalent
+   */
+  public static @Nullable String crsToString(@Nullable CoordinateReferenceSystem crs) {
+    if (crs == null) {
+      return null;
+    }
+    try {
+      // The full scan takes a few seconds, but is only done for a CRS that can't be found by its identifier or
+      // name
+      Integer code = CRS.lookupEpsgCode(crs, true);
+      if (code != null) {
+        return "EPSG:" + code;
+      }
+      logger.warn("No EPSG code found for CRS \"{}\"", crs.getName());
+    } catch (FactoryException e) {
+      logger.warn("Error looking up EPSG code for CRS \"{}\"", crs.getName(), e);
+    }
+    return null;
   }
 
   public static TMAttributeType toAttributeType(AttributeType gtType) {
