@@ -32,8 +32,9 @@ public class ServiceAuthenticationEventHandler {
     this.featureSourceRepository = featureSourceRepository;
   }
 
-  // Spring Data REST applies the request to a detached entity (open-in-view is off), so these queries read the
-  // stored value, not the empty password of the request.
+  // Spring Data REST keeps the persistence context open during a request, also when open-in-view is off. Finding the
+  // entity returns the instance with the empty password of the request, so these queries select only the
+  // authentication to read the stored value.
 
   @HandleBeforeSave
   public void keepGeoServicePassword(GeoService geoService) {
