@@ -18,6 +18,7 @@ import java.lang.invoke.MethodHandles;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.geotools.api.data.FeatureStore;
 import org.geotools.api.data.SimpleFeatureSource;
@@ -403,6 +404,7 @@ public class EditFeatureController implements Constants {
       throws FactoryException {
 
     final MathTransform transform = TransformationUtil.getTransformationToDataSource(application, fs);
+    final Integer srid = Objects.requireNonNull(TransformationUtil.toSrid(application.getCrs()));
     getNonHiddenAttributes(tmFeatureType, appLayerSettings).stream()
         .filter(attr -> TMAttributeTypeHelper.isGeometry(attr.getType()))
         .filter(attr -> modelFeature.getAttributes().containsKey(attr.getName()))
@@ -410,11 +412,7 @@ public class EditFeatureController implements Constants {
           Geometry geometry = parseGeometryAttribute(
               attr.getName(), modelFeature.getAttributes().get(attr.getName()));
           if (transform != null && geometry != null) {
-            Integer srid = TransformationUtil.toSrid(application.getCrs());
-            // srid should never be null, but just in case, we don't set it if it is null
-            if (srid != null) {
-              geometry.setSRID(srid);
-            }
+            geometry.setSRID(srid);
             if (logger.isTraceEnabled()) {
               logger.trace(
                   "Transforming geometry {} from {} to {}",

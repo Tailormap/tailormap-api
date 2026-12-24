@@ -72,6 +72,24 @@ public class TransformationUtil {
     }
   }
 
+  /**
+   * Check whether two CRS codes are for the same CRS, ignoring differences in how the code is written and in axis
+   * order.
+   *
+   * @return {@code true} when both codes can be decoded to the same CRS, {@code false} otherwise
+   */
+  public static boolean isSameCrs(@Nullable String crsCode1, @Nullable String crsCode2) {
+    if (crsCode1 == null || crsCode2 == null) {
+      return false;
+    }
+    try {
+      return CRS.equalsIgnoreMetadata(decodeLongitudeFirst(crsCode1), decodeLongitudeFirst(crsCode2));
+    } catch (FactoryException e) {
+      logger.warn("Cannot compare CRS \"{}\" with \"{}\": {}", crsCode1, crsCode2, e.getMessage());
+      return false;
+    }
+  }
+
   @Nullable public static MathTransform getTransformation(@NonNull String sourceCrs, @NonNull String targetCrs)
       throws FactoryException {
     final CoordinateReferenceSystem sourceCRS = decodeLongitudeFirst(sourceCrs);

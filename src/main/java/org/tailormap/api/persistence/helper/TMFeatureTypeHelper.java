@@ -13,12 +13,12 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
+import org.tailormap.api.geotools.TransformationUtil;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.persistence.ApplicationType;
 import org.tailormap.api.persistence.TMFeatureType;
@@ -44,7 +44,7 @@ public class TMFeatureTypeHelper {
     }
 
     if (featureType.getInfo() == null
-        || !Objects.equals(featureType.getInfo().getCrs(), application.getCrs())) {
+        || !TransformationUtil.isSameCrs(featureType.getInfo().getCrs(), application.getCrs())) {
       return false;
     }
 
