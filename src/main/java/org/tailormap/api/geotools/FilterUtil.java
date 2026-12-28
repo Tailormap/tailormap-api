@@ -152,7 +152,10 @@ public class FilterUtil {
     final Matcher sridMatcher = sridPattern.matcher(filterECQL);
     while (sridMatcher.find()) {
       // only support the EPSG authority for now, so we replace the SRID= with EPSG: and remove the trailing ;
-      String srid = sridMatcher.group().replaceAll("(?i)SRID=", "EPSG:").replace(";", "");
+      String srid = sridMatcher
+          .group()
+          .replaceAll("(?i)SRID=", CoordinateReferenceSystemCatalog.EPSG_PREFIX)
+          .replace(";", "");
       if (foundSrid == null) {
         foundSrid = srid;
       } else if (!foundSrid.equalsIgnoreCase(srid)) {
