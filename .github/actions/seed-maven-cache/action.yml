@@ -1,0 +1,70 @@
+name: 'Seed Maven cache'
+description: >-
+  For the seed-cache job in ubuntu-maven.yml: sets up Maven and downloads everything the other Maven jobs of the run need,
+  so those can run offline (offline input of the setup-maven action) and only this job can fail on a download problem
+  such as rate limiting by Maven Central (HTTP 429). Saves the local Maven repository cache on main, and uploads what it
+  downloaded as the maven-repository-delta artifact. Not included: what only the site and publish jobs use, those run
+  online.
+
+outputs:
+  repository-cache-hit:
+    description: "'true' when the local Maven repository was restored for exactly this key, so nothing was downloaded"
+    value: ${{ steps.maven.outputs.repository-cache-hit }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: 'Set up Maven'
+      id: maven
+      uses: ./.github/actions/setup-maven
+
+    - name: 'Start with an empty local Maven repository on the first run of a month'
+      if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-fresh-start == 'true' }}
+      shell: bash
+      run: rm -rf ~/.m2/repository
+
+    - name: 'Mark the start of the downloads'
+      shell: bash
+      run: |
+        mkdir -p ~/.m2/repository
+        touch "$RUNNER_TEMP/maven-download-start"
+
+    # go-offline misses what plugins resolve while running, so this also runs the QA build (the Spotless formatter) and
+    # one unit test: Surefire only resolves its test provider when it runs a test, and Failsafe uses the same one.
+    - name: 'Download Maven dependencies'
+      if: ${{ steps.maven.outputs.repository-cache-hit != 'true' }}
+      shell: bash
+      run: |
+        mvn -B -fae -DskipQA=false -Dspotless.action=check -Dpom.fmt.action=verify -Ddocker.skip=true -Dtest=FeaturesResponseTest -DskipITs dependency:go-offline dependency:resolve-plugins install javadoc:javadoc
+        find ~/.m2/repository -name "*SNAPSHOT*" -type d -prune -exec rm -rf {} +
+
+    # Only main saves the cache, the other jobs and workflows only restore it. A saved cache is a full copy of about
+    # 400 MB, so saving it for every PR that changes a pom.xml fills the 10 GB cache storage of the repository. PRs
+    # restore the cache of main, and the other jobs get what this job downloaded for the PR from the artifact.
+    - name: 'Save local Maven repository'
+      id: save
+      if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-hit != 'true' }}
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.m2/repository
+        key: ${{ steps.maven.outputs.repository-cache-key }}
+
+    # Empty when nothing was downloaded, or when the cache was just saved: the other jobs restore that exact cache.
+    - name: 'Collect the downloads for the other jobs'
+      shell: bash
+      env:
+        SAVED: ${{ steps.save.outcome == 'success' }}
+      run: |
+        cd ~/.m2/repository
+        if [[ "$SAVED" == true ]]; then : > "$RUNNER_TEMP/downloads"; else find . -type f -newer "$RUNNER_TEMP/maven-download-start" > "$RUNNER_TEMP/downloads"; fi
+        echo "Files downloaded: $(wc -l < "$RUNNER_TEMP/downloads")"
+        tar -cf "$RUNNER_TEMP/maven-repository-delta.tar" -T "$RUNNER_TEMP/downloads"
+
+    - name: 'Upload the downloads for the other jobs'
+      uses: actions/upload-artifact@v7
+      with:
+        name: maven-repository-delta
+        path: ${{ runner.temp }}/maven-repository-delta.tar
+        retention-days: 1
+        # mostly jars, which are already compressed
+        compression-level: 0

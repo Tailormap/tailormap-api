@@ -5,6 +5,14 @@ description: >-
   rate-limits us (HTTP 429). Only the seed-cache job in ubuntu-maven.yml saves the local repository cache, on main only,
   using the repository-cache-key output.
 
+inputs:
+  offline:
+    description: >-
+      'true' in jobs that run after the seed-cache job of the same workflow run: adds what that job downloaded (the
+      maven-repository-delta artifact) to the restored repository and runs Maven in offline mode, so a job does not fail
+      on a download from Maven Central but only on what it checks.
+    default: 'false'
+
 outputs:
   repository-cache-key:
     description: 'Key to save the local Maven repository under'
@@ -67,3 +75,18 @@ runs:
       run: |
         if [[ "$MATCHED_KEY" == "$MONTH_PREFIX"* ]]; then fresh=false; else fresh=true; fi
         echo "fresh-start=$fresh" >> "$GITHUB_OUTPUT"
+
+    - name: 'Download what the seed-cache job added to the local Maven repository'
+      if: ${{ inputs.offline == 'true' }}
+      uses: actions/download-artifact@v8
+      with:
+        name: maven-repository-delta
+        path: ${{ runner.temp }}/maven-repository-delta
+
+    - name: 'Add it to the local Maven repository and run Maven offline'
+      if: ${{ inputs.offline == 'true' }}
+      shell: bash
+      run: |
+        tar -xf "$RUNNER_TEMP/maven-repository-delta/maven-repository-delta.tar" -C ~/.m2/repository
+        # Maven 3.9+ reads MAVEN_ARGS
+        echo "MAVEN_ARGS=--offline" >> "$GITHUB_ENV"
