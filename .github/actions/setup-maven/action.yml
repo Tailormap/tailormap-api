@@ -61,7 +61,8 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: ~/.m2/repository
-        key: maven-repo-${{ steps.month.outputs.month }}-${{ hashFiles('**/pom.xml', '.mvn/extensions.xml') }}
+        # The seed action is in the key because it decides what the cache contains for the offline jobs
+        key: maven-repo-${{ steps.month.outputs.month }}-${{ hashFiles('**/pom.xml', '.mvn/extensions.xml', '.github/actions/seed-maven-cache/action.yml') }}
         restore-keys: |
           maven-repo-${{ steps.month.outputs.month }}-
           maven-repo-
@@ -88,5 +89,5 @@ runs:
       shell: bash
       run: |
         tar -xf "$RUNNER_TEMP/maven-repository-delta/maven-repository-delta.tar" -C ~/.m2/repository
-        # Maven 3.9+ reads MAVEN_ARGS
-        echo "MAVEN_ARGS=--offline" >> "$GITHUB_ENV"
+        # Maven 3.9+ reads MAVEN_ARGS, setup-maven already put -ntp in it
+        echo "MAVEN_ARGS=${MAVEN_ARGS:+$MAVEN_ARGS }--offline" >> "$GITHUB_ENV"
