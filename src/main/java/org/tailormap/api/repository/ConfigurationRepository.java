@@ -5,6 +5,7 @@
  */
 package org.tailormap.api.repository;
 
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -31,6 +32,31 @@ public interface ConfigurationRepository extends JpaRepository<Configuration, St
   @PreAuthorize("permitAll()")
   default String get(String key, String defaultValue) {
     return findByKey(key).map(Configuration::getValue).orElse(defaultValue);
+  }
+
+  /**
+   * Get the codes of the selected coordinate reference systems, the first one is the default. These are checked
+   * against the CRS catalogue when saved, so a selected CRS is always valid.
+   */
+  @PreAuthorize("permitAll()")
+  default List<String> getSelectedCrsCodes() {
+    // Don't use findJsonValueByKey(): only admins can call it
+    return findByKey(Configuration.SELECTED_COORDINATE_REFERENCE_SYSTEMS)
+        .map(Configuration::getJsonValue)
+        .map(selected -> selected.valueStream()
+            .map(item -> item.path("code").asString(""))
+            .toList())
+        .orElse(List.of());
+  }
+
+  /**
+   * Check whether a CRS is one of the selected coordinate reference systems.
+   *
+   * @param crs the CRS code, must be written exactly as in the selection, e.g. {@code EPSG:28992}
+   */
+  @PreAuthorize("permitAll()")
+  default boolean isSelectedCrs(String crs) {
+    return getSelectedCrsCodes().contains(crs);
   }
 
   @RestResource(exported = false)

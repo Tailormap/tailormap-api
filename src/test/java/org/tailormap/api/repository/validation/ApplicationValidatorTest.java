@@ -6,6 +6,7 @@
 package org.tailormap.api.repository.validation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -22,7 +23,8 @@ import org.tailormap.api.repository.ConfigurationRepository;
 import tools.jackson.databind.json.JsonMapper;
 
 class ApplicationValidatorTest {
-  private final ConfigurationRepository configurationRepository = mock(ConfigurationRepository.class);
+  private final ConfigurationRepository configurationRepository =
+      mock(ConfigurationRepository.class, CALLS_REAL_METHODS);
 
   private final ApplicationValidator validator =
       new ApplicationValidator(mock(ApplicationRepository.class), configurationRepository);
