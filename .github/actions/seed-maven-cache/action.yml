@@ -50,13 +50,14 @@ runs:
         key: ${{ steps.maven.outputs.repository-cache-key }}
 
     # Empty when nothing was downloaded, or when the cache was just saved: the other jobs restore that exact cache.
+    # -cnewer, not -newer: Maven sets the modification time of a downloaded file to its Last-Modified time.
     - name: 'Collect the downloads for the other jobs'
       shell: bash
       env:
         SAVED: ${{ steps.save.outcome == 'success' }}
       run: |
         cd ~/.m2/repository
-        if [[ "$SAVED" == true ]]; then : > "$RUNNER_TEMP/downloads"; else find . -type f -newer "$RUNNER_TEMP/maven-download-start" > "$RUNNER_TEMP/downloads"; fi
+        if [[ "$SAVED" == true ]]; then : > "$RUNNER_TEMP/downloads"; else find . -type f -cnewer "$RUNNER_TEMP/maven-download-start" > "$RUNNER_TEMP/downloads"; fi
         echo "Files downloaded: $(wc -l < "$RUNNER_TEMP/downloads")"
         tar -cf "$RUNNER_TEMP/maven-repository-delta.tar" -T "$RUNNER_TEMP/downloads"
 
