@@ -121,7 +121,8 @@ specific to this project.
 - **Transactions**: Don't keep a database connection while waiting for an external service (WFS, WMS, HTTP): a
   `@Transactional` method holds a connection for its whole duration, and a few slow requests can exhaust the
   connection pool (30 connections). Read what is needed from the database first, outside or in a short transaction,
-  then call the service. `spring.jpa.open-in-view` is `false`, so lazy loading an entity outside a transaction fails.
+  then call the service. `spring.jpa.open-in-view` is `false`, so in a controller of our own, lazy loading an entity
+  outside a transaction fails. Spring Data REST does keep the persistence context open during its requests.
 - **Caching**: There is no general caching layer (JPA entity cache, GeoTools data stores, HTTP responses) until the
   load justifies the complexity. A small, targeted in-memory cache is fine for a specific problem.
 
@@ -210,10 +211,11 @@ specific to this project.
   of the admin server-sent events, which use the same mapper. An empty value on update keeps the stored value: for a
   plain property, a private `@JsonSetter` that ignores an empty value (a PATCH is applied to the entity loaded from
   the database). For a property inside a generated class, which can't have that logic, a `@HandleBeforeSave` that
-  reads the stored value from the database with a `@Query` that selects only that property. Don't find the entity to
-  read a stored value: Spring Data REST keeps the persistence context open during a request (also with
-  `spring.jpa.open-in-view=false`), so that returns the instance with the changes of the request. A unit test with a
-  mocked repository doesn't detect this, use an integration test.
+  reads the stored value from the database with a `@Query` that selects only that property (PMD rule
+  `NoTransactionalRepositoryEventHandler` explains why that works). Don't find the entity to read a stored value:
+  Spring Data REST keeps the persistence context open during a request (also with `spring.jpa.open-in-view=false`),
+  so that returns the instance with the changes of the request. A unit test with a mocked repository doesn't detect
+  this, use an integration test.
 - **SQL**: With Spring `JdbcClient`, always use named parameters (`:name` in the SQL with `.param("name", value)`),
   never positional `?` parameters.
 
