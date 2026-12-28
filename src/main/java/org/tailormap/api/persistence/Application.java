@@ -72,6 +72,12 @@ public class Application extends AuditMetadata {
   @Column(columnDefinition = "text")
   private String previewText;
 
+  /**
+   * The CRS code for this application, e.g. "EPSG:4326". It should be a valid code as configured in the selected
+   * coordinate reference systems ( {@link Configuration#SELECTED_COORDINATE_REFERENCE_SYSTEMS}).
+   *
+   * @see Configuration
+   */
   @NotNull private String crs;
 
   @Embedded

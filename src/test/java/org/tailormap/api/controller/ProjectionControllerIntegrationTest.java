@@ -24,6 +24,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.tailormap.api.annotation.PostgresIntegrationTest;
+import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog;
 
 @PostgresIntegrationTest
 @AutoConfigureMockMvc
@@ -39,7 +40,7 @@ class ProjectionControllerIntegrationTest {
   @ParameterizedTest
   @ValueSource(strings = {"EPSG:28992", "EPSG:3857", "EPSG:4326", "EPSG:3031"})
   void get_known_projection(String code) throws Exception {
-    String epsgCode = code.substring("EPSG:".length());
+    String epsgCode = code.substring(CoordinateReferenceSystemCatalog.EPSG_PREFIX.length());
     mockMvc.perform(get(apiBasePath + "/projection/" + code))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
