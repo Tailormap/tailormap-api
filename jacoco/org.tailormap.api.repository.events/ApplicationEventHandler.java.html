@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ApplicationEventHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Aggregate Test Coverage</a> &gt; <a href="index.source.html" class="el_package">org.tailormap.api.repository.events</a> &gt; <span class="el_source">ApplicationEventHandler.java</span></div><h1>ApplicationEventHandler.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2025 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+package org.tailormap.api.repository.events;
+
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_ID_TAG;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_REQUEST_COUNTER_NAME;
+
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.rest.core.annotation.HandleAfterDelete;
+import org.springframework.data.rest.core.annotation.HandleBeforeCreate;
+import org.springframework.data.rest.core.annotation.HandleBeforeDelete;
+import org.springframework.data.rest.core.annotation.HandleBeforeSave;
+import org.springframework.data.rest.core.annotation.RepositoryEventHandler;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Component;
+import org.tailormap.api.persistence.Application;
+import org.tailormap.api.persistence.ApplicationType;
+import org.tailormap.api.persistence.json.AppTreeLayerNode;
+import org.tailormap.api.prometheus.PrometheusService;
+import org.tailormap.api.security.CurrentUser;
+
+@Component
+@RepositoryEventHandler
+public class ApplicationEventHandler {
+<span class="nc" id="L36">  private static final Logger logger =</span>
+<span class="nc" id="L37">      LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());</span>
+
+  private final PrometheusService prometheusService;
+
+  @Value(&quot;${tailormap-api.allowed-metrics}&quot;)
+  private Set&lt;String&gt; allowedMetrics;
+
+<span class="nc" id="L44">  public ApplicationEventHandler(PrometheusService prometheusService) {</span>
+<span class="nc" id="L45">    this.prometheusService = prometheusService;</span>
+<span class="nc" id="L46">  }</span>
+
+  /**
+   * Handle after delete. Delete any associated task.
+   *
+   * @param application the application that was deleted
+   */
+  @HandleAfterDelete
+  public void afterDeleteApplicationEventHandler(Application application) {
+<span class="nc" id="L55">    logger.trace(&quot;Application '{}' (id: {}) was deleted.&quot;, application.getName(), application.getId());</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">    if (prometheusService.isPrometheusAvailable()) {</span>
+      // cleanup any metrics from Prometheus or other systems if needed
+<span class="nc" id="L58">      ArrayList&lt;String&gt; metricsToDelete = new ArrayList&lt;&gt;();</span>
+      // application metrics
+<span class="nc" id="L60">      metricsToDelete.add(METRICS_APP_REQUEST_COUNTER_NAME + &quot;_total{&quot; + METRICS_APP_ID_TAG + &quot;=\&quot;&quot;</span>
+<span class="nc" id="L61">          + application.getId().toString() + &quot;\&quot;}&quot;);</span>
+      // application layer metrics
+<span class="nc bnc" id="L63" title="All 2 branches missed.">      for (String metricName : allowedMetrics) {</span>
+<span class="nc" id="L64">        metricsToDelete.add(metricName + &quot;_total{&quot; + METRICS_APP_ID_TAG + &quot;=\&quot;&quot;</span>
+<span class="nc" id="L65">            + application.getId().toString() + &quot;\&quot;}&quot;);</span>
+<span class="nc" id="L66">      }</span>
+      try {
+<span class="nc" id="L68">        logger.info(</span>
+            &quot;Cleaning up all metrics for deleted application with id: {}, (name: '{}')&quot;,
+<span class="nc" id="L70">            application.getId(),</span>
+<span class="nc" id="L71">            application.getName());</span>
+<span class="nc" id="L72">        prometheusService.deleteMetric(metricsToDelete.toArray(new String[0]));</span>
+<span class="nc" id="L73">      } catch (IOException | URISyntaxException e) {</span>
+<span class="nc" id="L74">        logger.error(&quot;Error cleaning up metrics for deleted application with id: {}&quot;, application.getId(), e);</span>
+<span class="nc" id="L75">      }</span>
+    }
+<span class="nc" id="L77">  }</span>
+
+  @HandleBeforeCreate
+  public void beforeCreateApplicationEventHandler(Application application) {
+    // A POST with the id of an existing application would overwrite it without the checks of an update
+<span class="nc bnc" id="L82" title="All 4 branches missed.">    if (!CurrentUser.isAdmin() &amp;&amp; application.getId() != null) {</span>
+<span class="nc" id="L83">      throw new AccessDeniedException(&quot;An id can't be set when creating an application&quot;);</span>
+    }
+<span class="nc" id="L85">    checkApplicationType(application.getApplicationType());</span>
+<span class="nc" id="L86">  }</span>
+
+  @HandleBeforeDelete
+  public void beforeDeleteApplicationEventHandler(Application application) {
+<span class="nc" id="L90">    checkApplicationType(application.getApplicationType());</span>
+<span class="nc" id="L91">  }</span>
+
+  @HandleBeforeSave
+  public void beforeSaveApplicationEventHandler(Application application) {
+    // Check both, so a stories admin can't turn a stories application into another type or the other way round
+<span class="nc" id="L96">    checkApplicationType(application.getLoadedApplicationType());</span>
+<span class="nc" id="L97">    checkApplicationType(application.getApplicationType());</span>
+
+<span class="nc bnc" id="L99" title="All 2 branches missed.">    if (prometheusService.isPrometheusAvailable()) {</span>
+      // cleanup any metrics from Prometheus if needed
+<span class="nc" id="L101">      Set&lt;String&gt; oldNodeIds = application</span>
+<span class="nc" id="L102">          .getAllOldAppTreeLayerNode()</span>
+<span class="nc" id="L103">          .map(AppTreeLayerNode::getId)</span>
+<span class="nc" id="L104">          .collect(Collectors.toSet());</span>
+
+<span class="nc" id="L106">      Set&lt;String&gt; updatedNodeIds = application</span>
+<span class="nc" id="L107">          .getAllAppTreeLayerNode()</span>
+<span class="nc" id="L108">          .map(AppTreeLayerNode::getId)</span>
+<span class="nc" id="L109">          .collect(Collectors.toSet());</span>
+
+      // Find old nodes in application that are not in the updated application (we don't care about new nodes)
+<span class="nc" id="L112">      Set&lt;String&gt; removedNodeIds = oldNodeIds.stream()</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">          .filter(id -&gt; !updatedNodeIds.contains(id))</span>
+<span class="nc" id="L114">          .collect(Collectors.toSet());</span>
+
+<span class="nc bnc" id="L116" title="All 2 branches missed.">      if (!removedNodeIds.isEmpty()) {</span>
+<span class="nc" id="L117">        ArrayList&lt;String&gt; metricsToDelete = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">        for (String metricName : allowedMetrics) {</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">          for (String nodeId : removedNodeIds) {</span>
+<span class="nc" id="L120">            metricsToDelete.add(metricName + &quot;_total{&quot; + METRICS_APP_ID_TAG + &quot;=\&quot;&quot;</span>
+<span class="nc" id="L121">                + application.getId().toString() + &quot;\&quot;,appLayerId=\&quot;&quot; + nodeId + &quot;\&quot;}&quot;);</span>
+<span class="nc" id="L122">          }</span>
+<span class="nc" id="L123">        }</span>
+        try {
+<span class="nc" id="L125">          logger.info(</span>
+              &quot;Cleaning up application layer metrics for application with id: {}, (name: '{}'), removed nodes: {}&quot;,
+<span class="nc" id="L127">              application.getId(),</span>
+<span class="nc" id="L128">              application.getName(),</span>
+              removedNodeIds);
+<span class="nc" id="L130">          prometheusService.deleteMetric(metricsToDelete.toArray(new String[0]));</span>
+<span class="nc" id="L131">        } catch (IOException | URISyntaxException e) {</span>
+<span class="nc" id="L132">          logger.error(</span>
+              &quot;Error cleaning up layer metrics for updated application with id: {}&quot;,
+<span class="nc" id="L134">              application.getId(),</span>
+              e);
+<span class="nc" id="L136">        }</span>
+      }
+    }
+<span class="nc" id="L139">  }</span>
+
+  /** Users who are not an admin (but a stories admin) may only create, change or delete stories applications. */
+  private static void checkApplicationType(ApplicationType applicationType) {
+<span class="nc bnc" id="L143" title="All 4 branches missed.">    if (!CurrentUser.isAdmin() &amp;&amp; applicationType != ApplicationType.STORIES) {</span>
+<span class="nc" id="L144">      throw new AccessDeniedException(&quot;Only stories applications can be changed&quot;);</span>
+    }
+<span class="nc" id="L146">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

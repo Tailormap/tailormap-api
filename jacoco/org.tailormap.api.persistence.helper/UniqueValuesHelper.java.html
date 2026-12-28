@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UniqueValuesHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Aggregate Test Coverage</a> &gt; <a href="index.source.html" class="el_package">org.tailormap.api.persistence.helper</a> &gt; <span class="el_source">UniqueValuesHelper.java</span></div><h1>UniqueValuesHelper.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2025 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+package org.tailormap.api.persistence.helper;
+
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
+import org.geotools.api.data.Query;
+import org.geotools.api.data.SimpleFeatureSource;
+import org.geotools.api.filter.Filter;
+import org.geotools.api.filter.FilterFactory;
+import org.geotools.api.filter.expression.Function;
+import org.geotools.api.filter.sort.SortOrder;
+import org.geotools.api.referencing.FactoryException;
+import org.geotools.filter.text.cql2.CQLException;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.tailormap.api.geotools.FilterUtil;
+import org.tailormap.api.geotools.featuresources.FeatureSourceFactoryHelper;
+import org.tailormap.api.persistence.Application;
+import org.tailormap.api.persistence.TMFeatureType;
+import org.tailormap.api.persistence.json.AppLayerSettings;
+import org.tailormap.api.viewer.model.UniqueValuesResponse;
+
+<span class="nc" id="L33">public class UniqueValuesHelper {</span>
+<span class="fc" id="L34">  private static final Logger logger =</span>
+<span class="fc" id="L35">      LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());</span>
+
+  /**
+   * Get the unique values of an attribute.
+   *
+   * @param application the application for a viewer request, or {@code null} for admin usage
+   * @param appLayerSettings the app layer settings for a viewer request, used to check the filter only uses
+   *     attributes that are not hidden; ignored for admin usage
+   */
+  public static UniqueValuesResponse getUniqueValues(
+      @Nullable Application application,
+      @Nullable AppLayerSettings appLayerSettings,
+      TMFeatureType tmft,
+      String attributeName,
+      String filter,
+      FilterFactory ff,
+      FeatureSourceFactoryHelper featureSourceFactoryHelper,
+      Boolean useGeotoolsUniqueFunction) {
+<span class="fc" id="L53">    final UniqueValuesResponse uniqueValuesResponse = new UniqueValuesResponse().filterApplied(false);</span>
+<span class="fc" id="L54">    SimpleFeatureSource fs = null;</span>
+    try {
+<span class="fc" id="L56">      Filter existingFilter = null;</span>
+<span class="nc" id="L57">      fs = featureSourceFactoryHelper.openGeoToolsFeatureSource(tmft);</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">      if (null != filter) {</span>
+<span class="nc" id="L59">        existingFilter = parseFilter(filter, application, appLayerSettings, tmft, fs);</span>
+      }
+<span class="nc" id="L61">      logger.trace(&quot;existingFilter: {}&quot;, existingFilter);</span>
+
+<span class="nc" id="L63">      Filter notNull = ff.not(ff.isNull(ff.property(attributeName)));</span>
+<span class="nc" id="L64">      Filter f = notNull;</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">      if (null != existingFilter) {</span>
+<span class="nc" id="L66">        f = ff.and(notNull, existingFilter);</span>
+<span class="nc" id="L67">        uniqueValuesResponse.filterApplied(true);</span>
+      }
+
+<span class="nc" id="L70">      Query q = new Query(tmft.getName(), f);</span>
+<span class="nc" id="L71">      q.setPropertyNames(attributeName);</span>
+
+      // and then there are 2 scenarios:
+      // there might be a performance benefit for one or the other
+<span class="nc bnc" id="L75" title="All 2 branches missed.">      if (!useGeotoolsUniqueFunction) {</span>
+        // Only sort here: the unique function result is sorted in a TreeSet below, and a WFS 2.0.0 that doesn't
+        // implement sorting gives an error when sorting (see SortingWFS_2_0_Strategy)
+<span class="nc" id="L78">        q.setSortBy(ff.sort(attributeName, SortOrder.ASCENDING));</span>
+<span class="nc" id="L79">        logger.trace(&quot;Unique values query: {}&quot;, q);</span>
+        // #1 use a feature visitor to get the unique values
+        // not recommended, as it may not be performant
+<span class="nc" id="L82">        logger.trace(&quot;Using feature visitor to get unique values&quot;);</span>
+<span class="nc" id="L83">        fs.getFeatures(q)</span>
+<span class="nc" id="L84">            .accepts(</span>
+<span class="nc" id="L85">                feature -&gt; uniqueValuesResponse.addValuesItem(</span>
+<span class="nc" id="L86">                    feature.getProperty(attributeName).getValue()),</span>
+                null);
+      } else {
+        // #2 or use a Function to get the unique values
+        // this is the recommended way, uses SQL &quot;distinct&quot;
+<span class="nc" id="L91">        logger.trace(&quot;Using geotools unique collection function to get unique values&quot;);</span>
+<span class="nc" id="L92">        Function unique = ff.function(&quot;Collection_Unique&quot;, ff.property(attributeName));</span>
+<span class="nc" id="L93">        Object o = unique.evaluate(fs.getFeatures(q));</span>
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        if (o instanceof Set&lt;?&gt; uniqueValues) {</span>
+<span class="nc" id="L95">          uniqueValuesResponse.setValues(new TreeSet&lt;&gt;(uniqueValues));</span>
+        }
+      }
+<span class="nc" id="L98">    } catch (ResponseStatusException e) {</span>
+<span class="nc" id="L99">      throw e;</span>
+<span class="fc" id="L100">    } catch (IOException | RuntimeException e) {</span>
+      // Report the error instead of returning an empty list of values
+<span class="fc" id="L102">      logger.error(</span>
+          &quot;Error getting unique values for attribute {} of feature type {}&quot;,
+          attributeName,
+<span class="fc" id="L105">          tmft.getName(),</span>
+          e);
+<span class="fc" id="L107">      throw new ResponseStatusException(</span>
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          &quot;Error getting unique values for attribute \&quot;%s\&quot; of feature type \&quot;%s\&quot;: %s&quot;
+<span class="fc" id="L110">              .formatted(</span>
+                  attributeName,
+<span class="fc" id="L112">                  tmft.getName(),</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">                  e.getMessage() != null</span>
+<span class="fc" id="L114">                      ? e.getMessage()</span>
+<span class="pc" id="L115">                      : e.getClass().getName()),</span>
+          e);
+    } finally {
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">      if (fs != null) {</span>
+<span class="nc" id="L119">        fs.getDataStore().dispose();</span>
+      }
+    }
+
+<span class="nc" id="L123">    return uniqueValuesResponse;</span>
+  }
+
+  /**
+   * Parse an ECQL filter from the request.
+   *
+   * @throws ResponseStatusException with status 400 if the filter is invalid
+   */
+  private static Filter parseFilter(
+      String filter,
+      @Nullable Application application,
+      @Nullable AppLayerSettings appLayerSettings,
+      TMFeatureType tmft,
+      SimpleFeatureSource fs) {
+    try {
+<span class="nc bnc" id="L138" title="All 2 branches missed.">      if (application == null) {</span>
+        // Admin usage does not have application context
+<span class="nc" id="L140">        return FilterUtil.parseFilter(filter);</span>
+      } else {
+<span class="nc" id="L142">        return FilterUtil.parseFilter(</span>
+            filter,
+            application,
+            fs,
+            tmft,
+<span class="nc" id="L147">            Objects.requireNonNull(appLayerSettings, &quot;appLayerSettings is required for viewer requests&quot;));</span>
+      }
+<span class="nc" id="L149">    } catch (CQLException | FactoryException | UnsupportedOperationException e) {</span>
+<span class="nc" id="L150">      logger.error(&quot;Could not parse requested filter&quot;, e);</span>
+<span class="nc" id="L151">      throw new ResponseStatusException(</span>
+<span class="nc" id="L152">          HttpStatus.BAD_REQUEST, &quot;Could not parse requested filter: &quot; + e.getMessage(), e);</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

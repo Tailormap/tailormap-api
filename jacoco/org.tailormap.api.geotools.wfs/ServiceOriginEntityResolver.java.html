@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ServiceOriginEntityResolver.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Aggregate Test Coverage</a> &gt; <a href="index.source.html" class="el_package">org.tailormap.api.geotools.wfs</a> &gt; <span class="el_source">ServiceOriginEntityResolver.java</span></div><h1>ServiceOriginEntityResolver.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2026 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+package org.tailormap.api.geotools.wfs;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Locale;
+import org.jspecify.annotations.Nullable;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+import org.xml.sax.ext.EntityResolver2;
+
+/**
+ * Entity resolver for parsing the GetFeature response of a WFS that requires authentication, which leaves fetching a
+ * schema from the origin (scheme, host and port) of the WFS to the parser, and passes everything else to the entity
+ * resolver it replaces.
+ *
+ * &lt;p&gt;Since GeoTools 35.2 (GEOT-7938) {@code PreventLocalEntityResolver} fetches an allowed http(s) schema itself, to
+ * check the target of each redirect, but without the credentials of the service. A WFS 2.0.0 GetFeature response
+ * references its schema with {@code xsi:schemaLocation}, with GeoServer a DescribeFeatureType request, which then fails
+ * with HTTP status 401 for a WFS that requires authentication. When this resolver returns {@code null}, the parser
+ * fetches the schema with the HTTP client of the WFS data store, which sends the credentials (and follows redirects
+ * without checking them). Only the origin of the WFS gets this: the credentials are sent there anyway, and schemas on
+ * other hosts are fetched by the replaced resolver, with its checks and without the credentials.
+ *
+ * &lt;p&gt;Any path on the origin of the WFS is allowed, not only the {@code .xsd} and DescribeFeatureType URLs that
+ * {@code PreventLocalEntityResolver} allows: the WFS specification allows any URI as {@code schemaLocation}.
+ *
+ * &lt;p&gt;TODO: remove when GeoTools fetches schemas for a WFS with the HTTP client of the WFS data store itself.
+ */
+public class ServiceOriginEntityResolver implements EntityResolver2 {
+  private final URI serviceUri;
+  private final EntityResolver2 delegate;
+
+  /**
+   * @param serviceUri a URL of the WFS, such as the GetFeature request URL
+   * @param delegate the entity resolver for all URIs not on the origin of the WFS
+   */
+<span class="fc" id="L43">  public ServiceOriginEntityResolver(URI serviceUri, EntityResolver2 delegate) {</span>
+<span class="fc" id="L44">    this.serviceUri = serviceUri;</span>
+<span class="fc" id="L45">    this.delegate = delegate;</span>
+<span class="fc" id="L46">  }</span>
+
+  @Override
+  public @Nullable InputSource resolveEntity(@Nullable String publicId, @Nullable String systemId)
+      throws SAXException, IOException {
+<span class="fc" id="L51">    return resolveEntity(null, publicId, null, systemId);</span>
+  }
+
+  @Override
+  public @Nullable InputSource resolveEntity(
+      @Nullable String name, @Nullable String publicId, @Nullable String baseURI, @Nullable String systemId)
+      throws SAXException, IOException {
+<span class="fc" id="L58">    URI uri = absolutize(baseURI, systemId);</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">    if (uri != null &amp;&amp; isServiceOrigin(uri)) {</span>
+<span class="fc" id="L60">      return null;</span>
+    }
+<span class="fc" id="L62">    return delegate.resolveEntity(name, publicId, baseURI, systemId);</span>
+  }
+
+  @Override
+  public @Nullable InputSource getExternalSubset(String name, @Nullable String baseURI)
+      throws SAXException, IOException {
+<span class="nc" id="L68">    return delegate.getExternalSubset(name, baseURI);</span>
+  }
+
+  private boolean isServiceOrigin(URI uri) {
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">    return uri.getScheme() != null</span>
+<span class="fc bfc" id="L73" title="All 4 branches covered.">        &amp;&amp; (&quot;http&quot;.equalsIgnoreCase(uri.getScheme()) || &quot;https&quot;.equalsIgnoreCase(uri.getScheme()))</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        &amp;&amp; uri.getScheme().equalsIgnoreCase(serviceUri.getScheme())</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">        &amp;&amp; uri.getHost() != null</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        &amp;&amp; uri.getHost().equalsIgnoreCase(serviceUri.getHost())</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        &amp;&amp; port(uri) == port(serviceUri);</span>
+  }
+
+  private static int port(URI uri) {
+<span class="fc bfc" id="L81" title="All 2 branches covered.">    if (uri.getPort() != -1) {</span>
+<span class="fc" id="L82">      return uri.getPort();</span>
+    }
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">    return &quot;https&quot;.equals(uri.getScheme().toLowerCase(Locale.ROOT)) ? 443 : 80;</span>
+  }
+
+  /** The absolute URI of a systemId, or {@code null} when it can't be made absolute. */
+  private static @Nullable URI absolutize(@Nullable String baseURI, @Nullable String systemId) {
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">    if (systemId == null) {</span>
+<span class="nc" id="L90">      return null;</span>
+    }
+    try {
+<span class="fc" id="L93">      URI uri = new URI(systemId);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">      if (uri.isAbsolute()) {</span>
+<span class="fc" id="L95">        return uri;</span>
+      }
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">      return baseURI == null ? null : new URI(baseURI).resolve(uri);</span>
+<span class="nc" id="L98">    } catch (URISyntaxException | IllegalArgumentException e) {</span>
+<span class="nc" id="L99">      return null;</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

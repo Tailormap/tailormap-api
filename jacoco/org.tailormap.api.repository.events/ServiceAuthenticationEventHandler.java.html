@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ServiceAuthenticationEventHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Aggregate Test Coverage</a> &gt; <a href="index.source.html" class="el_package">org.tailormap.api.repository.events</a> &gt; <span class="el_source">ServiceAuthenticationEventHandler.java</span></div><h1>ServiceAuthenticationEventHandler.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2026 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+package org.tailormap.api.repository.events;
+
+import java.util.Optional;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.rest.core.annotation.HandleBeforeSave;
+import org.springframework.data.rest.core.annotation.RepositoryEventHandler;
+import org.springframework.stereotype.Component;
+import org.tailormap.api.persistence.GeoService;
+import org.tailormap.api.persistence.TMFeatureSource;
+import org.tailormap.api.persistence.json.ServiceAuthentication;
+import org.tailormap.api.repository.FeatureSourceRepository;
+import org.tailormap.api.repository.GeoServiceRepository;
+
+/**
+ * Passwords are never returned to the client (see {@link org.tailormap.api.security.ServiceAuthenticationMixin}), so a
+ * client can't send the current password back on update. An empty password on update keeps the stored password.
+ */
+@Component
+@RepositoryEventHandler
+public class ServiceAuthenticationEventHandler {
+  private final GeoServiceRepository geoServiceRepository;
+  private final FeatureSourceRepository featureSourceRepository;
+
+  public ServiceAuthenticationEventHandler(
+<span class="nc" id="L30">      GeoServiceRepository geoServiceRepository, FeatureSourceRepository featureSourceRepository) {</span>
+<span class="nc" id="L31">    this.geoServiceRepository = geoServiceRepository;</span>
+<span class="nc" id="L32">    this.featureSourceRepository = featureSourceRepository;</span>
+<span class="nc" id="L33">  }</span>
+
+  // Spring Data REST keeps the persistence context open during a request, also when open-in-view is off. Finding the
+  // entity returns the instance with the empty password of the request, so these queries select only the
+  // authentication to read the stored value.
+
+  @HandleBeforeSave
+  public void keepGeoServicePassword(GeoService geoService) {
+<span class="nc" id="L41">    keepStoredPassword(</span>
+<span class="nc" id="L42">        geoService.getAuthentication(), geoServiceRepository.findAuthenticationById(geoService.getId()));</span>
+<span class="nc" id="L43">  }</span>
+
+  @HandleBeforeSave
+  public void keepFeatureSourcePassword(TMFeatureSource featureSource) {
+<span class="nc" id="L47">    keepStoredPassword(</span>
+<span class="nc" id="L48">        featureSource.getAuthentication(),</span>
+<span class="nc" id="L49">        featureSourceRepository.findAuthenticationById(featureSource.getId()));</span>
+<span class="nc" id="L50">  }</span>
+
+  private static void keepStoredPassword(
+      ServiceAuthentication authentication, Optional&lt;ServiceAuthentication&gt; stored) {
+<span class="nc bnc" id="L54" title="All 4 branches missed.">    if (authentication == null || StringUtils.isNotEmpty(authentication.getPassword())) {</span>
+<span class="nc" id="L55">      return;</span>
+    }
+<span class="nc" id="L57">    stored.map(ServiceAuthentication::getPassword).ifPresent(authentication::setPassword);</span>
+<span class="nc" id="L58">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

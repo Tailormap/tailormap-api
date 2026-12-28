@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GeoToolsHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Aggregate Test Coverage</a> &gt; <a href="index.source.html" class="el_package">org.tailormap.api.persistence.helper</a> &gt; <span class="el_source">GeoToolsHelper.java</span></div><h1>GeoToolsHelper.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2023 B3Partners B.V.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+package org.tailormap.api.persistence.helper;
+
+import java.lang.invoke.MethodHandles;
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.sql.Timestamp;
+import org.geotools.api.feature.type.AttributeType;
+import org.geotools.api.referencing.FactoryException;
+import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
+import org.geotools.ows.wms.CRSEnvelope;
+import org.geotools.referencing.CRS;
+import org.jspecify.annotations.Nullable;
+import org.locationtech.jts.geom.Envelope;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryCollection;
+import org.locationtech.jts.geom.LineString;
+import org.locationtech.jts.geom.MultiLineString;
+import org.locationtech.jts.geom.MultiPoint;
+import org.locationtech.jts.geom.MultiPolygon;
+import org.locationtech.jts.geom.Point;
+import org.locationtech.jts.geom.Polygon;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog;
+import org.tailormap.api.persistence.json.Bounds;
+import org.tailormap.api.persistence.json.TMAttributeType;
+
+<span class="nc" id="L33">public class GeoToolsHelper {</span>
+<span class="fc" id="L34">  private static final Logger logger =</span>
+<span class="fc" id="L35">      LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());</span>
+
+  public static Bounds boundsFromCRSEnvelope(CRSEnvelope crsEnvelope) {
+<span class="nc bnc" id="L38" title="All 2 branches missed.">    return crsEnvelope == null</span>
+<span class="nc" id="L39">        ? null</span>
+        : new Bounds()
+<span class="nc" id="L41">            .maxx(crsEnvelope.getMaxX())</span>
+<span class="nc" id="L42">            .maxy(crsEnvelope.getMaxY())</span>
+<span class="nc" id="L43">            .minx(crsEnvelope.getMinX())</span>
+<span class="nc" id="L44">            .miny(crsEnvelope.getMinY());</span>
+  }
+
+  public static Bounds fromCRS(CoordinateReferenceSystem crs) {
+<span class="fc" id="L48">    final org.geotools.api.geometry.Bounds crsEnvelope = CRS.getEnvelope(crs);</span>
+<span class="fc" id="L49">    final CRS.AxisOrder axisOrder = CRS.getAxisOrder(crs);</span>
+
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">    return crsEnvelope == null</span>
+<span class="nc" id="L52">        ? null</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        : switch (axisOrder) {</span>
+          case EAST_NORTH, INAPPLICABLE -&gt;
+            // eg. EPSG:3857, EPSG:28992
+<span class="fc" id="L56">            new Bounds()</span>
+<span class="fc" id="L57">                .maxx(crsEnvelope.getUpperCorner().getOrdinate(0))</span>
+<span class="fc" id="L58">                .maxy(crsEnvelope.getUpperCorner().getOrdinate(1))</span>
+<span class="fc" id="L59">                .minx(crsEnvelope.getLowerCorner().getOrdinate(0))</span>
+<span class="fc" id="L60">                .miny(crsEnvelope.getLowerCorner().getOrdinate(1));</span>
+          case NORTH_EAST -&gt;
+            // eg. EPSG:3034, EPSG:4326
+            // EPSG:3034 (ETRS89-extended / LCC Europe) with an authoritative axis order of [Northing,
+            // Easting] (or [Y, X])
+<span class="fc" id="L65">            new Bounds()</span>
+<span class="fc" id="L66">                .maxx(crsEnvelope.getUpperCorner().getOrdinate(1))</span>
+<span class="fc" id="L67">                .maxy(crsEnvelope.getUpperCorner().getOrdinate(0))</span>
+<span class="fc" id="L68">                .minx(crsEnvelope.getLowerCorner().getOrdinate(1))</span>
+<span class="fc" id="L69">                .miny(crsEnvelope.getLowerCorner().getOrdinate(0));</span>
+        };
+  }
+
+  public static Bounds fromEnvelope(Envelope envelope) {
+<span class="nc bnc" id="L74" title="All 2 branches missed.">    return envelope == null</span>
+<span class="nc" id="L75">        ? null</span>
+        : new Bounds()
+<span class="nc" id="L77">            .maxx(envelope.getMaxX())</span>
+<span class="nc" id="L78">            .maxy(envelope.getMaxY())</span>
+<span class="nc" id="L79">            .minx(envelope.getMinX())</span>
+<span class="nc" id="L80">            .miny(envelope.getMinY());</span>
+  }
+
+  /**
+   * Get the EPSG code of a CRS, also when the CRS itself has no identifier (e.g. parsed from WKT without an
+   * authority).
+   *
+   * @param crs the CRS to look up
+   * @return the code as {@code EPSG:nnnn}, or {@code null} when the CRS is null or has no EPSG equivalent
+   */
+  public static @Nullable String crsToString(@Nullable CoordinateReferenceSystem crs) {
+<span class="fc bfc" id="L91" title="All 2 branches covered.">    if (crs == null) {</span>
+<span class="fc" id="L92">      return null;</span>
+    }
+    try {
+      // The full scan takes a few seconds, but is only done for a CRS that can't be found by its identifier or
+      // name
+<span class="fc" id="L97">      Integer code = CRS.lookupEpsgCode(crs, true);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">      if (code != null) {</span>
+<span class="fc" id="L99">        return CoordinateReferenceSystemCatalog.EPSG_PREFIX + code;</span>
+      }
+<span class="fc" id="L101">      logger.warn(&quot;No EPSG code found for CRS \&quot;{}\&quot;&quot;, crs.getName());</span>
+<span class="nc" id="L102">    } catch (FactoryException e) {</span>
+<span class="nc" id="L103">      logger.warn(&quot;Error looking up EPSG code for CRS \&quot;{}\&quot;&quot;, crs.getName(), e);</span>
+<span class="fc" id="L104">    }</span>
+<span class="fc" id="L105">    return null;</span>
+  }
+
+  public static TMAttributeType toAttributeType(AttributeType gtType) {
+<span class="nc" id="L109">    Class&lt;?&gt; binding = gtType.getBinding();</span>
+<span class="nc bnc" id="L110" title="All 2 branches missed.">    if (binding.equals(MultiPolygon.class)) {</span>
+<span class="nc" id="L111">      return TMAttributeType.MULTIPOLYGON;</span>
+    }
+<span class="nc bnc" id="L113" title="All 2 branches missed.">    if (binding.equals(Polygon.class)) {</span>
+<span class="nc" id="L114">      return TMAttributeType.POLYGON;</span>
+    }
+<span class="nc bnc" id="L116" title="All 2 branches missed.">    if (binding.equals(MultiLineString.class)) {</span>
+<span class="nc" id="L117">      return TMAttributeType.MULTILINESTRING;</span>
+    }
+<span class="nc bnc" id="L119" title="All 2 branches missed.">    if (binding.equals(LineString.class)) {</span>
+<span class="nc" id="L120">      return TMAttributeType.LINESTRING;</span>
+    }
+<span class="nc bnc" id="L122" title="All 2 branches missed.">    if (binding.equals(MultiPoint.class)) {</span>
+<span class="nc" id="L123">      return TMAttributeType.MULTIPOINT;</span>
+    }
+<span class="nc bnc" id="L125" title="All 2 branches missed.">    if (binding.equals(Point.class)) {</span>
+<span class="nc" id="L126">      return TMAttributeType.POINT;</span>
+    }
+<span class="nc bnc" id="L128" title="All 2 branches missed.">    if (binding.equals(Geometry.class)) {</span>
+<span class="nc" id="L129">      return TMAttributeType.GEOMETRY;</span>
+    }
+<span class="nc bnc" id="L131" title="All 2 branches missed.">    if (binding.equals(GeometryCollection.class)) {</span>
+<span class="nc" id="L132">      return TMAttributeType.GEOMETRY_COLLECTION;</span>
+    }
+<span class="nc bnc" id="L134" title="All 2 branches missed.">    if (binding.equals(Boolean.class)) {</span>
+<span class="nc" id="L135">      return TMAttributeType.BOOLEAN;</span>
+    }
+<span class="nc bnc" id="L137" title="All 6 branches missed.">    if (binding.equals(Long.class) || binding.equals(Integer.class) || binding.equals(Short.class)) {</span>
+<span class="nc" id="L138">      return TMAttributeType.INTEGER;</span>
+    }
+<span class="nc bnc" id="L140" title="All 6 branches missed.">    if (binding.equals(Double.class) || binding.equals(Float.class) || binding.equals(BigDecimal.class)) {</span>
+<span class="nc" id="L141">      return TMAttributeType.DOUBLE;</span>
+    }
+<span class="nc bnc" id="L143" title="All 2 branches missed.">    if (binding.equals(String.class)) {</span>
+<span class="nc" id="L144">      return TMAttributeType.STRING;</span>
+    }
+<span class="nc bnc" id="L146" title="All 2 branches missed.">    if (binding.equals(Timestamp.class)) {</span>
+<span class="nc" id="L147">      return TMAttributeType.TIMESTAMP;</span>
+    }
+<span class="nc bnc" id="L149" title="All 2 branches missed.">    if (binding.equals(Date.class)) {</span>
+<span class="nc" id="L150">      return TMAttributeType.DATE;</span>
+    }
+<span class="nc" id="L152">    return TMAttributeType.OBJECT;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
