@@ -49,7 +49,7 @@ public class SortingWFS_2_0_Strategy extends StrictWFS_2_0_Strategy {
    *
    * @param sortBy the sort order of the GetFeature request, may be null
    * @param implementsSorting whether the server implements sorting
-   * @return the sort order to send to the server, empty if none
+   * @return the immutable sort order to send to the server, empty if none
    * @throws IllegalArgumentException for {@link SortBy#REVERSE_ORDER}, or when sorting on an attribute and the server
    *     doesn't implement sorting
    */
@@ -71,7 +71,7 @@ public class SortingWFS_2_0_Strategy extends StrictWFS_2_0_Strategy {
     if (!serverSortBy.isEmpty() && !implementsSorting) {
       throw new IllegalArgumentException("This WFS does not support sorting");
     }
-    return serverSortBy;
+    return List.copyOf(serverSortBy);
   }
 
   /**

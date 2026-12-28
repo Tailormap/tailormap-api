@@ -13,13 +13,14 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
+import org.tailormap.api.geotools.TransformationUtil;
 import org.tailormap.api.persistence.Application;
+import org.tailormap.api.persistence.ApplicationType;
 import org.tailormap.api.persistence.TMFeatureType;
 import org.tailormap.api.persistence.json.AppLayerSettings;
 import org.tailormap.api.persistence.json.AppTreeLayerNode;
@@ -38,12 +39,12 @@ public class TMFeatureTypeHelper {
 
   public static boolean isEditable(
       Application application, AppTreeLayerNode appTreeLayerNode, TMFeatureType featureType) {
-    if (featureType == null) {
+    if (featureType == null || application.getApplicationType() == ApplicationType.STORIES) {
       return false;
     }
 
     if (featureType.getInfo() == null
-        || !Objects.equals(featureType.getInfo().getCrs(), application.getCrs())) {
+        || !TransformationUtil.isSameCrs(featureType.getInfo().getCrs(), application.getCrs())) {
       return false;
     }
 

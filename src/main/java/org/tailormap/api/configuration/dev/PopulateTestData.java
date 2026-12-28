@@ -54,6 +54,7 @@ import org.tailormap.api.geotools.featuresources.FeatureSourceFactoryHelper;
 import org.tailormap.api.geotools.featuresources.JDBCFeatureSourceHelper;
 import org.tailormap.api.geotools.featuresources.WFSFeatureSourceHelper;
 import org.tailormap.api.persistence.Application;
+import org.tailormap.api.persistence.ApplicationType;
 import org.tailormap.api.persistence.Catalog;
 import org.tailormap.api.persistence.Configuration;
 import org.tailormap.api.persistence.GeoService;
@@ -147,6 +148,8 @@ public class PopulateTestData {
   private final FeatureSourceFactoryHelper featureSourceFactoryHelper;
   private final UploadRepository uploadRepository;
   private final PageRepository pageRepository;
+  // Inserts the test drawing, see DrawingService
+  @SuppressWarnings("PMD.NoJdbcForConfigurationDatabase")
   private final JdbcClient jdbcClient;
 
   @Value("${spatial.dbs.connect:false}")
@@ -175,6 +178,11 @@ public class PopulateTestData {
   // Password is for proxying a public service for testing purposes, not really secret
   private final String tiles3dProxyPassword = "cOxPlJFWmtndFk0eVg5VdL";
 
+  // Account on the test GeoServer that can read the layers in its "secured" workspace. Public test data, not secret
+  private final String securedGeoServerUsername = "tailormap-secured";
+
+  private final String securedGeoServerPassword = "XiUv8s076jYm_90cuDBlFA";
+
   @Value("${tailormap-api.solr-batch-size:1000}")
   private int solrBatchSize;
 
@@ -188,6 +196,7 @@ public class PopulateTestData {
   private static final String GEMEENTE_FEATURE_TYPE_NAME = "bestuurlijkegebieden:Gemeentegebied";
   private static final String NWB_WEGVAKKEN_FEATURE_TYPE_NAME = "nwbwegen:wegvakken";
 
+  @SuppressWarnings("PMD.NoJdbcForConfigurationDatabase")
   public PopulateTestData(
       ApplicationContext appContext,
       UserRepository userRepository,
@@ -381,16 +390,18 @@ public class PopulateTestData {
         new GeoService()
             .setId("omniscale")
             .setProtocol(WMS)
-            .setTitle("Omniscale OpenStreetMap WMS (EPSG:3034)")
+            .setTitle("Omniscale OpenStreetMap WMS (supports EPSG:3034 and many others)")
             .setNotes(
                 "Omniscale WMS service for OpenStreetMap data in EPSG:3034 (ETRS89-extended / LCC Europe) projection."
                     + "\nThis service is used for testing and development purposes.")
             .setPublished(true)
             .setAuthorizationRules(ruleAnonymousRead)
-            .setUrl(
-                "https://maps.omniscale.net/v2/demo/style.default/map?epsg=3034&request=getcapabilities&version=1.1.1")
+            .setUrl("https://maps.omniscale.net/v2/demo/style.default/map?request=GetCapabilities")
             .setSettings(
                 new GeoServiceSettings()
+                    // The service actually doesn't require authentication, but does not have proper
+                    // CORS headers, so we proxy it for testing purposes
+                    .useProxy(true)
                     .serverType(GeoServiceSettings.ServerTypeEnum.QGIS)
                     .layerSettings(
                         Map.of(
@@ -684,6 +695,20 @@ public class PopulateTestData {
             .setAuthorizationRules(ruleAnonymousRead)
             .setPublished(true)
             .setTitle("Test GeoServer (WFS 2.0.0)"),
+        // The layers in the "secured" workspace of the test GeoServer can only be read with credentials.
+        // Without them, they are missing from the capabilities and DescribeFeatureType fails
+        new GeoService()
+            .setId("geoserver-secured")
+            .setProtocol(WMS)
+            .setUrl("https://snapshot.tailormap.nl/geoserver/wms")
+            .setAuthorizationRules(ruleAnonymousRead)
+            .setAuthentication(new ServiceAuthentication()
+                .method(ServiceAuthentication.MethodEnum.PASSWORD)
+                .username(securedGeoServerUsername)
+                .password(securedGeoServerPassword))
+            .setSettings(new GeoServiceSettings().useProxy(true))
+            .setPublished(true)
+            .setTitle("Test GeoServer (secured)"),
         new GeoService()
             .setId("3dbag_utrecht")
             .setProtocol(TILES3D)
@@ -808,6 +833,14 @@ public class PopulateTestData {
         .setProtocol(TMFeatureSource.Protocol.WFS)
         .setUrl("https://snapshot.tailormap.nl/geoserver/wfs?VERSION=2.0.0")
         .setTitle("Test GeoServer (WFS 2.0.0)");
+    TMFeatureSource geoServerSecuredWfs20 = new TMFeatureSource()
+        .setProtocol(TMFeatureSource.Protocol.WFS)
+        .setUrl("https://snapshot.tailormap.nl/geoserver/wfs?VERSION=2.0.0")
+        .setTitle("Test GeoServer (secured, WFS 2.0.0)")
+        .setAuthentication(new ServiceAuthentication()
+            .method(ServiceAuthentication.MethodEnum.PASSWORD)
+            .username(securedGeoServerUsername)
+            .password(securedGeoServerPassword));
 
     List<TMFeatureSource> testWFS = List.of(
         //            "demo",
@@ -828,7 +861,8 @@ public class PopulateTestData {
         nwbWfs,
         bestuurlijkeGebiedenWfs11,
         geoServerWfs11,
-        geoServerWfs20);
+        geoServerWfs20,
+        geoServerSecuredWfs20);
     featureSourceRepository.saveAll(testWFS);
 
     CatalogNode wfsFeatureSourceCatalogNode =
@@ -1073,6 +1107,19 @@ public class PopulateTestData {
                       .featureSourceId(geoServerWfs20.getId())
                       .featureTypeName("postgis:begroeidterreindeel"))
                   .title("begroeidterreindeel (WFS 2.0.0)"));
+      geoServiceRepository.save(geoService);
+    });
+    // GeoTools fetches the schema of a WFS 2.0.0 GetFeature response itself, which needs the credentials too
+    geoServiceRepository.findById("geoserver-secured").ifPresent(geoService -> {
+      geoService
+          .getSettings()
+          .putLayerSettingsItem(
+              "secured:kast",
+              new GeoServiceLayerSettings()
+                  .featureType(new FeatureTypeRef()
+                      .featureSourceId(geoServerSecuredWfs20.getId())
+                      .featureTypeName("secured:kast"))
+                  .title("kast (secured WFS 2.0.0)"));
       geoServiceRepository.save(geoService);
     });
 
@@ -1996,12 +2043,20 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .objectType("AppTreeLevelNode")
                 .id("lvl:proxied")
                 .title("Proxied")
-                .childrenIds(List.of("lyr:snapshot-geoserver-proxied:postgis:begroeidterreindeel")))
+                .childrenIds(List.of(
+                    "lyr:snapshot-geoserver-proxied:postgis:begroeidterreindeel",
+                    "lyr:geoserver-secured:secured:kast")))
             .addLayerNodesItem(new AppTreeLayerNode()
                 .objectType("AppTreeLayerNode")
                 .id("lyr:snapshot-geoserver-proxied:postgis:begroeidterreindeel")
                 .serviceId("snapshot-geoserver-proxied")
                 .layerName("postgis:begroeidterreindeel")
+                .visible(false))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:geoserver-secured:secured:kast")
+                .serviceId("geoserver-secured")
+                .layerName("secured:kast")
                 .visible(false)))
         .setSettings(
             new AppSettings()
@@ -2269,16 +2324,29 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
         .setTitle("Europe")
         .setCrs("EPSG:3034")
         .setInitialExtent(new Bounds()
-            .minx(3558422d)
-            .miny(2292984d)
-            .maxx(4332156d)
-            .maxy(3117655d))
+            .minx(3382571d)
+            .miny(2444542d)
+            .maxx(4347779d)
+            .maxy(3270576d))
         .setMaxExtent(new Bounds()
             .minx(-587060d)
             .miny(-207470d)
             .maxx(7600887d)
             .maxy(6860717d))
         .setAuthorizationRules(ruleAnonymousRead)
+        .setAdminComments("Europe app with EPSG:3034 CRS")
+        .setApplicationType(ApplicationType.APPLICATION)
+        .setSettings(
+            new AppSettings()
+                .putLayerSettingsItem(
+                    "lyr:snapshot-geoserver:postgis:osm_polygon",
+                    new AppLayerSettings()
+                        .description("OpenStreetMap polygon data in EPSG:3857")
+                        .opacity(60)
+                        .editable(true)
+                        .title("OSM Polygon (EPSG:3857)")
+                        .attribution(
+                            "© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors")))
         .setContentRoot(new AppContent()
             .addBaseLayerNodesItem(new AppTreeLevelNode()
                 .objectType("AppTreeLevelNode")
@@ -2291,19 +2359,26 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .id("lyr:omniscale:world")
                 .serviceId("omniscale")
                 .layerName("world")
-                .visible(false))
+                .visible(true))
             .addLayerNodesItem(new AppTreeLevelNode()
                 .objectType("AppTreeLevelNode")
                 .id("root")
                 .root(true)
                 .title("Application layers")
                 .childrenIds(List.of(
+                    "lyr:snapshot-geoserver:postgis:osm_polygon",
                     "lyr:bgr-boden-bodengefaehrdungen:0",
                     "lyr:bgr-boden-bodengefaehrdungen:1",
                     "lyr:bgr-boden-bodengefaehrdungen:2",
                     "lyr:bgr-boden-bodengefaehrdungen:3",
                     "lyr:bgr-boden-bodengefaehrdungen:4",
                     "lyr:bgr-boden-bodengefaehrdungen:5")))
+            .addLayerNodesItem(new AppTreeLayerNode()
+                .objectType("AppTreeLayerNode")
+                .id("lyr:snapshot-geoserver:postgis:osm_polygon")
+                .serviceId("snapshot-geoserver")
+                .layerName("postgis:osm_polygon")
+                .visible(true))
             .addLayerNodesItem(new AppTreeLayerNode()
                 .objectType("AppTreeLayerNode")
                 .id("lyr:bgr-boden-bodengefaehrdungen:0")
@@ -2373,6 +2448,7 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
                 .serviceId("snapshot-geoserver")
                 .layerName("postgis:observation")
                 .visible(true)))
+        .setComponents(List.of(new Component().type("EDIT").config(new ComponentConfig().enabled(true))))
         .setSettings(new AppSettings()
             .putLayerSettingsItem(
                 "lyr:snapshot-geoserver:postgis:observation",
@@ -2400,7 +2476,7 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
     configurationRepository.save(config);
 
     config = configurationRepository
-        .findByKey("selected-coordinate-reference-systems")
+        .findByKey(Configuration.SELECTED_COORDINATE_REFERENCE_SYSTEMS)
         .orElse(new Configuration());
     config.setAvailableForViewer(true);
     config.setValue(null);

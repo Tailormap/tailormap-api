@@ -162,8 +162,8 @@ public class FilterUtil {
     if (foundSrid != null) {
       logger.trace("Filter contains SRID, checking if transformation is needed");
       CoordinateReferenceSystem dataSourceCRS = featureSource.getSchema().getCoordinateReferenceSystem();
-      CoordinateReferenceSystem filterCRS = CRS.decode(foundSrid);
-      CoordinateReferenceSystem appCRS = CRS.decode(application.getCrs());
+      CoordinateReferenceSystem filterCRS = TransformationUtil.decodeLongitudeFirst(foundSrid);
+      CoordinateReferenceSystem appCRS = TransformationUtil.decodeLongitudeFirst(application.getCrs());
 
       if (!CRS.isEquivalent(appCRS, filterCRS)) {
         // only support application CRS input

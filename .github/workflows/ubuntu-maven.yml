@@ -35,13 +35,35 @@ jobs:
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
-          cache: 'maven'
 
       - name: 'Set up Maven'
+        id: maven
         uses: ./.github/actions/setup-maven
 
-      - name: 'Download Maven dependencies' 
-        run: mvn dependency:go-offline dependency:resolve-plugins
+      - name: 'Start with an empty local Maven repository on the first run of a month'
+        if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-fresh-start == 'true' }}
+        run: rm -rf ~/.m2/repository
+
+      # go-offline misses what plugins resolve while running (such as the Spotless formatter), so also run the QA build,
+      # otherwise every job would download those again. Still missing: the test providers of Surefire and Failsafe, and
+      # what only the site and deploy jobs use; those are few artifacts.
+      - name: 'Download Maven dependencies'
+        if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-hit != 'true' }}
+        run: mvn -B -fae -DskipQA=false -Dspotless.action=check -Dpom.fmt.action=verify -Ddocker.skip=true -DskipTests -DskipITs dependency:go-offline dependency:resolve-plugins install
+
+      # Only main saves the cache, the other jobs and workflows only restore it. A saved cache is a full copy of about
+      # 400 MB, so saving it for every PR that changes a pom.xml fills the 10 GB cache storage of the repository. PRs
+      # restore the cache of main and download what their own pom.xml changes.
+      - name: 'Remove snapshots from the local Maven repository'
+        if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-hit != 'true' }}
+        run: find ~/.m2/repository -name "*SNAPSHOT*" -type d -prune -exec rm -rf {} +
+
+      - name: 'Save local Maven repository'
+        if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-hit != 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.m2/repository
+          key: ${{ steps.maven.outputs.repository-cache-key }}
 
 
   build:
@@ -59,7 +81,6 @@ jobs:
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
-          cache: 'maven'
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
@@ -104,7 +125,6 @@ jobs:
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
-          cache: 'maven'
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
@@ -175,7 +195,6 @@ jobs:
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
-          cache: 'maven'
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
@@ -216,7 +235,6 @@ jobs:
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
-          cache: 'maven'
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
@@ -284,7 +302,6 @@ jobs:
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
-          cache: 'maven'
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
@@ -299,23 +316,3 @@ jobs:
           docker logs tailormap-api
           curl http://localhost:8080/api/actuator/health
           curl http://localhost:8080/api/version
-
-
-  cleanup:
-    name: 'Maven cache cleanup'
-    if: ${{ always() }}
-    needs: [ build, publish, postgresql-test ]
-    runs-on: ubuntu-slim
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/cache@v6
-        with:
-          path: ~/.m2/repository
-          key: setup-java-Linux-x64-maven-${{ hashFiles('**/pom.xml', '**/.mvn/extensions.xml') }}
-          restore-keys: |
-            setup-java-Linux-x64-maven-
-
-      - name: 'Cleanup snapshot cache'
-        run: |
-          find ~/.m2/repository -name "*SNAPSHOT*" -type d | xargs rm -rf {}

@@ -40,7 +40,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: 25
-          cache: 'maven'
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
@@ -58,7 +57,10 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: mvn -U org.owasp:dependency-check-maven:update-only -DnvdApiKeyEnvironmentVariable=NVD_API_KEY
 
+      # PRs restore the database of main and only update it for their own run: a saved copy is about 120 MB, and one
+      # per PR run fills the 10 GB cache storage of the repository. The daily schedule keeps the database on main fresh.
       - name: 'Save OWASP cache'
+        if: ${{ github.ref == 'refs/heads/main' }}
         uses: actions/cache/save@v6
         with:
           path: ~/.m2/repository/org/owasp/dependency-check-data

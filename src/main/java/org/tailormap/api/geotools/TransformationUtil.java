@@ -37,13 +37,72 @@ public class TransformationUtil {
     // utility class
   }
 
+  /**
+   * Decode a CRS with the axis order of its authority (e.g. northing first for EPSG:3034 and latitude first for
+   * EPSG:4326), unless longitude first is forced using the GeoTools property
+   * {@code FORCE_LONGITUDE_FIRST_AXIS_ORDER}. Use this to describe a CRS to the viewer (WKT, bounds): the viewer
+   * needs the axis order of the authority for WMS 1.3.0 requests. Use {@link #decodeLongitudeFirst(String)} to
+   * transform geometries.
+   */
+  @SuppressWarnings("PMD.UseTransformationUtil")
+  @NonNull public static CoordinateReferenceSystem decode(@NonNull String crs) throws FactoryException {
+    return CRS.decode(crs);
+  }
+
+  /**
+   * Decode a CRS with easting or longitude as the first axis, the axis order of JTS geometries (x, y). Use this for
+   * transformations of geometries.
+   */
+  @SuppressWarnings("PMD.UseTransformationUtil")
+  @NonNull public static CoordinateReferenceSystem decodeLongitudeFirst(@NonNull String crs) throws FactoryException {
+    return CRS.decode(crs, true);
+  }
+
+  /**
+   * Get the numeric SRID from a CRS code.
+   *
+   * @param crsCode a CRS code such as {@code EPSG:28992}, or only the number
+   * @return the SRID, e.g. {@code 28992}, or {@code null} when the code does not end with a number
+   */
+  @Nullable public static Integer toSrid(@NonNull String crsCode) {
+    try {
+      return Integer.valueOf(crsCode.substring(crsCode.lastIndexOf(':') + 1));
+    } catch (NumberFormatException e) {
+      return null;
+    }
+  }
+
+  /**
+   * Check whether two CRS codes are for the same CRS, ignoring differences in how the code is written and in axis
+   * order.
+   *
+   * @return {@code true} when both codes can be decoded to the same CRS, {@code false} otherwise
+   */
+  public static boolean isSameCrs(@Nullable String crsCode1, @Nullable String crsCode2) {
+    if (crsCode1 == null || crsCode2 == null) {
+      return false;
+    }
+    try {
+      return CRS.equalsIgnoreMetadata(decodeLongitudeFirst(crsCode1), decodeLongitudeFirst(crsCode2));
+    } catch (FactoryException e) {
+      logger.warn("Cannot compare CRS \"{}\" with \"{}\": {}", crsCode1, crsCode2, e.getMessage());
+      return false;
+    }
+  }
+
   @Nullable public static MathTransform getTransformation(@NonNull String sourceCrs, @NonNull String targetCrs)
       throws FactoryException {
-    final CoordinateReferenceSystem sourceCRS = CRS.decode(sourceCrs, true);
-    final CoordinateReferenceSystem targetCRS = CRS.decode(targetCrs, true);
+    final CoordinateReferenceSystem sourceCRS = decodeLongitudeFirst(sourceCrs);
+    final CoordinateReferenceSystem targetCRS = decodeLongitudeFirst(targetCrs);
 
-    if (!CRS.isEquivalent(sourceCRS, targetCRS)) {
-      return CRS.findMathTransform(sourceCRS, targetCRS);
+    return getTransformation(sourceCRS, targetCRS);
+  }
+
+  @Nullable public static MathTransform getTransformation(
+      @NonNull CoordinateReferenceSystem sourceCrs, @NonNull CoordinateReferenceSystem targetCrs)
+      throws FactoryException {
+    if (!CRS.isEquivalent(sourceCrs, targetCrs)) {
+      return CRS.findMathTransform(sourceCrs, targetCrs);
     }
 
     return null;
@@ -52,7 +111,7 @@ public class TransformationUtil {
   /**
    * Determine whether we need to transform geometries to the application CRS. Note that this uses the "default
    * geometry" attribute of the feature source, in cases where a feature source has multiple geometry attributes (with
-   * possibly different CRSs) or heterogenous CRSs across a single geometry attribute this may not be accurate.
+   * possibly different CRSs) or heterogeneous CRSs across a single geometry attribute this may not be accurate.
    *
    * @param application the referenced application
    * @param simpleFeatureSource the feature source used in the application
@@ -65,12 +124,8 @@ public class TransformationUtil {
     // this is the CRS of the "default geometry" attribute
     final CoordinateReferenceSystem dataSourceCRS =
         simpleFeatureSource.getSchema().getCoordinateReferenceSystem();
-    final CoordinateReferenceSystem appCRS = CRS.decode(application.getCrs());
-    if (!CRS.isEquivalent(dataSourceCRS, appCRS)) {
-      return CRS.findMathTransform(dataSourceCRS, appCRS);
-    } else {
-      return null;
-    }
+    final CoordinateReferenceSystem appCRS = decodeLongitudeFirst(application.getCrs());
+    return getTransformation(dataSourceCRS, appCRS);
   }
 
   /**
@@ -86,15 +141,11 @@ public class TransformationUtil {
   @Nullable public static MathTransform getTransformationToDataSource(
       @NonNull Application application, @NonNull SimpleFeatureSource simpleFeatureSource)
       throws FactoryException {
-    MathTransform transform = null;
+    final CoordinateReferenceSystem appCRS = decodeLongitudeFirst(application.getCrs());
     // this is the CRS of the "default geometry" attribute
     final CoordinateReferenceSystem dataSourceCRS =
         simpleFeatureSource.getSchema().getCoordinateReferenceSystem();
-    final CoordinateReferenceSystem appCRS = CRS.decode(application.getCrs());
-    if (!CRS.isEquivalent(dataSourceCRS, appCRS)) {
-      transform = CRS.findMathTransform(appCRS, dataSourceCRS);
-    }
-    return transform;
+    return getTransformation(appCRS, dataSourceCRS);
   }
 
   /**

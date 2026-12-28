@@ -29,6 +29,8 @@ public class Configuration extends AuditMetadata {
 
   public static final String THEME_SETTINGS = "theme-settings";
 
+  public static final String SELECTED_COORDINATE_REFERENCE_SYSTEMS = "selected-coordinate-reference-systems";
+
   @Id
   private String key;
 

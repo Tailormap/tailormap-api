@@ -33,6 +33,11 @@ public final class GeometryProcessor {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
+  /** The maximum size of simplified WKT: 2 MB is the default Tomcat max POST size. */
+  private static final int MAX_SIMPLIFIED_WKT_BYTES = 2 * 1024 * 1024 - 100 * 1024;
+
+  private static final int MAX_SIMPLIFIED_COORDINATES = 600;
+
   private GeometryProcessor() {}
 
   /**
@@ -103,45 +108,45 @@ public final class GeometryProcessor {
   }
 
   /**
-   * Simplifies given geometry to reduce (transfer) size, start off with 1 and each iteration multiply with 10, max 4
-   * steps, so [1, 10, 100, 1000], if the geometry is still too large bail out and use bbox. TODO this works for CRS
-   * in meters, may not work for degrees
+   * Simplifies given geometry to reduce (transfer) size. The distance tolerance is relative to the size of the
+   * geometry, so it works the same for any unit of the CRS: start off with 1/100000 of the size and multiply by 10
+   * each step, max 4 steps, so [1/100000, 1/10000, 1/1000, 1/100]. If the geometry is still too large, bail out and
+   * use the bbox.
    *
    * @param geom geometry to simplify
    * @return simplified geometry as WKT string
    */
   @NotNull private static String simplify(@NotNull Geometry geom) {
-    final int megabytes = 2097152 /* 2MB is the default tomcat max post size */ - 100 * 1024;
+    final Geometry bbox = geom.getEnvelope();
+    final Envelope envelope = geom.getEnvelopeInternal();
+    final GeometryPrecisionReducer gpr = new GeometryPrecisionReducer(new PrecisionModel(geom.getPrecisionModel()));
+    geom = reducePrecision(gpr, geom);
 
-    Geometry bbox = geom.getEnvelope();
-    GeometryPrecisionReducer gpr = new GeometryPrecisionReducer(new PrecisionModel(geom.getPrecisionModel()));
-    try {
-      geom = gpr.reduce(geom);
-    } catch (IllegalArgumentException e) {
-      logger.error("Failed to reduce geometry precision", e);
-    }
-
-    double distanceTolerance = 1.0;
-    String geomTxt = geom.toText();
-
-    while ((geomTxt.getBytes(StandardCharsets.UTF_8).length > megabytes || geom.getCoordinates().length > 600)
-        && distanceTolerance < 9999) {
+    double distanceTolerance = Math.max(envelope.getWidth(), envelope.getHeight()) / 100_000;
+    for (int step = 0; step < 4 && isTooLargeToSend(geom); step++) {
       logger.debug("Simplify selected feature geometry with distance of: {}", distanceTolerance);
-      geom = TopologyPreservingSimplifier.simplify(geom, distanceTolerance);
-      try {
-        geom = gpr.reduce(geom);
-      } catch (IllegalArgumentException e) {
-        logger.error("Failed to reduce geometry precision", e);
-      }
-      geomTxt = geom.toText();
+      geom = reducePrecision(gpr, TopologyPreservingSimplifier.simplify(geom, distanceTolerance));
       distanceTolerance = 10 * distanceTolerance;
     }
 
-    if (distanceTolerance > 9999) {
+    if (isTooLargeToSend(geom)) {
       logger.debug("Maximum number of simplify cycles reached, returning bounding box instead");
       return bbox.toText();
-    } else {
-      return linearizeGeomToWKT(geom);
+    }
+    return linearizeGeomToWKT(geom);
+  }
+
+  private static boolean isTooLargeToSend(Geometry geom) {
+    return geom.getNumPoints() > MAX_SIMPLIFIED_COORDINATES
+        || geom.toText().getBytes(StandardCharsets.UTF_8).length > MAX_SIMPLIFIED_WKT_BYTES;
+  }
+
+  private static Geometry reducePrecision(GeometryPrecisionReducer gpr, Geometry geom) {
+    try {
+      return gpr.reduce(geom);
+    } catch (IllegalArgumentException e) {
+      logger.error("Failed to reduce geometry precision", e);
+      return geom;
     }
   }
 

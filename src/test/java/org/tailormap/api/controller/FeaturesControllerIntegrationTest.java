@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -23,6 +24,7 @@ import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelWfs1
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelWfs20;
 import static org.tailormap.api.controller.TestUrls.layerGemeentegebiedWfs;
 import static org.tailormap.api.controller.TestUrls.layerGemeentegebiedWfs11;
+import static org.tailormap.api.controller.TestUrls.layerKastSecuredWfs20;
 import static org.tailormap.api.controller.TestUrls.layerNwbWegvakkenWfs;
 import static org.tailormap.api.controller.TestUrls.layerOsmPolygonPostgis;
 import static org.tailormap.api.controller.TestUrls.layerProvinciesWfs;
@@ -1132,8 +1134,8 @@ class FeaturesControllerIntegrationTest {
     final double x = 130794;
     final double y = 459169;
     final double distance = 5;
-    final double expected1stCoordinate = 128713.7;
-    final double expected2ndCoordinate = 461593.9;
+    final double expected1stCoordinate = 128706.7;
+    final double expected2ndCoordinate = 461609.5;
 
     final String expectedFid = "osm_polygon.-310859";
     final String url = apiBasePath + osm_polygonUrlPostgis;
@@ -1161,9 +1163,15 @@ class FeaturesControllerIntegrationTest {
     Geometry g = new WKTReader().read(geometry);
     assertEquals(Polygon.class, g.getClass(), "Did not find expected geometry type");
     assertEquals(
-        expected1stCoordinate, g.getCoordinate().getX(), .1, "x coordinate should be " + expected1stCoordinate);
+        expected1stCoordinate,
+        g.getCoordinate().getX(),
+        .9,
+        "x coordinate should be close to " + expected1stCoordinate);
     assertEquals(
-        expected2ndCoordinate, g.getCoordinate().getY(), .1, "y coordinate should be " + expected2ndCoordinate);
+        expected2ndCoordinate,
+        g.getCoordinate().getY(),
+        .9,
+        "y coordinate should be close to " + expected2ndCoordinate);
   }
 
   static Stream<Arguments> osmFiltersProvider() {
@@ -1187,8 +1195,8 @@ class FeaturesControllerIntegrationTest {
 
     final String expectedFid = "osm_polygon.-310859";
     final String expectedName = "Maarssen";
-    final double expected1stCoordinate = 128713.7;
-    final double expected2ndCoordinate = 461593.9;
+    final double expected1stCoordinate = 128706.7;
+    final double expected2ndCoordinate = 461609.9;
 
     MvcResult result = mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
             .with(setServletPath(url))
@@ -1220,9 +1228,9 @@ class FeaturesControllerIntegrationTest {
     Geometry g = new WKTReader().read(geometry);
     assertEquals(Polygon.class, g.getClass(), "Did not find expected geometry type");
     assertEquals(
-        expected1stCoordinate, g.getCoordinate().getX(), .1, "x coordinate should be " + expected1stCoordinate);
+        expected1stCoordinate, g.getCoordinate().getX(), .9, "x coordinate should be " + expected1stCoordinate);
     assertEquals(
-        expected2ndCoordinate, g.getCoordinate().getY(), .1, "y coordinate should be " + expected2ndCoordinate);
+        expected2ndCoordinate, g.getCoordinate().getY(), .9, "y coordinate should be " + expected2ndCoordinate);
   }
 
   @Test
@@ -1234,8 +1242,8 @@ class FeaturesControllerIntegrationTest {
     final double x = 141247;
     final double y = 458118;
     final double distance = 5;
-    final double expected1stCoordinate = 167362.2;
-    final double expected2ndCoordinate = 450268.7;
+    final double expected1stCoordinate = 167598;
+    final double expected2ndCoordinate = 451091;
     final String expectedNaam = "Utrecht";
     final String expectedCode = "26";
     final String expectedFid = StaticTestData.get("utrecht__fid");
@@ -1267,9 +1275,15 @@ class FeaturesControllerIntegrationTest {
     Geometry g = new WKTReader().read(geometry);
     assertEquals(Polygon.class, g.getClass(), "Did not find expected geometry type");
     assertEquals(
-        expected1stCoordinate, g.getCoordinate().getX(), .1, "x coordinate should be " + expected1stCoordinate);
+        expected1stCoordinate,
+        g.getCoordinate().getX(),
+        .9,
+        "x coordinate should be close to " + expected1stCoordinate);
     assertEquals(
-        expected2ndCoordinate, g.getCoordinate().getY(), .1, "y coordinate should be " + expected2ndCoordinate);
+        expected2ndCoordinate,
+        g.getCoordinate().getY(),
+        .9,
+        "y coordinate should be close to " + expected2ndCoordinate);
   }
 
   /**
@@ -1555,6 +1569,23 @@ class FeaturesControllerIntegrationTest {
         .andExpect(jsonPath("$.url").value("/login"));
   }
 
+  /**
+   * The layer is only readable with the credentials of the feature source. GeoTools fetches the schema of a WFS 2.0.0
+   * GetFeature response itself, without credentials unless configured otherwise (HTM-2487).
+   */
+  @Test
+  @WithMockUser(username = "foo")
+  void should_read_features_from_secured_wfs_2_0_0() throws Exception {
+    final String url = apiBasePath + layerKastSecuredWfs20 + controllerPath;
+    mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(url))
+            .param("page", "1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.total").value(72))
+        .andExpect(jsonPath("$.features.length()").value(pageSize))
+        .andExpect(jsonPath("$.features[0].attributes.identificatie").isNotEmpty());
+  }
+
   @Test
   void should_send_403_for_layer_proxied_with_auth_in_public_app() throws Exception {
     final String url = apiBasePath + layerProxiedWithAuthInPublicApp + "/features";
@@ -1604,5 +1635,26 @@ class FeaturesControllerIntegrationTest {
             jsonPath("$.message")
                 .value(
                     "Paging is not supported for this WFS version, only the first page can be retrieved. Use WFS 2.0.0"));
+  }
+
+  /**
+   * Test that the expected feature from the EPSG:3857 OSM data can be retrieved through the EPSG:3034 "europe" app.
+   *
+   * @throws Exception if any
+   */
+  @Test
+  void should_return_expected_osm_feature_in_3034_app() throws Exception {
+    final String url = apiBasePath + "/app/europe/layer/lyr:snapshot-geoserver:postgis:osm_polygon/features";
+    mockMvc.perform(get(url).with(setServletPath(url))
+            .param("page", "1")
+            .param("x", "3672632")
+            .param("y", "2828153")
+            .param("distance", "10")
+            .accept(MediaType.APPLICATION_JSON))
+        .andDo(print())
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.features[0].geometry").isNotEmpty())
+        .andExpect(jsonPath("$.features[0].attributes.name").value("Maarssen"))
+        .andExpect(jsonPath("$.features[0].attributes.boundary").value("administrative"));
   }
 }

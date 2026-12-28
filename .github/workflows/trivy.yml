@@ -25,7 +25,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: 25
-          cache: 'maven'
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
@@ -55,7 +54,3 @@ jobs:
         with:
           sarif_file: 'trivy-results.sarif'
 
-      - name: 'Cleanup cached snapshots'
-        if: always()
-        run: |
-          find ~/.m2/repository -name "*SNAPSHOT*" -type d | xargs rm -rf {}

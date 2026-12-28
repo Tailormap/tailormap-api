@@ -10,6 +10,7 @@ import io.micrometer.core.annotation.Timed;
 import jakarta.validation.Valid;
 import java.io.Serializable;
 import java.lang.invoke.MethodHandles;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.NonNull;
@@ -31,6 +32,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.server.ResponseStatusException;
 import org.tailormap.api.annotation.AppRestController;
 import org.tailormap.api.drawing.DrawingService;
+import org.tailormap.api.geotools.TransformationUtil;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.viewer.model.Drawing;
 import tools.jackson.core.JacksonException;
@@ -166,12 +168,8 @@ public class DrawingController {
     return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
   }
 
-  private Integer getApplicationSrid(Application application) {
-    if (application.getCrs().contains(":")) {
-      return Integer.valueOf(
-          application.getCrs().substring(application.getCrs().lastIndexOf(":") + 1));
-    } else {
-      return Integer.valueOf(application.getCrs());
-    }
+  private static int getApplicationSrid(Application application) {
+    // let general error handling take care of null application or crs, as this should not happen
+    return Objects.requireNonNull(TransformationUtil.toSrid(application.getCrs()));
   }
 }

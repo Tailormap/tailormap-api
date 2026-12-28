@@ -129,10 +129,7 @@ components:
           description: 'maximum bounds for the map'
           $ref: './common-schemas.yaml#/components/schemas/Bounds'
           nullable: true
-        services: # TODO in the current implementation this is an object with the id of a service as elemnt
-          #      eg. "1": {"protocol": "tiled", "matrixSets":[], "id": 1
-          #      an array seems the better option
-          # TODO Not sure we actually/still need this...
+        services:
           type: array
           uniqueItems: true
           items:

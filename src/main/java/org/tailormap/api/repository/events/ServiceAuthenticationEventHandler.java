@@ -5,15 +5,16 @@
  */
 package org.tailormap.api.repository.events;
 
-import java.util.List;
+import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.rest.core.annotation.HandleBeforeSave;
 import org.springframework.data.rest.core.annotation.RepositoryEventHandler;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.tailormap.api.persistence.GeoService;
 import org.tailormap.api.persistence.TMFeatureSource;
 import org.tailormap.api.persistence.json.ServiceAuthentication;
+import org.tailormap.api.repository.FeatureSourceRepository;
+import org.tailormap.api.repository.GeoServiceRepository;
 
 /**
  * Passwords are never returned to the client (see {@link org.tailormap.api.security.ServiceAuthenticationMixin}), so a
@@ -22,35 +23,36 @@ import org.tailormap.api.persistence.json.ServiceAuthentication;
 @Component
 @RepositoryEventHandler
 public class ServiceAuthenticationEventHandler {
-  private final JdbcTemplate jdbcTemplate;
+  private final GeoServiceRepository geoServiceRepository;
+  private final FeatureSourceRepository featureSourceRepository;
 
-  public ServiceAuthenticationEventHandler(JdbcTemplate jdbcTemplate) {
-    this.jdbcTemplate = jdbcTemplate;
+  public ServiceAuthenticationEventHandler(
+      GeoServiceRepository geoServiceRepository, FeatureSourceRepository featureSourceRepository) {
+    this.geoServiceRepository = geoServiceRepository;
+    this.featureSourceRepository = featureSourceRepository;
   }
+
+  // Spring Data REST applies the request to a detached entity (open-in-view is off), so these queries read the
+  // stored value, not the empty password of the request.
 
   @HandleBeforeSave
   public void keepGeoServicePassword(GeoService geoService) {
     keepStoredPassword(
-        geoService.getAuthentication(),
-        "select authentication->>'password' from geo_service where id = ?",
-        geoService.getId());
+        geoService.getAuthentication(), geoServiceRepository.findAuthenticationById(geoService.getId()));
   }
 
   @HandleBeforeSave
   public void keepFeatureSourcePassword(TMFeatureSource featureSource) {
     keepStoredPassword(
         featureSource.getAuthentication(),
-        "select authentication->>'password' from feature_source where id = ?",
-        featureSource.getId());
+        featureSourceRepository.findAuthenticationById(featureSource.getId()));
   }
 
-  private void keepStoredPassword(ServiceAuthentication authentication, String sql, Object id) {
+  private static void keepStoredPassword(
+      ServiceAuthentication authentication, Optional<ServiceAuthentication> stored) {
     if (authentication == null || StringUtils.isNotEmpty(authentication.getPassword())) {
       return;
     }
-    List<String> storedPassword = jdbcTemplate.queryForList(sql, String.class, id);
-    if (!storedPassword.isEmpty()) {
-      authentication.setPassword(storedPassword.getFirst());
-    }
+    stored.map(ServiceAuthentication::getPassword).ifPresent(authentication::setPassword);
   }
 }

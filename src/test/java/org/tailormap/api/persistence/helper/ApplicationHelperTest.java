@@ -116,9 +116,30 @@ class ApplicationHelperTest {
     assertEquals(a.getInitialExtent(), a.getMaxExtent());
 
     Bounds b = mr.getInitialExtent();
-    assertEquals(-180, b.getMiny(), 0.1d, "approximate value should match");
-    assertEquals(180, b.getMaxy(), 0.1d, "approximate value should match");
-    assertEquals(-90, b.getMinx(), 0.1d, "approximate value should match");
-    assertEquals(90, b.getMaxx(), 0.1d, "approximate value should match");
+    assertEquals(-90, b.getMiny(), 0.1d, "approximate value should match");
+    assertEquals(90, b.getMaxy(), 0.1d, "approximate value should match");
+    assertEquals(-180, b.getMinx(), 0.1d, "approximate value should match");
+    assertEquals(180, b.getMaxx(), 0.1d, "approximate value should match");
+  }
+
+  @Test
+  void app_with_crs_3034() {
+    Application a = new Application().setCrs("EPSG:3034");
+    MapResponse mr = new MapResponse();
+    applicationHelper.setCrsAndBounds(a, mr);
+    TMCoordinateReferenceSystem crs = mr.getCrs();
+    assertNotNull(crs);
+    assertEquals("EPSG:3034", crs.getCode());
+    assertEquals(StaticTestData.get("ETRS89extendedLCCEuropeWkt"), crs.getDefinition());
+    assertEquals("m", crs.getUnit());
+
+    // initial and max extent should be the CRS envelope
+    assertEquals(a.getInitialExtent(), a.getMaxExtent());
+
+    Bounds b = mr.getInitialExtent();
+    assertEquals(-207470, b.getMiny(), 1d, "approximate value should match");
+    assertEquals(-587060, b.getMinx(), 1d, "approximate value should match");
+    assertEquals(7600887, b.getMaxx(), 1d, "approximate value should match");
+    assertEquals(6860717, b.getMaxy(), 1d, "approximate value should match");
   }
 }

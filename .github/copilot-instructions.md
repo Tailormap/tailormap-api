@@ -142,6 +142,14 @@ specific to this project.
 - **Databases**: The `public` schema of the configuration database is mostly configuration, plus some bookkeeping
   (settings, password reset tokens). User data such as drawings is stored in the `data` schema. Attachments are stored
   in the database of the feature source as blobs, next to the features they belong to, not as files.
+- **Configuration database access**: Use the JPA entities and repositories, not `JdbcTemplate` or `JdbcClient` (PMD
+  rule `NoJdbcForConfigurationDatabase`). For a single value, add a query method with `@Query`. Exceptions: drawings
+  in the `data` schema (PostGIS SQL), Flyway Java migrations and tests. Feature source databases are accessed through
+  their GeoTools data store, and with JDBC where that isn't enough (attachments).
+- **Spring Data REST exports**: Only repositories annotated with `@RepositoryRestResource` are exported
+  (`spring.data.rest.detection-strategy=annotated`). Spring Data REST offers the query methods of an exported
+  repository under `/search`, so annotate each one with `@RestResource(exported = true)` only when the admin frontend
+  uses it, otherwise `@RestResource(exported = false)` (PMD rule `ExplicitRestResourceExport`).
 - **Migrations**: Changes to `@Audited` entities are kept in the `history` schema (Hibernate Envers). A Flyway
   migration that changes the schema of an audited table must make the same change to `history.<table>_revisions`, and
   one that rewrites existing values must rewrite them in the revisions too, so old revisions stay readable. A migration
@@ -156,14 +164,19 @@ specific to this project.
   for the classes in the session). CSRF protection uses a cookie token for the frontend. The actuator endpoints have
   their own filter chain and the `actuator` group.
 - **Authorization**: Groups have authorization rules (access type `read`) on applications, geo services, layers,
-  pages and page tiles. Built-in groups are `anonymous`, `authenticated`, `admin`, `refresh-capabilities` and
-  `actuator`. `AuthorisationService` checks an object and the objects above and below it in the hierarchy.
+  pages and page tiles. Built-in groups are `anonymous`, `authenticated`, `admin`, `admin-stories`,
+  `refresh-capabilities` and `actuator`. `AuthorisationService` checks an object and the objects above and below it
+  in the hierarchy.
 - **Viewer API**: The filter chain permits all requests to `/api/**` except the admin API. Access is checked per
   request by `@AppRestController` and `AppRestControllerAdvice` (application, service and layer). New viewer
   endpoints must use these instead of their own checks.
 - **Admin API**: `/api/admin/**` requires the `admin` group (`refresh-capabilities` is enough for refreshing the
-  capabilities of a service). An admin has access to everything; there are no admins for a part of the
-  configuration.
+  capabilities of a service). An admin has access to everything. The `admin-stories` group is the only partial
+  admin: it can create, change and delete stories applications (`ApplicationEventHandler`), upload new images
+  (`UploadEventHandler`), list group names and read the catalog, services and feature sources
+  (`ApiSecurityConfiguration`). It is not a harmless role: application rules don't limit it, so a stories application
+  can show any layer that the service and layer rules allow. A partial admin must not be able to change what other
+  applications use: check a POST to Spring Data REST too, it overwrites an existing entity when the body has its id.
 - **Multi-tenant**: Only for viewer users: tenants can be separated with groups and rules on applications, services
   and layers. Every admin can see and change the configuration of all tenants, including service credentials.
 - **Editing**: Any authenticated user with read access to an editable layer can edit its features; there are no
@@ -192,6 +205,13 @@ specific to this project.
   stored or sent, use JSON (Jackson). Deserializing untrusted data can execute code, and stored objects break when a
   class changes. Spring Session's default was replaced with JSON for this reason; a new class stored in the session
   needs a Jackson mixin.
+- **Secrets**: Passwords and secrets that the admin API accepts (service and OIDC credentials, user passwords) are
+  write-only: `@JsonProperty(access = WRITE_ONLY)`, or a Jackson mixin for a generated class. That also keeps them out
+  of the admin server-sent events, which use the same mapper. An empty value on update keeps the stored value: for a
+  plain property, a private `@JsonSetter` that ignores an empty value (a PATCH is applied to the entity loaded from
+  the database). For a property inside a generated class, which can't have that logic, a `@HandleBeforeSave` that
+  reads the stored value from the database: the request was applied to a detached entity, so the query returns the
+  stored value.
 - **SQL**: With Spring `JdbcClient`, always use named parameters (`:name` in the SQL with `.param("name", value)`),
   never positional `?` parameters.
 

@@ -16,6 +16,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.history.RevisionRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
+import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.tailormap.api.persistence.User;
 import org.tailormap.api.security.annotation.PreAuthorizeAdmin;
@@ -28,11 +29,14 @@ public interface UserRepository extends JpaRepository<User, String>, RevisionRep
   @EntityGraph(attributePaths = {"groups"})
   @NonNull Optional<User> findById(@NonNull String username);
 
+  @RestResource(exported = false)
   boolean existsByGroupsNameIn(Collection<String> groupNames);
 
+  @RestResource(exported = false)
   @PreAuthorize("permitAll()")
   Optional<User> findByEmail(@NonNull String email);
 
+  @RestResource(exported = false)
   @PreAuthorize("permitAll()")
   @Modifying
   @Query("update User u set u.password= :password where u.username = :username")

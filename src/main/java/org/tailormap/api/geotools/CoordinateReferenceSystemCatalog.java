@@ -35,7 +35,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import org.tailormap.api.admin.model.CrsInfo;
 import org.tailormap.api.persistence.json.Bounds;
 
 /**
@@ -92,6 +96,16 @@ public class CoordinateReferenceSystemCatalog {
       @Nullable String unit,
       @Nullable String areaOfUse,
       @Nullable Bounds bounds) {
+    public CrsInfo toCrsInfo() {
+      return new CrsInfo()
+          .code(code)
+          .name(name)
+          .type(CrsInfo.TypeEnum.fromValue(type.getValue()))
+          .unit(unit)
+          .areaOfUse(areaOfUse)
+          .bounds(bounds);
+    }
+
     private boolean matches(String lowerCaseFilter) {
       return code.toLowerCase(Locale.ROOT).contains(lowerCaseFilter)
           || name.toLowerCase(Locale.ROOT).contains(lowerCaseFilter);
@@ -102,6 +116,14 @@ public class CoordinateReferenceSystemCatalog {
   public static class CatalogUnavailableException extends Exception {
     public CatalogUnavailableException(String message, @Nullable Throwable cause) {
       super(message, cause);
+    }
+
+    /** Returns a 503 response that asks the client to retry, for when a request needs the catalogue. */
+    public ResponseStatusException toResponseStatusException() {
+      logger.warn("{}", getMessage());
+      ResponseStatusException ex = new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, getMessage());
+      ex.getHeaders().set(HttpHeaders.RETRY_AFTER, "10");
+      return ex;
     }
   }
 
@@ -152,7 +174,7 @@ public class CoordinateReferenceSystemCatalog {
     int skipped = 0;
     for (String code : codes) {
       // Leave out other authorities (AUTO, CRS)
-      if (!code.startsWith(EPSG_PREFIX) || parseSrid(code) == null) {
+      if (!code.startsWith(EPSG_PREFIX) || TransformationUtil.toSrid(code) == null) {
         continue;
       }
       try {
@@ -174,7 +196,7 @@ public class CoordinateReferenceSystemCatalog {
         skipped++;
       }
     }
-    entries.sort(Comparator.comparingInt(e -> Objects.requireNonNull(parseSrid(e.code()))));
+    entries.sort(Comparator.comparingInt(e -> Objects.requireNonNull(TransformationUtil.toSrid(e.code()))));
 
     Map<String, Entry> result = new LinkedHashMap<>();
     entries.forEach(e -> result.put(e.code(), e));
@@ -257,7 +279,7 @@ public class CoordinateReferenceSystemCatalog {
   }
 
   /** Bounds of the area of use in CRS units, with x as easting/longitude regardless of the axis order of the CRS. */
-  public static org.tailormap.api.persistence.json.@Nullable Bounds getBounds(CoordinateReferenceSystem crs) {
+  public static @Nullable Bounds getBounds(CoordinateReferenceSystem crs) {
     org.geotools.api.geometry.Bounds envelope = CRS.getEnvelope(crs);
     if (envelope == null) {
       return null;
@@ -268,7 +290,7 @@ public class CoordinateReferenceSystemCatalog {
       x = 1;
       y = 0;
     }
-    return new org.tailormap.api.persistence.json.Bounds()
+    return new Bounds()
         .minx(envelope.getMinimum(x))
         .miny(envelope.getMinimum(y))
         .maxx(envelope.getMaximum(x))
@@ -278,13 +300,5 @@ public class CoordinateReferenceSystemCatalog {
   private static boolean hasIdentifier(CoordinateReferenceSystem crs, String code) {
     return crs.getIdentifiers().stream()
         .anyMatch(id -> code.equalsIgnoreCase(id.getCodeSpace() + ":" + id.getCode()));
-  }
-
-  private static @Nullable Integer parseSrid(String code) {
-    try {
-      return Integer.parseInt(code.substring(EPSG_PREFIX.length()));
-    } catch (NumberFormatException e) {
-      return null;
-    }
   }
 }
