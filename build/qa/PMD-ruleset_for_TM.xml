@@ -328,6 +328,29 @@ SPDX-License-Identifier: MIT
             </property>
         </properties>
     </rule>
+    <rule name="NoTransactionalRepositoryEventHandler" language="java"
+          message="Don't use @Transactional in a Spring Data REST repository event handler"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>Spring Data REST applies a request to the entity in a persistence context that stays open during
+            the request, before the @HandleBefore* handlers run. A read-write transaction in a handler flushes the
+            changes of the request before a query and commits them when it ends: a query for the stored value (such
+            as a password that an empty value keeps) returns the value of the request, and the changes are committed
+            before save() and before the other handlers validated them. Outside a read-write transaction Hibernate
+            doesn't flush, so a @Query that selects only a property reads the stored value. For the same reason,
+            don't call a @Transactional service or save() or delete() of a repository from a before handler.</description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+                //ClassDeclaration
+                  [pmd-java:hasAnnotation('org.springframework.data.rest.core.annotation.RepositoryEventHandler')]
+                  //Annotation
+                  [pmd-java:typeIs('org.springframework.transaction.annotation.Transactional')
+                    or pmd-java:typeIs('jakarta.transaction.Transactional')]
+          ]]></value>
+            </property>
+        </properties>
+    </rule>
     <rule name="ExplicitRestResourceExport" language="java"
           message="Annotate a query method of an exported repository with @RestResource(exported = true or false)"
           class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
