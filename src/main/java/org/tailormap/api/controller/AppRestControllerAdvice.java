@@ -25,6 +25,7 @@ import org.tailormap.api.persistence.helper.ApplicationHelper;
 import org.tailormap.api.persistence.json.AppTreeLayerNode;
 import org.tailormap.api.persistence.json.GeoServiceLayer;
 import org.tailormap.api.repository.ApplicationRepository;
+import org.tailormap.api.repository.ConfigurationRepository;
 import org.tailormap.api.repository.GeoServiceRepository;
 import org.tailormap.api.security.AuthorisationService;
 import org.tailormap.api.viewer.model.ErrorResponse;
@@ -35,6 +36,7 @@ import org.tailormap.api.viewer.model.ViewerResponse;
 public class AppRestControllerAdvice {
   private final ApplicationRepository applicationRepository;
   private final GeoServiceRepository geoServiceRepository;
+  private final ConfigurationRepository configurationRepository;
   private final ApplicationHelper applicationHelper;
   private final AuthorisationService authorisationService;
 
@@ -44,10 +46,12 @@ public class AppRestControllerAdvice {
   public AppRestControllerAdvice(
       ApplicationRepository applicationRepository,
       GeoServiceRepository geoServiceRepository,
+      ConfigurationRepository configurationRepository,
       ApplicationHelper applicationHelper,
       AuthorisationService authorisationService) {
     this.applicationRepository = applicationRepository;
     this.geoServiceRepository = geoServiceRepository;
+    this.configurationRepository = configurationRepository;
     this.applicationHelper = applicationHelper;
     this.authorisationService = authorisationService;
   }
@@ -118,6 +122,10 @@ public class AppRestControllerAdvice {
       // TODO: skip this check for users with admin role
       if (!service.isPublished()) {
         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+      }
+      if (projection != null && !configurationRepository.isSelectedCrs(projection)) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST, "Projection is not one of the selected coordinate reference systems");
       }
       app = applicationHelper.getServiceApplication(base, projection, service);
     } else {

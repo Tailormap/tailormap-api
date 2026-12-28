@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import org.tailormap.api.annotation.PostgresIntegrationTest;
 import org.tailormap.api.persistence.Configuration;
+import org.tailormap.api.persistence.Group;
 import org.tailormap.api.repository.ConfigurationRepository;
 
 @AutoConfigureMockMvc
@@ -133,6 +134,46 @@ class AppControllerIntegrationTest {
         .andExpect(jsonPath("$.kind").value("service"))
         .andExpect(jsonPath("$.name").value("snapshot-geoserver"))
         .andExpect(jsonPath("$.title").value("Test GeoServer"));
+  }
+
+  @Test
+  void rejects_service_viewer_with_projection_that_is_not_selected() throws Exception {
+    // EPSG:4326 is a valid CRS, but not selected in PopulateTestData
+    String path = basePath + "/service/snapshot-geoserver";
+    mockMvc.perform(get(path)
+            .param("projection", "EPSG:4326")
+            .accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(path)))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(jsonPath("$.code").value(400));
+  }
+
+  @Test
+  void service_viewer_uses_selected_projection() throws Exception {
+    String path = basePath + "/service/snapshot-geoserver/map";
+    mockMvc.perform(get(path)
+            .param("projection", "EPSG:3034")
+            .accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(path)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.crs.code").value("EPSG:3034"));
+  }
+
+  @Test
+  @WithMockUser(
+      username = "admin",
+      authorities = {Group.ADMIN})
+  void service_viewer_without_base_app_uses_selected_crs_of_service() throws Exception {
+    // Without a base app there are no authorization rules, so only an admin can view it
+    // This service only supports EPSG:28992, which is not the first selected CRS in PopulateTestData
+    String path = basePath + "/service/b3p-mapproxy-luchtfoto/map";
+    mockMvc.perform(get(path)
+            .param("base", "none")
+            .accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(path)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.crs.code").value("EPSG:28992"));
   }
 
   @Test

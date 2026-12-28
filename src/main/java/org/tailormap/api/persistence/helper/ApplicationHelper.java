@@ -104,6 +104,15 @@ public class ApplicationHelper {
     this.uploadsService = uploadsService;
   }
 
+  /**
+   * Get an application to preview a service, based on a base application if there is one.
+   *
+   * @param baseAppName the name of the base application, or null to use the one of the service or the default
+   * @param projection one of the selected CRSes, or null to use the CRS of the base application or, when there is no
+   *     base application, the first selected CRS the service supports. Layers that don't support the CRS are not
+   *     removed.
+   * @param service the service to preview
+   */
   public Application getServiceApplication(String baseAppName, String projection, GeoService service) {
     if (baseAppName == null) {
       baseAppName = Optional.ofNullable(service.getSettings().getPublishing())
@@ -123,20 +132,25 @@ public class ApplicationHelper {
 
     Application app = baseApp != null ? baseApp : new Application().setContentRoot(new AppContent());
 
-    if (projection != null) {
-      // TODO: filter layers by projection parameter (layer.crs must inherit crs from parent layers)
-      throw new UnsupportedOperationException("Projection filtering not yet supported");
-    } else {
-      if (baseApp != null) {
-        projection = baseApp.getCrs();
-      } else {
-        projection = DEFAULT_WEB_MERCATOR_CRS;
-      }
+    if (projection == null) {
+      projection = baseApp != null ? baseApp.getCrs() : getDefaultServiceCrs(service);
+    } else if (!projection.equals(app.getCrs())) {
+      // The extents of the base app are in another CRS, without extents the bounds of the CRS are used
+      app.setInitialExtent(null).setMaxExtent(null);
     }
 
     app.setName(service.getId()).setTitle(service.getTitle()).setCrs(projection);
 
     return app;
+  }
+
+  /** Get the first selected CRS that a layer of the service supports, or Web Mercator when there is none. */
+  private String getDefaultServiceCrs(GeoService service) {
+    return configurationRepository.getSelectedCrsCodes().stream()
+        .filter(crs -> service.getLayers().stream()
+            .anyMatch(layer -> layer.getCrs().contains(crs)))
+        .findFirst()
+        .orElse(DEFAULT_WEB_MERCATOR_CRS);
   }
 
   @Transactional
