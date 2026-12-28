@@ -94,6 +94,8 @@ specific to this project.
 - **Test data**: When a new feature or integration test needs configuration (a service, feature source, layer, app or
   drawing), suggest adding it to `PopulateTestData`, so the test runs against the real configuration and services
   instead of mocks.
+- **Repository event handlers**: Test a handler that reads the database with an integration test. A mocked repository
+  doesn't show the open persistence context of a Spring Data REST request or flushing.
 - **HTTP servers in tests**: When a test needs an HTTP server (e.g. to check the requests an HTTP client sends), use
   OkHttp's `MockWebServer` (`mockwebserver3`, with the `@StartStop` JUnit extension) instead of `com.sun.net.httpserver.HttpServer`
   or a hand-written server. Enqueue responses with `MockResponse` and check requests with `takeRequest()`.
@@ -214,8 +216,7 @@ specific to this project.
   reads the stored value from the database with a `@Query` that selects only that property (PMD rule
   `NoTransactionalRepositoryEventHandler` explains why that works). Don't find the entity to read a stored value:
   Spring Data REST keeps the persistence context open during a request (also with `spring.jpa.open-in-view=false`),
-  so that returns the instance with the changes of the request. A unit test with a mocked repository doesn't detect
-  this, use an integration test.
+  so that returns the instance with the changes of the request.
 - **SQL**: With Spring `JdbcClient`, always use named parameters (`:name` in the SQL with `.param("name", value)`),
   never positional `?` parameters.
 
