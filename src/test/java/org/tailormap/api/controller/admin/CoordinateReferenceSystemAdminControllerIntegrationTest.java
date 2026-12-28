@@ -113,6 +113,21 @@ class CoordinateReferenceSystemAdminControllerIntegrationTest {
   @WithMockUser(
       username = "tm-admin",
       authorities = {Group.ADMIN})
+  void list_has_datum_shift() throws Exception {
+    mockMvc.perform(get(adminBasePath + "/crs").param("filter", "EPSG:28992"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.items[0].hasDatumShift").value(true));
+
+    // NAD27(76)
+    mockMvc.perform(get(adminBasePath + "/crs").param("filter", "EPSG:4608"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.items[0].hasDatumShift").value(false));
+  }
+
+  @Test
+  @WithMockUser(
+      username = "tm-admin",
+      authorities = {Group.ADMIN})
   void filter_on_type() throws Exception {
     mockMvc.perform(get(adminBasePath + "/crs")
             .param("filter", "WGS 84")

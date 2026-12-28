@@ -28,7 +28,10 @@ import org.geotools.api.referencing.crs.CRSAuthorityFactory;
 import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
 import org.geotools.api.referencing.crs.GeographicCRS;
 import org.geotools.api.referencing.crs.ProjectedCRS;
+import org.geotools.api.referencing.datum.Datum;
+import org.geotools.api.referencing.datum.GeodeticDatum;
 import org.geotools.referencing.CRS;
+import org.geotools.referencing.datum.DefaultGeodeticDatum;
 import org.geotools.referencing.util.CRSUtilities;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -88,6 +91,7 @@ public class CoordinateReferenceSystemCatalog {
    * @param unit the unit if all axes use the same unit, otherwise {@code null}
    * @param areaOfUse description of the area of use, may be {@code null}
    * @param bounds area of use in CRS units, may be {@code null}
+   * @param hasDatumShift whether the CRS can be transformed to WGS84 without a grid
    */
   public record Entry(
       String code,
@@ -95,7 +99,8 @@ public class CoordinateReferenceSystemCatalog {
       CrsType type,
       @Nullable String unit,
       @Nullable String areaOfUse,
-      @Nullable Bounds bounds) {
+      @Nullable Bounds bounds,
+      boolean hasDatumShift) {
     public CrsInfo toCrsInfo() {
       return new CrsInfo()
           .code(code)
@@ -103,7 +108,8 @@ public class CoordinateReferenceSystemCatalog {
           .type(CrsInfo.TypeEnum.fromValue(type.getValue()))
           .unit(unit)
           .areaOfUse(areaOfUse)
-          .bounds(bounds);
+          .bounds(bounds)
+          .hasDatumShift(hasDatumShift);
     }
 
     private boolean matches(String lowerCaseFilter) {
@@ -189,7 +195,8 @@ public class CoordinateReferenceSystemCatalog {
         if (type == null || crs.getCoordinateSystem().getDimension() != 2) {
           continue;
         }
-        entries.add(new Entry(code, name, type, getUnit(crs), getAreaOfUse(crs), getBounds(crs)));
+        entries.add(new Entry(
+            code, name, type, getUnit(crs), getAreaOfUse(crs), getBounds(crs), hasDatumShift(crs)));
       } catch (Exception e) {
         // Some CRSes use projections that GeoTools does not support, those can not be used anyway
         logger.trace("Skipping CRS {}: {}", code, e.getMessage());
@@ -295,6 +302,22 @@ public class CoordinateReferenceSystemCatalog {
         .miny(envelope.getMinimum(y))
         .maxx(envelope.getMaximum(x))
         .maxy(envelope.getMaximum(y));
+  }
+
+  /**
+   * Whether the datum of the CRS can be transformed to WGS84 without a grid: the datum is WGS84 or has Bursa-Wolf
+   * (TOWGS84) parameters.
+   */
+  public static boolean hasDatumShift(CoordinateReferenceSystem crs) {
+    Datum datum = CRSUtilities.getDatum(crs);
+    if (!(datum instanceof GeodeticDatum geodeticDatum)) {
+      return false;
+    }
+    if (CRS.equalsIgnoreMetadata(geodeticDatum, DefaultGeodeticDatum.WGS84)) {
+      return true;
+    }
+    return geodeticDatum instanceof DefaultGeodeticDatum defaultDatum
+        && defaultDatum.getBursaWolfParameters().length > 0;
   }
 
   private static boolean hasIdentifier(CoordinateReferenceSystem crs, String code) {

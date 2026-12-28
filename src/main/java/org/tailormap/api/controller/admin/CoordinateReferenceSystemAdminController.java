@@ -13,11 +13,7 @@ import java.util.List;
 import org.geotools.api.metadata.extent.GeographicBoundingBox;
 import org.geotools.api.referencing.FactoryException;
 import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
-import org.geotools.api.referencing.datum.Datum;
-import org.geotools.api.referencing.datum.GeodeticDatum;
 import org.geotools.referencing.CRS;
-import org.geotools.referencing.datum.DefaultGeodeticDatum;
-import org.geotools.referencing.util.CRSUtilities;
 import org.geotools.referencing.wkt.Formattable;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -149,7 +145,7 @@ public class CoordinateReferenceSystemAdminController {
         .wgs84Bounds(getWgs84Bounds(crs))
         // lenient, because strict WKT1 can not be formatted for some CRSes, such as polar ones (EPSG:3031)
         .definition(formattable.toWKT(0, false))
-        .hasDatumShift(hasDatumShift(crs)));
+        .hasDatumShift(entry.hasDatumShift()));
   }
 
   private static @Nullable Bounds getWgs84Bounds(CoordinateReferenceSystem crs) {
@@ -162,21 +158,5 @@ public class CoordinateReferenceSystemAdminController {
         .miny(bbox.getSouthBoundLatitude())
         .maxx(bbox.getEastBoundLongitude())
         .maxy(bbox.getNorthBoundLatitude());
-  }
-
-  /**
-   * Whether the datum of the CRS can be transformed to WGS84 without a grid: the datum is WGS84 or has Bursa-Wolf
-   * (TOWGS84) parameters.
-   */
-  private static boolean hasDatumShift(CoordinateReferenceSystem crs) {
-    Datum datum = CRSUtilities.getDatum(crs);
-    if (!(datum instanceof GeodeticDatum geodeticDatum)) {
-      return false;
-    }
-    if (CRS.equalsIgnoreMetadata(geodeticDatum, DefaultGeodeticDatum.WGS84)) {
-      return true;
-    }
-    return geodeticDatum instanceof DefaultGeodeticDatum defaultDatum
-        && defaultDatum.getBursaWolfParameters().length > 0;
   }
 }
