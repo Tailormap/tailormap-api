@@ -148,4 +148,42 @@ class ApplicationAdminControllerIntegrationTest {
             .content(getTestApplicationJson("some-other-name")))
         .andExpect(status().isOk());
   }
+
+  private static String getInvalidCrsErrorJson(String crs) {
+    return json(Map.of("errors", List.of(Map.of("entity", "Application", "property", "crs", "invalidValue", crs))));
+  }
+
+  @Test
+  @Order(5)
+  @WithMockUser(
+      username = "admin",
+      authorities = {Group.ADMIN})
+  void cannot_create_application_with_crs_that_is_not_selected() throws Exception {
+    // EPSG:4326 is a valid CRS, but not selected in PopulateTestData
+    for (String crs : List.of("EPSG:4326", "EPSG:99999", "")) {
+      mockMvc.perform(post(adminBasePath + "/applications")
+              .contentType(MediaType.APPLICATION_JSON)
+              .content(json(Map.of("name", "test-invalid-crs", "crs", crs))))
+          .andExpect(status().isBadRequest())
+          .andExpect(content().json(getInvalidCrsErrorJson(crs)));
+    }
+  }
+
+  @Test
+  @Order(6)
+  @WithMockUser(
+      username = "admin",
+      authorities = {Group.ADMIN})
+  void can_only_change_application_crs_to_selected_crs() throws Exception {
+    mockMvc.perform(patch(adminBasePath + "/applications/" + createdAppId)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of("crs", "EPSG:4326"))))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().json(getInvalidCrsErrorJson("EPSG:4326")));
+
+    mockMvc.perform(patch(adminBasePath + "/applications/" + createdAppId)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(Map.of("crs", "EPSG:28992"))))
+        .andExpect(status().isOk());
+  }
 }

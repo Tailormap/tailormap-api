@@ -52,7 +52,7 @@ public class CoordinateReferenceSystemCatalog {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  private static final String EPSG_PREFIX = "EPSG:";
+  public static final String EPSG_PREFIX = "EPSG:";
 
   /** CRS type, as used in the admin API. */
   public enum CrsType {

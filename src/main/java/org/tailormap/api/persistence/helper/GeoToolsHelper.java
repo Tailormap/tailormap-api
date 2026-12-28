@@ -26,6 +26,7 @@ import org.locationtech.jts.geom.Point;
 import org.locationtech.jts.geom.Polygon;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog;
 import org.tailormap.api.persistence.json.Bounds;
 import org.tailormap.api.persistence.json.TMAttributeType;
 
@@ -95,7 +96,7 @@ public class GeoToolsHelper {
       // name
       Integer code = CRS.lookupEpsgCode(crs, true);
       if (code != null) {
-        return "EPSG:" + code;
+        return CoordinateReferenceSystemCatalog.EPSG_PREFIX + code;
       }
       logger.warn("No EPSG code found for CRS \"{}\"", crs.getName());
     } catch (FactoryException e) {
