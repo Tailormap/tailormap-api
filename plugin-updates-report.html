@@ -73,7 +73,7 @@
 <tr class="b">
 <td>&#x2714; Success</td>
 <td># of plugins using the latest version available</td>
-<td>34</td></tr>
+<td>33</td></tr>
 <tr class="a">
 <td>&#x2714; Success</td>
 <td># of plugins where the next version available is smaller than an incremental version update</td>
@@ -81,7 +81,7 @@
 <tr class="b">
 <td>&#x26a0; Warning</td>
 <td># of plugins where the next version available is an incremental version update</td>
-<td>1</td></tr>
+<td>2</td></tr>
 <tr class="a">
 <td>&#x26a0; Warning</td>
 <td># of plugins where the next version available is a minor version update</td>
@@ -93,7 +93,7 @@
 <tr class="a">
 <td>&#x26a0; Warning</td>
 <td># of plugins where a dependencies section containes a dependency with an updated version</td>
-<td>1</td></tr></tr></table><section><a id="Plugin_Management"></a>
+<td>2</td></tr></tr></table><section><a id="Plugin_Management"></a>
 <h2>Plugin Management</h2>
 <table class="table table-striped">
 <tr class="a">
@@ -117,12 +117,12 @@
 <td></td>
 <td>&#x2714; Success</td></tr>
 <tr class="a">
-<td>&#x2714; Success</td>
+<td>&#x26a0; Warning</td>
 <td>io.github.ascopes</td>
 <td>protobuf-maven-plugin</td>
-<td><b>5.1.13</b></td>
+<td>5.1.13</td>
 <td></td>
-<td></td>
+<td><b>5.1.14</b></td>
 <td></td>
 <td></td>
 <td>&#x2714; Success</td></tr>
@@ -267,15 +267,15 @@
 <td></td>
 <td>&#x2714; Success</td></tr>
 <tr class="b">
-<td>&#x2714; Success</td>
+<td>&#x26a0; Warning</td>
 <td>org.apache.maven.plugins</td>
 <td>maven-pmd-plugin</td>
-<td><b>3.28.0</b></td>
+<td>3.28.0</td>
 <td></td>
 <td></td>
 <td></td>
 <td></td>
-<td>&#x2714; Success</td></tr>
+<td>&#x26a0; Warning</td></tr>
 <tr class="a">
 <td>&#x2714; Success</td>
 <td>org.apache.maven.plugins</td>
@@ -622,7 +622,7 @@
 <table class="table table-striped">
 <tr class="a">
 <th>Status</th>
-<td style="text-align: left;">&#x2714; Success&#160;No newer versions available.</td></tr>
+<td style="text-align: left;">&#x26a0; Warning&#160;There is at least one newer incremental version available. Incremental updates are typically passive.</td></tr>
 <tr class="b">
 <th>Group Id</th>
 <td style="text-align: left;">io.github.ascopes</td></tr>
@@ -631,7 +631,10 @@
 <td style="text-align: left;">protobuf-maven-plugin</td></tr>
 <tr class="b">
 <th>Current Version</th>
-<td style="text-align: left;">5.1.13</td></tr></table></section><section><a id="Plugin_io.github.git-commit-id.3Agit-commit-id-maven-plugin"></a>
+<td style="text-align: left;">5.1.13</td></tr>
+<tr class="a">
+<th>Newer versions</th>
+<td style="text-align: left;"><b>5.1.14</b>&#160;<i>Latest Incremental</i></td></tr></table></section><section><a id="Plugin_io.github.git-commit-id.3Agit-commit-id-maven-plugin"></a>
 <h2>Plugin io.github.git-commit-id:git-commit-id-maven-plugin</h2>
 <table class="table table-striped">
 <tr class="a">
@@ -889,7 +892,7 @@
 <th>Latest Major</th>
 <th>Dependency status</th></tr>
 <tr class="b">
-<td>&#x2714; Success</td>
+<td>&#x26a0; Warning</td>
 <td>net.sourceforge.pmd</td>
 <td>pmd-core</td>
 <td>7.30.0</td>
@@ -897,10 +900,10 @@
 <td>jar</td>
 <td></td>
 <td></td>
-<td></td>
+<td><b>7.31.0</b></td>
 <td></td></tr>
 <tr class="a">
-<td>&#x2714; Success</td>
+<td>&#x26a0; Warning</td>
 <td>net.sourceforge.pmd</td>
 <td>pmd-java</td>
 <td>7.30.0</td>
@@ -908,7 +911,7 @@
 <td>jar</td>
 <td></td>
 <td></td>
-<td></td>
+<td><b>7.31.0</b></td>
 <td></td></tr>
 <tr class="b">
 <th>Status</th>
@@ -926,7 +929,7 @@
 <table class="table table-striped">
 <tr class="a">
 <th>Status</th>
-<td style="text-align: left;">&#x2714; Success&#160;No newer versions available.</td></tr>
+<td style="text-align: left;">&#x26a0; Warning&#160;There is at least one newer minor version available. Minor updates are sometimes passive.</td></tr>
 <tr class="b">
 <th>Group Id</th>
 <td style="text-align: left;">net.sourceforge.pmd</td></tr>
@@ -941,12 +944,15 @@
 <td style="text-align: left;"></td></tr>
 <tr class="b">
 <th>Type</th>
-<td style="text-align: left;">jar</td></tr></table></section><section><a id="Dependency_net.sourceforge.pmd.3Apmd-java"></a>
+<td style="text-align: left;">jar</td></tr>
+<tr class="a">
+<th>Newer versions</th>
+<td style="text-align: left;"><b>7.31.0</b>&#160;<i>Latest Minor</i></td></tr></table></section><section><a id="Dependency_net.sourceforge.pmd.3Apmd-java"></a>
 <h3>Dependency net.sourceforge.pmd:pmd-java</h3>
 <table class="table table-striped">
 <tr class="a">
 <th>Status</th>
-<td style="text-align: left;">&#x2714; Success&#160;No newer versions available.</td></tr>
+<td style="text-align: left;">&#x26a0; Warning&#160;There is at least one newer minor version available. Minor updates are sometimes passive.</td></tr>
 <tr class="b">
 <th>Group Id</th>
 <td style="text-align: left;">net.sourceforge.pmd</td></tr>
@@ -961,7 +967,10 @@
 <td style="text-align: left;"></td></tr>
 <tr class="b">
 <th>Type</th>
-<td style="text-align: left;">jar</td></tr></table></section></section><section><a id="Plugin_org.apache.maven.plugins.3Amaven-project-info-reports-plugin"></a>
+<td style="text-align: left;">jar</td></tr>
+<tr class="a">
+<th>Newer versions</th>
+<td style="text-align: left;"><b>7.31.0</b>&#160;<i>Latest Minor</i></td></tr></table></section></section><section><a id="Plugin_org.apache.maven.plugins.3Amaven-project-info-reports-plugin"></a>
 <h2>Plugin org.apache.maven.plugins:maven-project-info-reports-plugin</h2>
 <table class="table table-striped">
 <tr class="a">
