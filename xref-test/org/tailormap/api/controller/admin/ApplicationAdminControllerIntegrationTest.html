@@ -156,7 +156,45 @@
 <a class="jxr_linenumber" name="L148" href="#L148">148</a>             .content(getTestApplicationJson(<span class="jxr_string">"some-other-name"</span>)))
 <a class="jxr_linenumber" name="L149" href="#L149">149</a>         .andExpect(status().isOk());
 <a class="jxr_linenumber" name="L150" href="#L150">150</a>   }
-<a class="jxr_linenumber" name="L151" href="#L151">151</a> }
+<a class="jxr_linenumber" name="L151" href="#L151">151</a> 
+<a class="jxr_linenumber" name="L152" href="#L152">152</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> String getInvalidCrsErrorJson(String crs) {
+<a class="jxr_linenumber" name="L153" href="#L153">153</a>     <strong class="jxr_keyword">return</strong> json(Map.of(<span class="jxr_string">"errors"</span>, List.of(Map.of(<span class="jxr_string">"entity"</span>, <span class="jxr_string">"Application"</span>, <span class="jxr_string">"property"</span>, <span class="jxr_string">"crs"</span>, <span class="jxr_string">"invalidValue"</span>, crs))));
+<a class="jxr_linenumber" name="L154" href="#L154">154</a>   }
+<a class="jxr_linenumber" name="L155" href="#L155">155</a> 
+<a class="jxr_linenumber" name="L156" href="#L156">156</a>   @Test
+<a class="jxr_linenumber" name="L157" href="#L157">157</a>   @Order(5)
+<a class="jxr_linenumber" name="L158" href="#L158">158</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L159" href="#L159">159</a>       username = <span class="jxr_string">"admin"</span>,
+<a class="jxr_linenumber" name="L160" href="#L160">160</a>       authorities = {Group.ADMIN})
+<a class="jxr_linenumber" name="L161" href="#L161">161</a>   <strong class="jxr_keyword">void</strong> cannot_create_application_with_crs_that_is_not_selected() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L162" href="#L162">162</a>     <em class="jxr_comment">// EPSG:4326 is a valid CRS, but not selected in PopulateTestData</em>
+<a class="jxr_linenumber" name="L163" href="#L163">163</a>     <strong class="jxr_keyword">for</strong> (String crs : List.of(<span class="jxr_string">"EPSG:4326"</span>, <span class="jxr_string">"EPSG:99999"</span>, <span class="jxr_string">""</span>)) {
+<a class="jxr_linenumber" name="L164" href="#L164">164</a>       mockMvc.perform(post(adminBasePath + <span class="jxr_string">"/applications"</span>)
+<a class="jxr_linenumber" name="L165" href="#L165">165</a>               .contentType(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L166" href="#L166">166</a>               .content(json(Map.of(<span class="jxr_string">"name"</span>, <span class="jxr_string">"test-invalid-crs"</span>, <span class="jxr_string">"crs"</span>, crs))))
+<a class="jxr_linenumber" name="L167" href="#L167">167</a>           .andExpect(status().isBadRequest())
+<a class="jxr_linenumber" name="L168" href="#L168">168</a>           .andExpect(content().json(getInvalidCrsErrorJson(crs)));
+<a class="jxr_linenumber" name="L169" href="#L169">169</a>     }
+<a class="jxr_linenumber" name="L170" href="#L170">170</a>   }
+<a class="jxr_linenumber" name="L171" href="#L171">171</a> 
+<a class="jxr_linenumber" name="L172" href="#L172">172</a>   @Test
+<a class="jxr_linenumber" name="L173" href="#L173">173</a>   @Order(6)
+<a class="jxr_linenumber" name="L174" href="#L174">174</a>   @WithMockUser(
+<a class="jxr_linenumber" name="L175" href="#L175">175</a>       username = <span class="jxr_string">"admin"</span>,
+<a class="jxr_linenumber" name="L176" href="#L176">176</a>       authorities = {Group.ADMIN})
+<a class="jxr_linenumber" name="L177" href="#L177">177</a>   <strong class="jxr_keyword">void</strong> can_only_change_application_crs_to_selected_crs() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L178" href="#L178">178</a>     mockMvc.perform(patch(adminBasePath + <span class="jxr_string">"/applications/"</span> + createdAppId)
+<a class="jxr_linenumber" name="L179" href="#L179">179</a>             .contentType(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L180" href="#L180">180</a>             .content(json(Map.of(<span class="jxr_string">"crs"</span>, <span class="jxr_string">"EPSG:4326"</span>))))
+<a class="jxr_linenumber" name="L181" href="#L181">181</a>         .andExpect(status().isBadRequest())
+<a class="jxr_linenumber" name="L182" href="#L182">182</a>         .andExpect(content().json(getInvalidCrsErrorJson(<span class="jxr_string">"EPSG:4326"</span>)));
+<a class="jxr_linenumber" name="L183" href="#L183">183</a> 
+<a class="jxr_linenumber" name="L184" href="#L184">184</a>     mockMvc.perform(patch(adminBasePath + <span class="jxr_string">"/applications/"</span> + createdAppId)
+<a class="jxr_linenumber" name="L185" href="#L185">185</a>             .contentType(MediaType.APPLICATION_JSON)
+<a class="jxr_linenumber" name="L186" href="#L186">186</a>             .content(json(Map.of(<span class="jxr_string">"crs"</span>, <span class="jxr_string">"EPSG:28992"</span>))))
+<a class="jxr_linenumber" name="L187" href="#L187">187</a>         .andExpect(status().isOk());
+<a class="jxr_linenumber" name="L188" href="#L188">188</a>   }
+<a class="jxr_linenumber" name="L189" href="#L189">189</a> }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>
