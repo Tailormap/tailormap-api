@@ -762,8 +762,10 @@ paths:
           name: projection
           schema:
             type: string
-          description: '[TODO] Projection. Must be in the projections list or empty for the default. If the
-            projection is not in the list, the default projection is used (returned in response).'
+          description: 'Projection, only used for a service. Must be one of the selected coordinate reference systems,
+            otherwise the response is a 400. Leave out for the projection of the base viewer or, without a base
+            viewer, the first selected coordinate reference system the service supports. Use the same value for all
+            requests for the service viewer.'
         - in: query
           name: lang
           schema:

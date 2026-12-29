@@ -22,6 +22,7 @@ import org.geotools.util.factory.Hints;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Configuration;
+import org.tailormap.api.geotools.CoordinateReferenceSystemCatalog;
 import org.tailormap.api.geotools.TransformationUtil;
 
 @Configuration
@@ -41,7 +42,11 @@ public class GeoToolsEPSGAliasesConfiguration {
     try (PrintWriter writer = new PrintWriter(f, StandardCharsets.US_ASCII)) {
       for (int[] alias : EPSG_ALIASES) {
         writer.printf(
-            "%d=%s\n", alias[0], ((Formattable) TransformationUtil.decode("EPSG:" + alias[1])).toWKT(0));
+            "%d=%s\n",
+            alias[0],
+            ((Formattable) TransformationUtil.decode(
+                    CoordinateReferenceSystemCatalog.EPSG_PREFIX + alias[1]))
+                .toWKT(0));
       }
     }
 

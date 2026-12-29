@@ -12,13 +12,18 @@ import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 import org.tailormap.api.persistence.Application;
 import org.tailormap.api.repository.ApplicationRepository;
+import org.tailormap.api.repository.ConfigurationRepository;
 
 @Component
 public class ApplicationValidator implements Validator {
   private final ApplicationRepository applicationRepository;
 
-  public ApplicationValidator(ApplicationRepository applicationRepository) {
+  private final ConfigurationRepository configurationRepository;
+
+  public ApplicationValidator(
+      ApplicationRepository applicationRepository, ConfigurationRepository configurationRepository) {
     this.applicationRepository = applicationRepository;
+    this.configurationRepository = configurationRepository;
   }
 
   @Override
@@ -33,6 +38,14 @@ public class ApplicationValidator implements Validator {
     if (existing != null && !existing.getId().equals(app.getId())) {
       errors.rejectValue(
           "name", "duplicate", "Application with name \"%s\" already exists.".formatted(app.getName()));
+    }
+    // A missing CRS is already rejected by the @NotNull constraint
+    if (app.getCrs() != null && !configurationRepository.isSelectedCrs(app.getCrs())) {
+      errors.rejectValue(
+          "crs",
+          "invalid",
+          "Coordinate reference system \"%s\" is not one of the selected coordinate reference systems."
+              .formatted(app.getCrs()));
     }
   }
 }
