@@ -22,10 +22,15 @@
 <a class="jxr_linenumber" name="L14" href="#L14">14</a>    String SEARCH_LAYER = <span class="jxr_string">"searchLayer"</span>;
 <a class="jxr_linenumber" name="L15" href="#L15">15</a>    String INDEX_SEARCH_FIELD = <span class="jxr_string">"searchFields"</span>;
 <a class="jxr_linenumber" name="L16" href="#L16">16</a>    String INDEX_DISPLAY_FIELD = <span class="jxr_string">"displayFields"</span>;
-<a class="jxr_linenumber" name="L17" href="#L17">17</a>    String INDEX_GEOM_FIELD = <span class="jxr_string">"geometry"</span>;
-<a class="jxr_linenumber" name="L18" href="#L18">18</a>  
-<a class="jxr_linenumber" name="L19" href="#L19">19</a>    String UUID_REGEX = <span class="jxr_string">"(?i)^[&#92;&#92;da-f]{8}-[&#92;&#92;da-f]{4}-[&#92;&#92;da-f]{4}-[&#92;&#92;da-f]{4}-[&#92;&#92;da-f]{12}$"</span>;
-<a class="jxr_linenumber" name="L20" href="#L20">20</a>  }
+<a class="jxr_linenumber" name="L17" href="#L17">17</a>    <em class="jxr_javadoccomment">/** WGS 84 geometry, only for spatial filters. */</em>
+<a class="jxr_linenumber" name="L18" href="#L18">18</a>    String INDEX_GEOM_FIELD = <span class="jxr_string">"geometry"</span>;
+<a class="jxr_linenumber" name="L19" href="#L19">19</a>    <em class="jxr_javadoccomment">/** Geometry in the CRS of the feature type, only to return in search results. */</em>
+<a class="jxr_linenumber" name="L20" href="#L20">20</a>    String INDEX_SOURCE_GEOM_FIELD = <span class="jxr_string">"sourceGeometry"</span>;
+<a class="jxr_linenumber" name="L21" href="#L21">21</a>    <em class="jxr_javadoccomment">/** Feature id, the document id also has the id of the search index. */</em>
+<a class="jxr_linenumber" name="L22" href="#L22">22</a>    String INDEX_FID_FIELD = <span class="jxr_string">"fid"</span>;
+<a class="jxr_linenumber" name="L23" href="#L23">23</a>  
+<a class="jxr_linenumber" name="L24" href="#L24">24</a>    String UUID_REGEX = <span class="jxr_string">"(?i)^[&#92;&#92;da-f]{8}-[&#92;&#92;da-f]{4}-[&#92;&#92;da-f]{4}-[&#92;&#92;da-f]{4}-[&#92;&#92;da-f]{12}$"</span>;
+<a class="jxr_linenumber" name="L25" href="#L25">25</a>  }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>

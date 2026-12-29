@@ -2559,294 +2559,316 @@
 <a class="jxr_linenumber" name="L2551" href="#L2551">2551</a>               searchIndexRepository.save(osm_no_pk);
 <a class="jxr_linenumber" name="L2552" href="#L2552">2552</a>             });
 <a class="jxr_linenumber" name="L2553" href="#L2553">2553</a> 
-<a class="jxr_linenumber" name="L2554" href="#L2554">2554</a>         AppTreeLayerNode begroeidTerreindeelLayerNode = defaultApp
-<a class="jxr_linenumber" name="L2555" href="#L2555">2555</a>             .getAllAppTreeLayerNode()
-<a class="jxr_linenumber" name="L2556" href="#L2556">2556</a>             .filter(node -&gt; node.getId().equals(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:begroeidterreindeel"</span>))
-<a class="jxr_linenumber" name="L2557" href="#L2557">2557</a>             .findFirst()
-<a class="jxr_linenumber" name="L2558" href="#L2558">2558</a>             .orElse(<strong class="jxr_keyword">null</strong>);
-<a class="jxr_linenumber" name="L2559" href="#L2559">2559</a> 
-<a class="jxr_linenumber" name="L2560" href="#L2560">2560</a>         <strong class="jxr_keyword">if</strong> (begroeidTerreindeelLayerNode != <strong class="jxr_keyword">null</strong> &amp;&amp; begroeidterreindeelIndex != <strong class="jxr_keyword">null</strong>) {
-<a class="jxr_linenumber" name="L2561" href="#L2561">2561</a>           defaultApp
-<a class="jxr_linenumber" name="L2562" href="#L2562">2562</a>               .getAppLayerSettings(begroeidTerreindeelLayerNode)
-<a class="jxr_linenumber" name="L2563" href="#L2563">2563</a>               .setSearchIndexId(begroeidterreindeelIndex.getId());
-<a class="jxr_linenumber" name="L2564" href="#L2564">2564</a>         }
-<a class="jxr_linenumber" name="L2565" href="#L2565">2565</a> 
-<a class="jxr_linenumber" name="L2566" href="#L2566">2566</a>         AppTreeLayerNode kadastraalPerceelLayerNode = defaultApp
-<a class="jxr_linenumber" name="L2567" href="#L2567">2567</a>             .getAllAppTreeLayerNode()
-<a class="jxr_linenumber" name="L2568" href="#L2568">2568</a>             .filter(node -&gt; node.getId().equals(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
-<a class="jxr_linenumber" name="L2569" href="#L2569">2569</a>             .findFirst()
-<a class="jxr_linenumber" name="L2570" href="#L2570">2570</a>             .orElse(<strong class="jxr_keyword">null</strong>);
-<a class="jxr_linenumber" name="L2571" href="#L2571">2571</a> 
-<a class="jxr_linenumber" name="L2572" href="#L2572">2572</a>         <strong class="jxr_keyword">if</strong> (kadastraalPerceelLayerNode != <strong class="jxr_keyword">null</strong> &amp;&amp; kadastraalPerceelIndex != <strong class="jxr_keyword">null</strong>) {
-<a class="jxr_linenumber" name="L2573" href="#L2573">2573</a>           defaultApp
-<a class="jxr_linenumber" name="L2574" href="#L2574">2574</a>               .getAppLayerSettings(kadastraalPerceelLayerNode)
-<a class="jxr_linenumber" name="L2575" href="#L2575">2575</a>               .setSearchIndexId(kadastraalPerceelIndex.getId());
-<a class="jxr_linenumber" name="L2576" href="#L2576">2576</a>         }
-<a class="jxr_linenumber" name="L2577" href="#L2577">2577</a> 
-<a class="jxr_linenumber" name="L2578" href="#L2578">2578</a>         AppTreeLayerNode wegdeel = defaultApp
-<a class="jxr_linenumber" name="L2579" href="#L2579">2579</a>             .getAllAppTreeLayerNode()
-<a class="jxr_linenumber" name="L2580" href="#L2580">2580</a>             .filter(node -&gt; node.getId().equals(<span class="jxr_string">"lyr:snapshot-geoserver:sqlserver:wegdeel"</span>))
-<a class="jxr_linenumber" name="L2581" href="#L2581">2581</a>             .findFirst()
-<a class="jxr_linenumber" name="L2582" href="#L2582">2582</a>             .orElse(<strong class="jxr_keyword">null</strong>);
-<a class="jxr_linenumber" name="L2583" href="#L2583">2583</a> 
-<a class="jxr_linenumber" name="L2584" href="#L2584">2584</a>         <strong class="jxr_keyword">if</strong> (wegdeel != <strong class="jxr_keyword">null</strong> &amp;&amp; wegdeelIndex != <strong class="jxr_keyword">null</strong>) {
-<a class="jxr_linenumber" name="L2585" href="#L2585">2585</a>           defaultApp.getAppLayerSettings(wegdeel).setSearchIndexId(wegdeelIndex.getId());
+<a class="jxr_linenumber" name="L2554" href="#L2554">2554</a>         <em class="jxr_comment">// In EPSG:3857, used in applications with another CRS</em>
+<a class="jxr_linenumber" name="L2555" href="#L2555">2555</a>         <strong class="jxr_keyword">final</strong> String osmPolygonLayerId = <span class="jxr_string">"lyr:snapshot-geoserver:postgis:osm_polygon"</span>;
+<a class="jxr_linenumber" name="L2556" href="#L2556">2556</a>         <strong class="jxr_keyword">final</strong> Application europeApp = applicationRepository.findByName(<span class="jxr_string">"europe"</span>);
+<a class="jxr_linenumber" name="L2557" href="#L2557">2557</a>         TMFeatureType osmPolygonFT = geoService.findFeatureTypeForLayer(
+<a class="jxr_linenumber" name="L2558" href="#L2558">2558</a>             geoService.findLayer(<span class="jxr_string">"postgis:osm_polygon"</span>), featureSourceRepository);
+<a class="jxr_linenumber" name="L2559" href="#L2559">2559</a>         <strong class="jxr_keyword">if</strong> (osmPolygonFT != <strong class="jxr_keyword">null</strong>) {
+<a class="jxr_linenumber" name="L2560" href="#L2560">2560</a>           SearchIndex osmPolygonIndex = searchIndexRepository.save(<strong class="jxr_keyword">new</strong> SearchIndex()
+<a class="jxr_linenumber" name="L2561" href="#L2561">2561</a>               .setName(<span class="jxr_string">"osm_polygon"</span>)
+<a class="jxr_linenumber" name="L2562" href="#L2562">2562</a>               .setFeatureTypeId(osmPolygonFT.getId())
+<a class="jxr_linenumber" name="L2563" href="#L2563">2563</a>               .setSearchFieldsUsed(List.of(<span class="jxr_string">"name"</span>))
+<a class="jxr_linenumber" name="L2564" href="#L2564">2564</a>               .setSearchDisplayFieldsUsed(List.of(<span class="jxr_string">"name"</span>)));
+<a class="jxr_linenumber" name="L2565" href="#L2565">2565</a>           osmPolygonIndex = searchIndexRepository.save(solrHelper.addFeatureTypeIndex(
+<a class="jxr_linenumber" name="L2566" href="#L2566">2566</a>               osmPolygonIndex, osmPolygonFT, featureSourceFactoryHelper, searchIndexRepository));
+<a class="jxr_linenumber" name="L2567" href="#L2567">2567</a>           <strong class="jxr_keyword">for</strong> (Application app : List.of(defaultApp, europeApp)) {
+<a class="jxr_linenumber" name="L2568" href="#L2568">2568</a>             app.getSettings()
+<a class="jxr_linenumber" name="L2569" href="#L2569">2569</a>                 .getLayerSettings()
+<a class="jxr_linenumber" name="L2570" href="#L2570">2570</a>                 .get(osmPolygonLayerId)
+<a class="jxr_linenumber" name="L2571" href="#L2571">2571</a>                 .setSearchIndexId(osmPolygonIndex.getId());
+<a class="jxr_linenumber" name="L2572" href="#L2572">2572</a>           }
+<a class="jxr_linenumber" name="L2573" href="#L2573">2573</a>           applicationRepository.save(europeApp);
+<a class="jxr_linenumber" name="L2574" href="#L2574">2574</a>         }
+<a class="jxr_linenumber" name="L2575" href="#L2575">2575</a> 
+<a class="jxr_linenumber" name="L2576" href="#L2576">2576</a>         AppTreeLayerNode begroeidTerreindeelLayerNode = defaultApp
+<a class="jxr_linenumber" name="L2577" href="#L2577">2577</a>             .getAllAppTreeLayerNode()
+<a class="jxr_linenumber" name="L2578" href="#L2578">2578</a>             .filter(node -&gt; node.getId().equals(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:begroeidterreindeel"</span>))
+<a class="jxr_linenumber" name="L2579" href="#L2579">2579</a>             .findFirst()
+<a class="jxr_linenumber" name="L2580" href="#L2580">2580</a>             .orElse(<strong class="jxr_keyword">null</strong>);
+<a class="jxr_linenumber" name="L2581" href="#L2581">2581</a> 
+<a class="jxr_linenumber" name="L2582" href="#L2582">2582</a>         <strong class="jxr_keyword">if</strong> (begroeidTerreindeelLayerNode != <strong class="jxr_keyword">null</strong> &amp;&amp; begroeidterreindeelIndex != <strong class="jxr_keyword">null</strong>) {
+<a class="jxr_linenumber" name="L2583" href="#L2583">2583</a>           defaultApp
+<a class="jxr_linenumber" name="L2584" href="#L2584">2584</a>               .getAppLayerSettings(begroeidTerreindeelLayerNode)
+<a class="jxr_linenumber" name="L2585" href="#L2585">2585</a>               .setSearchIndexId(begroeidterreindeelIndex.getId());
 <a class="jxr_linenumber" name="L2586" href="#L2586">2586</a>         }
 <a class="jxr_linenumber" name="L2587" href="#L2587">2587</a> 
-<a class="jxr_linenumber" name="L2588" href="#L2588">2588</a>         applicationRepository.save(defaultApp);
-<a class="jxr_linenumber" name="L2589" href="#L2589">2589</a>       }
-<a class="jxr_linenumber" name="L2590" href="#L2590">2590</a>     }
-<a class="jxr_linenumber" name="L2591" href="#L2591">2591</a>   }
-<a class="jxr_linenumber" name="L2592" href="#L2592">2592</a> 
-<a class="jxr_linenumber" name="L2593" href="#L2593">2593</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">void</strong> createSearchIndexTasks() {
-<a class="jxr_linenumber" name="L2594" href="#L2594">2594</a>     logger.info(<span class="jxr_string">"Creating search index tasks"</span>);
-<a class="jxr_linenumber" name="L2595" href="#L2595">2595</a>     List.of(<span class="jxr_string">"Begroeidterreindeel"</span>, <span class="jxr_string">"kadastraal_perceel"</span>)
-<a class="jxr_linenumber" name="L2596" href="#L2596">2596</a>         .forEach(name -&gt; searchIndexRepository.findByName(name).ifPresent(index -&gt; {
-<a class="jxr_linenumber" name="L2597" href="#L2597">2597</a>           index.setSchedule(<strong class="jxr_keyword">new</strong> TaskSchedule()
-<a class="jxr_linenumber" name="L2598" href="#L2598">2598</a>               <em class="jxr_comment">/* hour */</em>
-<a class="jxr_linenumber" name="L2599" href="#L2599">2599</a>               .cronExpression(<span class="jxr_string">"0 0 0/1 1/1 * ? *"</span>)
-<a class="jxr_linenumber" name="L2600" href="#L2600">2600</a>               <em class="jxr_comment">// /* 15 min */</em>
-<a class="jxr_linenumber" name="L2601" href="#L2601">2601</a>               <em class="jxr_comment">// .cronExpression("0 0/15 * 1/1 * ? *")</em>
-<a class="jxr_linenumber" name="L2602" href="#L2602">2602</a>               .description(<span class="jxr_string">"Update Solr index \&quot;"</span> + name + <span class="jxr_string">"\&quot; every hour"</span>));
-<a class="jxr_linenumber" name="L2603" href="#L2603">2603</a>           <strong class="jxr_keyword">try</strong> {
-<a class="jxr_linenumber" name="L2604" href="#L2604">2604</a>             <strong class="jxr_keyword">final</strong> UUID uuid = taskManagerService.createTask(
-<a class="jxr_linenumber" name="L2605" href="#L2605">2605</a>                 IndexTask.<strong class="jxr_keyword">class</strong>,
-<a class="jxr_linenumber" name="L2606" href="#L2606">2606</a>                 <strong class="jxr_keyword">new</strong> <a name="TMJobDataMap" href="../../../../../org/tailormap/api/scheduling/TMJobDataMap.html#TMJobDataMap">TMJobDataMap</a>(Map.of(
-<a class="jxr_linenumber" name="L2607" href="#L2607">2607</a>                     Task.TYPE_KEY,
-<a class="jxr_linenumber" name="L2608" href="#L2608">2608</a>                     TaskType.INDEX,
-<a class="jxr_linenumber" name="L2609" href="#L2609">2609</a>                     Task.DESCRIPTION_KEY,
-<a class="jxr_linenumber" name="L2610" href="#L2610">2610</a>                     index.getSchedule().getDescription(),
-<a class="jxr_linenumber" name="L2611" href="#L2611">2611</a>                     IndexTask.INDEX_KEY,
-<a class="jxr_linenumber" name="L2612" href="#L2612">2612</a>                     index.getId().toString(),
-<a class="jxr_linenumber" name="L2613" href="#L2613">2613</a>                     Task.PRIORITY_KEY,
-<a class="jxr_linenumber" name="L2614" href="#L2614">2614</a>                     10)),
-<a class="jxr_linenumber" name="L2615" href="#L2615">2615</a>                 index.getSchedule().getCronExpression());
-<a class="jxr_linenumber" name="L2616" href="#L2616">2616</a> 
-<a class="jxr_linenumber" name="L2617" href="#L2617">2617</a>             index.getSchedule().setUuid(uuid);
-<a class="jxr_linenumber" name="L2618" href="#L2618">2618</a>             searchIndexRepository.save(index);
-<a class="jxr_linenumber" name="L2619" href="#L2619">2619</a> 
-<a class="jxr_linenumber" name="L2620" href="#L2620">2620</a>             logger.info(<span class="jxr_string">"Created task to update Solr index with key: {}"</span>, uuid);
-<a class="jxr_linenumber" name="L2621" href="#L2621">2621</a>           } <strong class="jxr_keyword">catch</strong> (SchedulerException e) {
-<a class="jxr_linenumber" name="L2622" href="#L2622">2622</a>             logger.error(<span class="jxr_string">"Error creating scheduled solr index task"</span>, e);
-<a class="jxr_linenumber" name="L2623" href="#L2623">2623</a>           }
-<a class="jxr_linenumber" name="L2624" href="#L2624">2624</a>         }));
-<a class="jxr_linenumber" name="L2625" href="#L2625">2625</a>   }
-<a class="jxr_linenumber" name="L2626" href="#L2626">2626</a> 
-<a class="jxr_linenumber" name="L2627" href="#L2627">2627</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">void</strong> createUploads() <strong class="jxr_keyword">throws</strong> IOException {
-<a class="jxr_linenumber" name="L2628" href="#L2628">2628</a>     <strong class="jxr_keyword">for</strong> (<strong class="jxr_keyword">int</strong> i = 0; i &lt; 4; i++) {
-<a class="jxr_linenumber" name="L2629" href="#L2629">2629</a>       <em class="jxr_comment">// hash b0c2a7e5059c831c289505750defcf53edac5461 will be deleted at the end of the testsuite</em>
-<a class="jxr_linenumber" name="L2630" href="#L2630">2630</a>       uploadRepository.save(<strong class="jxr_keyword">new</strong> Upload()
-<a class="jxr_linenumber" name="L2631" href="#L2631">2631</a>           .setCategory(UploadCategory.UNRESTRICTED)
-<a class="jxr_linenumber" name="L2632" href="#L2632">2632</a>           .setFilename(<span class="jxr_string">"upload"</span> + i + <span class="jxr_string">".png"</span>)
-<a class="jxr_linenumber" name="L2633" href="#L2633">2633</a>           .setMimeType(<span class="jxr_string">"image/png"</span>)
-<a class="jxr_linenumber" name="L2634" href="#L2634">2634</a>           .setContent(<strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/upload.png"</span>).getContentAsByteArray())
-<a class="jxr_linenumber" name="L2635" href="#L2635">2635</a>           .setLastModified(OffsetDateTime.now(ZoneId.systemDefault())));
-<a class="jxr_linenumber" name="L2636" href="#L2636">2636</a>     }
-<a class="jxr_linenumber" name="L2637" href="#L2637">2637</a>   }
+<a class="jxr_linenumber" name="L2588" href="#L2588">2588</a>         AppTreeLayerNode kadastraalPerceelLayerNode = defaultApp
+<a class="jxr_linenumber" name="L2589" href="#L2589">2589</a>             .getAllAppTreeLayerNode()
+<a class="jxr_linenumber" name="L2590" href="#L2590">2590</a>             .filter(node -&gt; node.getId().equals(<span class="jxr_string">"lyr:snapshot-geoserver:postgis:kadastraal_perceel"</span>))
+<a class="jxr_linenumber" name="L2591" href="#L2591">2591</a>             .findFirst()
+<a class="jxr_linenumber" name="L2592" href="#L2592">2592</a>             .orElse(<strong class="jxr_keyword">null</strong>);
+<a class="jxr_linenumber" name="L2593" href="#L2593">2593</a> 
+<a class="jxr_linenumber" name="L2594" href="#L2594">2594</a>         <strong class="jxr_keyword">if</strong> (kadastraalPerceelLayerNode != <strong class="jxr_keyword">null</strong> &amp;&amp; kadastraalPerceelIndex != <strong class="jxr_keyword">null</strong>) {
+<a class="jxr_linenumber" name="L2595" href="#L2595">2595</a>           defaultApp
+<a class="jxr_linenumber" name="L2596" href="#L2596">2596</a>               .getAppLayerSettings(kadastraalPerceelLayerNode)
+<a class="jxr_linenumber" name="L2597" href="#L2597">2597</a>               .setSearchIndexId(kadastraalPerceelIndex.getId());
+<a class="jxr_linenumber" name="L2598" href="#L2598">2598</a>         }
+<a class="jxr_linenumber" name="L2599" href="#L2599">2599</a> 
+<a class="jxr_linenumber" name="L2600" href="#L2600">2600</a>         AppTreeLayerNode wegdeel = defaultApp
+<a class="jxr_linenumber" name="L2601" href="#L2601">2601</a>             .getAllAppTreeLayerNode()
+<a class="jxr_linenumber" name="L2602" href="#L2602">2602</a>             .filter(node -&gt; node.getId().equals(<span class="jxr_string">"lyr:snapshot-geoserver:sqlserver:wegdeel"</span>))
+<a class="jxr_linenumber" name="L2603" href="#L2603">2603</a>             .findFirst()
+<a class="jxr_linenumber" name="L2604" href="#L2604">2604</a>             .orElse(<strong class="jxr_keyword">null</strong>);
+<a class="jxr_linenumber" name="L2605" href="#L2605">2605</a> 
+<a class="jxr_linenumber" name="L2606" href="#L2606">2606</a>         <strong class="jxr_keyword">if</strong> (wegdeel != <strong class="jxr_keyword">null</strong> &amp;&amp; wegdeelIndex != <strong class="jxr_keyword">null</strong>) {
+<a class="jxr_linenumber" name="L2607" href="#L2607">2607</a>           defaultApp.getAppLayerSettings(wegdeel).setSearchIndexId(wegdeelIndex.getId());
+<a class="jxr_linenumber" name="L2608" href="#L2608">2608</a>         }
+<a class="jxr_linenumber" name="L2609" href="#L2609">2609</a> 
+<a class="jxr_linenumber" name="L2610" href="#L2610">2610</a>         applicationRepository.save(defaultApp);
+<a class="jxr_linenumber" name="L2611" href="#L2611">2611</a>       }
+<a class="jxr_linenumber" name="L2612" href="#L2612">2612</a>     }
+<a class="jxr_linenumber" name="L2613" href="#L2613">2613</a>   }
+<a class="jxr_linenumber" name="L2614" href="#L2614">2614</a> 
+<a class="jxr_linenumber" name="L2615" href="#L2615">2615</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">void</strong> createSearchIndexTasks() {
+<a class="jxr_linenumber" name="L2616" href="#L2616">2616</a>     logger.info(<span class="jxr_string">"Creating search index tasks"</span>);
+<a class="jxr_linenumber" name="L2617" href="#L2617">2617</a>     List.of(<span class="jxr_string">"Begroeidterreindeel"</span>, <span class="jxr_string">"kadastraal_perceel"</span>)
+<a class="jxr_linenumber" name="L2618" href="#L2618">2618</a>         .forEach(name -&gt; searchIndexRepository.findByName(name).ifPresent(index -&gt; {
+<a class="jxr_linenumber" name="L2619" href="#L2619">2619</a>           index.setSchedule(<strong class="jxr_keyword">new</strong> TaskSchedule()
+<a class="jxr_linenumber" name="L2620" href="#L2620">2620</a>               <em class="jxr_comment">/* hour */</em>
+<a class="jxr_linenumber" name="L2621" href="#L2621">2621</a>               .cronExpression(<span class="jxr_string">"0 0 0/1 1/1 * ? *"</span>)
+<a class="jxr_linenumber" name="L2622" href="#L2622">2622</a>               <em class="jxr_comment">// /* 15 min */</em>
+<a class="jxr_linenumber" name="L2623" href="#L2623">2623</a>               <em class="jxr_comment">// .cronExpression("0 0/15 * 1/1 * ? *")</em>
+<a class="jxr_linenumber" name="L2624" href="#L2624">2624</a>               .description(<span class="jxr_string">"Update Solr index \&quot;"</span> + name + <span class="jxr_string">"\&quot; every hour"</span>));
+<a class="jxr_linenumber" name="L2625" href="#L2625">2625</a>           <strong class="jxr_keyword">try</strong> {
+<a class="jxr_linenumber" name="L2626" href="#L2626">2626</a>             <strong class="jxr_keyword">final</strong> UUID uuid = taskManagerService.createTask(
+<a class="jxr_linenumber" name="L2627" href="#L2627">2627</a>                 IndexTask.<strong class="jxr_keyword">class</strong>,
+<a class="jxr_linenumber" name="L2628" href="#L2628">2628</a>                 <strong class="jxr_keyword">new</strong> <a name="TMJobDataMap" href="../../../../../org/tailormap/api/scheduling/TMJobDataMap.html#TMJobDataMap">TMJobDataMap</a>(Map.of(
+<a class="jxr_linenumber" name="L2629" href="#L2629">2629</a>                     Task.TYPE_KEY,
+<a class="jxr_linenumber" name="L2630" href="#L2630">2630</a>                     TaskType.INDEX,
+<a class="jxr_linenumber" name="L2631" href="#L2631">2631</a>                     Task.DESCRIPTION_KEY,
+<a class="jxr_linenumber" name="L2632" href="#L2632">2632</a>                     index.getSchedule().getDescription(),
+<a class="jxr_linenumber" name="L2633" href="#L2633">2633</a>                     IndexTask.INDEX_KEY,
+<a class="jxr_linenumber" name="L2634" href="#L2634">2634</a>                     index.getId().toString(),
+<a class="jxr_linenumber" name="L2635" href="#L2635">2635</a>                     Task.PRIORITY_KEY,
+<a class="jxr_linenumber" name="L2636" href="#L2636">2636</a>                     10)),
+<a class="jxr_linenumber" name="L2637" href="#L2637">2637</a>                 index.getSchedule().getCronExpression());
 <a class="jxr_linenumber" name="L2638" href="#L2638">2638</a> 
-<a class="jxr_linenumber" name="L2639" href="#L2639">2639</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">void</strong> createPages() <strong class="jxr_keyword">throws</strong> IOException {
-<a class="jxr_linenumber" name="L2640" href="#L2640">2640</a>     Upload logo = <strong class="jxr_keyword">new</strong> Upload()
-<a class="jxr_linenumber" name="L2641" href="#L2641">2641</a>         .setCategory(UploadCategory.PORTAL_IMAGE)
-<a class="jxr_linenumber" name="L2642" href="#L2642">2642</a>         .setFilename(<span class="jxr_string">"gradient-portal.svg"</span>)
-<a class="jxr_linenumber" name="L2643" href="#L2643">2643</a>         .setMimeType(<span class="jxr_string">"image/svg+xml"</span>)
-<a class="jxr_linenumber" name="L2644" href="#L2644">2644</a>         .setContent(<strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/gradient-logo.svg"</span>).getContentAsByteArray())
-<a class="jxr_linenumber" name="L2645" href="#L2645">2645</a>         .setLastModified(OffsetDateTime.now(ZoneId.systemDefault()));
-<a class="jxr_linenumber" name="L2646" href="#L2646">2646</a>     uploadRepository.save(logo);
-<a class="jxr_linenumber" name="L2647" href="#L2647">2647</a> 
-<a class="jxr_linenumber" name="L2648" href="#L2648">2648</a>     Page loggedIn = <strong class="jxr_keyword">new</strong> Page();
-<a class="jxr_linenumber" name="L2649" href="#L2649">2649</a>     loggedIn.setAuthorizationRules(ruleLoggedIn);
-<a class="jxr_linenumber" name="L2650" href="#L2650">2650</a>     loggedIn.setName(<span class="jxr_string">"loggedIn"</span>);
-<a class="jxr_linenumber" name="L2651" href="#L2651">2651</a>     loggedIn.setType(<span class="jxr_string">"page"</span>);
-<a class="jxr_linenumber" name="L2652" href="#L2652">2652</a>     loggedIn.setContent(<span class="jxr_string">"About Tailormap"</span>);
-<a class="jxr_linenumber" name="L2653" href="#L2653">2653</a>     loggedIn.setContent(<span class="jxr_string">""</span><span class="jxr_string">"
-<a class="jxr_linenumber" name="L2654" href="#L2654">2654</a> # About Tailormap
-<a class="jxr_linenumber" name="L2655" href="#L2655">2655</a> This is a page <strong class="jxr_keyword">for</strong> logged in users.
-<a class="jxr_linenumber" name="L2656" href="#L2656">2656</a> <span class="jxr_string">""</span><span class="jxr_string">");
-<a class="jxr_linenumber" name="L2657" href="#L2657">2657</a>     pageRepository.save(loggedIn);
-<a class="jxr_linenumber" name="L2658" href="#L2658">2658</a> 
-<a class="jxr_linenumber" name="L2659" href="#L2659">2659</a>     Page about = <strong class="jxr_keyword">new</strong> Page();
-<a class="jxr_linenumber" name="L2660" href="#L2660">2660</a>     about.setAuthorizationRules(ruleAnonymousRead);
-<a class="jxr_linenumber" name="L2661" href="#L2661">2661</a>     about.setName(<span class="jxr_string">"about"</span>);
-<a class="jxr_linenumber" name="L2662" href="#L2662">2662</a>     about.setType(<span class="jxr_string">"page"</span>);
-<a class="jxr_linenumber" name="L2663" href="#L2663">2663</a>     about.setContent(<span class="jxr_string">"About Tailormap"</span>);
-<a class="jxr_linenumber" name="L2664" href="#L2664">2664</a>     about.setContent(<span class="jxr_string">""</span><span class="jxr_string">"
-<a class="jxr_linenumber" name="L2665" href="#L2665">2665</a> # About Tailormap
-<a class="jxr_linenumber" name="L2666" href="#L2666">2666</a> 
-<a class="jxr_linenumber" name="L2667" href="#L2667">2667</a> This is a page about *Tailormap*. It doesn't say much yet.
-<a class="jxr_linenumber" name="L2668" href="#L2668">2668</a> <span class="jxr_string">""</span><span class="jxr_string">");
-<a class="jxr_linenumber" name="L2669" href="#L2669">2669</a>     pageRepository.save(about);
-<a class="jxr_linenumber" name="L2670" href="#L2670">2670</a> 
-<a class="jxr_linenumber" name="L2671" href="#L2671">2671</a>     Page page = <strong class="jxr_keyword">new</strong> Page();
-<a class="jxr_linenumber" name="L2672" href="#L2672">2672</a>     page.setAuthorizationRules(ruleAnonymousRead);
-<a class="jxr_linenumber" name="L2673" href="#L2673">2673</a>     page.setName(<span class="jxr_string">"home"</span>);
-<a class="jxr_linenumber" name="L2674" href="#L2674">2674</a>     page.setType(<span class="jxr_string">"page"</span>);
-<a class="jxr_linenumber" name="L2675" href="#L2675">2675</a>     page.setTitle(<span class="jxr_string">"Tailormap - Home"</span>);
-<a class="jxr_linenumber" name="L2676" href="#L2676">2676</a>     page.setContent(<span class="jxr_string">""</span><span class="jxr_string">"
-<a class="jxr_linenumber" name="L2677" href="#L2677">2677</a> # Welcome to Tailormap!
-<a class="jxr_linenumber" name="L2678" href="#L2678">2678</a> 
-<a class="jxr_linenumber" name="L2679" href="#L2679">2679</a> This page is only visible when you implement a frontend to display pages, or get it (including a simple CMS)
-<a class="jxr_linenumber" name="L2680" href="#L2680">2680</a> from [B3Partners](https:<em class="jxr_comment">//www.b3partners.nl)!</em>
-<a class="jxr_linenumber" name="L2681" href="#L2681">2681</a> <span class="jxr_string">""</span><span class="jxr_string">");
-<a class="jxr_linenumber" name="L2682" href="#L2682">2682</a>     page.setClassName(<strong class="jxr_keyword">null</strong>);
-<a class="jxr_linenumber" name="L2683" href="#L2683">2683</a>     page.setTiles(List.of(
-<a class="jxr_linenumber" name="L2684" href="#L2684">2684</a>         <strong class="jxr_keyword">new</strong> PageTile()
-<a class="jxr_linenumber" name="L2685" href="#L2685">2685</a>             .authorizationRules(ruleAnonymousRead)
-<a class="jxr_linenumber" name="L2686" href="#L2686">2686</a>             .id(UUID.randomUUID().toString())
-<a class="jxr_linenumber" name="L2687" href="#L2687">2687</a>             .title(<span class="jxr_string">"Default app"</span>)
-<a class="jxr_linenumber" name="L2688" href="#L2688">2688</a>             .tileType(PageTile.TileTypeEnum.APPLICATION)
-<a class="jxr_linenumber" name="L2689" href="#L2689">2689</a>             .applicationId(Optional.ofNullable(applicationRepository.findByName(<span class="jxr_string">"default"</span>))
-<a class="jxr_linenumber" name="L2690" href="#L2690">2690</a>                 .map(Application::getId)
-<a class="jxr_linenumber" name="L2691" href="#L2691">2691</a>                 .orElse(<strong class="jxr_keyword">null</strong>))
-<a class="jxr_linenumber" name="L2692" href="#L2692">2692</a>             .image(logo.getId().toString())
-<a class="jxr_linenumber" name="L2693" href="#L2693">2693</a>             .content(<span class="jxr_string">"*Default app* tile content"</span>)
-<a class="jxr_linenumber" name="L2694" href="#L2694">2694</a>             .filterRequireAuthorization(false)
-<a class="jxr_linenumber" name="L2695" href="#L2695">2695</a>             .openInNewWindow(false),
-<a class="jxr_linenumber" name="L2696" href="#L2696">2696</a>         <strong class="jxr_keyword">new</strong> PageTile()
-<a class="jxr_linenumber" name="L2697" href="#L2697">2697</a>             .authorizationRules(ruleAnonymousRead)
-<a class="jxr_linenumber" name="L2698" href="#L2698">2698</a>             .id(UUID.randomUUID().toString())
-<a class="jxr_linenumber" name="L2699" href="#L2699">2699</a>             .title(<span class="jxr_string">"Secured app"</span>)
-<a class="jxr_linenumber" name="L2700" href="#L2700">2700</a>             .tileType(PageTile.TileTypeEnum.APPLICATION)
-<a class="jxr_linenumber" name="L2701" href="#L2701">2701</a>             .applicationId(Optional.ofNullable(applicationRepository.findByName(<span class="jxr_string">"secured"</span>))
-<a class="jxr_linenumber" name="L2702" href="#L2702">2702</a>                 .map(Application::getId)
-<a class="jxr_linenumber" name="L2703" href="#L2703">2703</a>                 .orElse(<strong class="jxr_keyword">null</strong>))
-<a class="jxr_linenumber" name="L2704" href="#L2704">2704</a>             .filterRequireAuthorization(<strong class="jxr_keyword">true</strong>)
-<a class="jxr_linenumber" name="L2705" href="#L2705">2705</a>             .content(<span class="jxr_string">"Secure app, only shown if user has authorization"</span>)
-<a class="jxr_linenumber" name="L2706" href="#L2706">2706</a>             .openInNewWindow(false),
-<a class="jxr_linenumber" name="L2707" href="#L2707">2707</a>         <strong class="jxr_keyword">new</strong> PageTile()
-<a class="jxr_linenumber" name="L2708" href="#L2708">2708</a>             .authorizationRules(ruleAnonymousRead)
-<a class="jxr_linenumber" name="L2709" href="#L2709">2709</a>             .id(UUID.randomUUID().toString())
-<a class="jxr_linenumber" name="L2710" href="#L2710">2710</a>             .title(<span class="jxr_string">"Secured app (unfiltered)"</span>)
-<a class="jxr_linenumber" name="L2711" href="#L2711">2711</a>             .tileType(PageTile.TileTypeEnum.APPLICATION)
-<a class="jxr_linenumber" name="L2712" href="#L2712">2712</a>             .applicationId(Optional.ofNullable(applicationRepository.findByName(<span class="jxr_string">"secured"</span>))
-<a class="jxr_linenumber" name="L2713" href="#L2713">2713</a>                 .map(Application::getId)
-<a class="jxr_linenumber" name="L2714" href="#L2714">2714</a>                 .orElse(<strong class="jxr_keyword">null</strong>))
-<a class="jxr_linenumber" name="L2715" href="#L2715">2715</a>             .filterRequireAuthorization(false)
-<a class="jxr_linenumber" name="L2716" href="#L2716">2716</a>             .content(<span class="jxr_string">"Secure app, tile shown to everyone"</span>)
+<a class="jxr_linenumber" name="L2639" href="#L2639">2639</a>             index.getSchedule().setUuid(uuid);
+<a class="jxr_linenumber" name="L2640" href="#L2640">2640</a>             searchIndexRepository.save(index);
+<a class="jxr_linenumber" name="L2641" href="#L2641">2641</a> 
+<a class="jxr_linenumber" name="L2642" href="#L2642">2642</a>             logger.info(<span class="jxr_string">"Created task to update Solr index with key: {}"</span>, uuid);
+<a class="jxr_linenumber" name="L2643" href="#L2643">2643</a>           } <strong class="jxr_keyword">catch</strong> (SchedulerException e) {
+<a class="jxr_linenumber" name="L2644" href="#L2644">2644</a>             logger.error(<span class="jxr_string">"Error creating scheduled solr index task"</span>, e);
+<a class="jxr_linenumber" name="L2645" href="#L2645">2645</a>           }
+<a class="jxr_linenumber" name="L2646" href="#L2646">2646</a>         }));
+<a class="jxr_linenumber" name="L2647" href="#L2647">2647</a>   }
+<a class="jxr_linenumber" name="L2648" href="#L2648">2648</a> 
+<a class="jxr_linenumber" name="L2649" href="#L2649">2649</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">void</strong> createUploads() <strong class="jxr_keyword">throws</strong> IOException {
+<a class="jxr_linenumber" name="L2650" href="#L2650">2650</a>     <strong class="jxr_keyword">for</strong> (<strong class="jxr_keyword">int</strong> i = 0; i &lt; 4; i++) {
+<a class="jxr_linenumber" name="L2651" href="#L2651">2651</a>       <em class="jxr_comment">// hash b0c2a7e5059c831c289505750defcf53edac5461 will be deleted at the end of the testsuite</em>
+<a class="jxr_linenumber" name="L2652" href="#L2652">2652</a>       uploadRepository.save(<strong class="jxr_keyword">new</strong> Upload()
+<a class="jxr_linenumber" name="L2653" href="#L2653">2653</a>           .setCategory(UploadCategory.UNRESTRICTED)
+<a class="jxr_linenumber" name="L2654" href="#L2654">2654</a>           .setFilename(<span class="jxr_string">"upload"</span> + i + <span class="jxr_string">".png"</span>)
+<a class="jxr_linenumber" name="L2655" href="#L2655">2655</a>           .setMimeType(<span class="jxr_string">"image/png"</span>)
+<a class="jxr_linenumber" name="L2656" href="#L2656">2656</a>           .setContent(<strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/upload.png"</span>).getContentAsByteArray())
+<a class="jxr_linenumber" name="L2657" href="#L2657">2657</a>           .setLastModified(OffsetDateTime.now(ZoneId.systemDefault())));
+<a class="jxr_linenumber" name="L2658" href="#L2658">2658</a>     }
+<a class="jxr_linenumber" name="L2659" href="#L2659">2659</a>   }
+<a class="jxr_linenumber" name="L2660" href="#L2660">2660</a> 
+<a class="jxr_linenumber" name="L2661" href="#L2661">2661</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">void</strong> createPages() <strong class="jxr_keyword">throws</strong> IOException {
+<a class="jxr_linenumber" name="L2662" href="#L2662">2662</a>     Upload logo = <strong class="jxr_keyword">new</strong> Upload()
+<a class="jxr_linenumber" name="L2663" href="#L2663">2663</a>         .setCategory(UploadCategory.PORTAL_IMAGE)
+<a class="jxr_linenumber" name="L2664" href="#L2664">2664</a>         .setFilename(<span class="jxr_string">"gradient-portal.svg"</span>)
+<a class="jxr_linenumber" name="L2665" href="#L2665">2665</a>         .setMimeType(<span class="jxr_string">"image/svg+xml"</span>)
+<a class="jxr_linenumber" name="L2666" href="#L2666">2666</a>         .setContent(<strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/gradient-logo.svg"</span>).getContentAsByteArray())
+<a class="jxr_linenumber" name="L2667" href="#L2667">2667</a>         .setLastModified(OffsetDateTime.now(ZoneId.systemDefault()));
+<a class="jxr_linenumber" name="L2668" href="#L2668">2668</a>     uploadRepository.save(logo);
+<a class="jxr_linenumber" name="L2669" href="#L2669">2669</a> 
+<a class="jxr_linenumber" name="L2670" href="#L2670">2670</a>     Page loggedIn = <strong class="jxr_keyword">new</strong> Page();
+<a class="jxr_linenumber" name="L2671" href="#L2671">2671</a>     loggedIn.setAuthorizationRules(ruleLoggedIn);
+<a class="jxr_linenumber" name="L2672" href="#L2672">2672</a>     loggedIn.setName(<span class="jxr_string">"loggedIn"</span>);
+<a class="jxr_linenumber" name="L2673" href="#L2673">2673</a>     loggedIn.setType(<span class="jxr_string">"page"</span>);
+<a class="jxr_linenumber" name="L2674" href="#L2674">2674</a>     loggedIn.setContent(<span class="jxr_string">"About Tailormap"</span>);
+<a class="jxr_linenumber" name="L2675" href="#L2675">2675</a>     loggedIn.setContent(<span class="jxr_string">""</span><span class="jxr_string">"
+<a class="jxr_linenumber" name="L2676" href="#L2676">2676</a> # About Tailormap
+<a class="jxr_linenumber" name="L2677" href="#L2677">2677</a> This is a page <strong class="jxr_keyword">for</strong> logged in users.
+<a class="jxr_linenumber" name="L2678" href="#L2678">2678</a> <span class="jxr_string">""</span><span class="jxr_string">");
+<a class="jxr_linenumber" name="L2679" href="#L2679">2679</a>     pageRepository.save(loggedIn);
+<a class="jxr_linenumber" name="L2680" href="#L2680">2680</a> 
+<a class="jxr_linenumber" name="L2681" href="#L2681">2681</a>     Page about = <strong class="jxr_keyword">new</strong> Page();
+<a class="jxr_linenumber" name="L2682" href="#L2682">2682</a>     about.setAuthorizationRules(ruleAnonymousRead);
+<a class="jxr_linenumber" name="L2683" href="#L2683">2683</a>     about.setName(<span class="jxr_string">"about"</span>);
+<a class="jxr_linenumber" name="L2684" href="#L2684">2684</a>     about.setType(<span class="jxr_string">"page"</span>);
+<a class="jxr_linenumber" name="L2685" href="#L2685">2685</a>     about.setContent(<span class="jxr_string">"About Tailormap"</span>);
+<a class="jxr_linenumber" name="L2686" href="#L2686">2686</a>     about.setContent(<span class="jxr_string">""</span><span class="jxr_string">"
+<a class="jxr_linenumber" name="L2687" href="#L2687">2687</a> # About Tailormap
+<a class="jxr_linenumber" name="L2688" href="#L2688">2688</a> 
+<a class="jxr_linenumber" name="L2689" href="#L2689">2689</a> This is a page about *Tailormap*. It doesn't say much yet.
+<a class="jxr_linenumber" name="L2690" href="#L2690">2690</a> <span class="jxr_string">""</span><span class="jxr_string">");
+<a class="jxr_linenumber" name="L2691" href="#L2691">2691</a>     pageRepository.save(about);
+<a class="jxr_linenumber" name="L2692" href="#L2692">2692</a> 
+<a class="jxr_linenumber" name="L2693" href="#L2693">2693</a>     Page page = <strong class="jxr_keyword">new</strong> Page();
+<a class="jxr_linenumber" name="L2694" href="#L2694">2694</a>     page.setAuthorizationRules(ruleAnonymousRead);
+<a class="jxr_linenumber" name="L2695" href="#L2695">2695</a>     page.setName(<span class="jxr_string">"home"</span>);
+<a class="jxr_linenumber" name="L2696" href="#L2696">2696</a>     page.setType(<span class="jxr_string">"page"</span>);
+<a class="jxr_linenumber" name="L2697" href="#L2697">2697</a>     page.setTitle(<span class="jxr_string">"Tailormap - Home"</span>);
+<a class="jxr_linenumber" name="L2698" href="#L2698">2698</a>     page.setContent(<span class="jxr_string">""</span><span class="jxr_string">"
+<a class="jxr_linenumber" name="L2699" href="#L2699">2699</a> # Welcome to Tailormap!
+<a class="jxr_linenumber" name="L2700" href="#L2700">2700</a> 
+<a class="jxr_linenumber" name="L2701" href="#L2701">2701</a> This page is only visible when you implement a frontend to display pages, or get it (including a simple CMS)
+<a class="jxr_linenumber" name="L2702" href="#L2702">2702</a> from [B3Partners](https:<em class="jxr_comment">//www.b3partners.nl)!</em>
+<a class="jxr_linenumber" name="L2703" href="#L2703">2703</a> <span class="jxr_string">""</span><span class="jxr_string">");
+<a class="jxr_linenumber" name="L2704" href="#L2704">2704</a>     page.setClassName(<strong class="jxr_keyword">null</strong>);
+<a class="jxr_linenumber" name="L2705" href="#L2705">2705</a>     page.setTiles(List.of(
+<a class="jxr_linenumber" name="L2706" href="#L2706">2706</a>         <strong class="jxr_keyword">new</strong> PageTile()
+<a class="jxr_linenumber" name="L2707" href="#L2707">2707</a>             .authorizationRules(ruleAnonymousRead)
+<a class="jxr_linenumber" name="L2708" href="#L2708">2708</a>             .id(UUID.randomUUID().toString())
+<a class="jxr_linenumber" name="L2709" href="#L2709">2709</a>             .title(<span class="jxr_string">"Default app"</span>)
+<a class="jxr_linenumber" name="L2710" href="#L2710">2710</a>             .tileType(PageTile.TileTypeEnum.APPLICATION)
+<a class="jxr_linenumber" name="L2711" href="#L2711">2711</a>             .applicationId(Optional.ofNullable(applicationRepository.findByName(<span class="jxr_string">"default"</span>))
+<a class="jxr_linenumber" name="L2712" href="#L2712">2712</a>                 .map(Application::getId)
+<a class="jxr_linenumber" name="L2713" href="#L2713">2713</a>                 .orElse(<strong class="jxr_keyword">null</strong>))
+<a class="jxr_linenumber" name="L2714" href="#L2714">2714</a>             .image(logo.getId().toString())
+<a class="jxr_linenumber" name="L2715" href="#L2715">2715</a>             .content(<span class="jxr_string">"*Default app* tile content"</span>)
+<a class="jxr_linenumber" name="L2716" href="#L2716">2716</a>             .filterRequireAuthorization(false)
 <a class="jxr_linenumber" name="L2717" href="#L2717">2717</a>             .openInNewWindow(false),
 <a class="jxr_linenumber" name="L2718" href="#L2718">2718</a>         <strong class="jxr_keyword">new</strong> PageTile()
 <a class="jxr_linenumber" name="L2719" href="#L2719">2719</a>             .authorizationRules(ruleAnonymousRead)
 <a class="jxr_linenumber" name="L2720" href="#L2720">2720</a>             .id(UUID.randomUUID().toString())
-<a class="jxr_linenumber" name="L2721" href="#L2721">2721</a>             .title(<span class="jxr_string">"About"</span>)
-<a class="jxr_linenumber" name="L2722" href="#L2722">2722</a>             .tileType(PageTile.TileTypeEnum.PAGE)
-<a class="jxr_linenumber" name="L2723" href="#L2723">2723</a>             .pageId(about.getId())
-<a class="jxr_linenumber" name="L2724" href="#L2724">2724</a>             .openInNewWindow(false),
-<a class="jxr_linenumber" name="L2725" href="#L2725">2725</a>         <strong class="jxr_keyword">new</strong> PageTile()
-<a class="jxr_linenumber" name="L2726" href="#L2726">2726</a>             .authorizationRules(ruleAnonymousRead)
-<a class="jxr_linenumber" name="L2727" href="#L2727">2727</a>             .id(UUID.randomUUID().toString())
-<a class="jxr_linenumber" name="L2728" href="#L2728">2728</a>             .title(<span class="jxr_string">"B3Partners"</span>)
-<a class="jxr_linenumber" name="L2729" href="#L2729">2729</a>             .tileType(PageTile.TileTypeEnum.URL)
-<a class="jxr_linenumber" name="L2730" href="#L2730">2730</a>             .url(<span class="jxr_string">"https://www.b3partners.nl/"</span>)
-<a class="jxr_linenumber" name="L2731" href="#L2731">2731</a>             .openInNewWindow(<strong class="jxr_keyword">true</strong>),
-<a class="jxr_linenumber" name="L2732" href="#L2732">2732</a>         <strong class="jxr_keyword">new</strong> PageTile()
-<a class="jxr_linenumber" name="L2733" href="#L2733">2733</a>             .authorizationRules(ruleLoggedIn)
-<a class="jxr_linenumber" name="L2734" href="#L2734">2734</a>             .id(UUID.randomUUID().toString())
-<a class="jxr_linenumber" name="L2735" href="#L2735">2735</a>             .title(<span class="jxr_string">"Github repository"</span>)
-<a class="jxr_linenumber" name="L2736" href="#L2736">2736</a>             .tileType(PageTile.TileTypeEnum.URL)
-<a class="jxr_linenumber" name="L2737" href="#L2737">2737</a>             .url(<span class="jxr_string">"https://github.com/Tailormap/tailormap-viewer"</span>)
-<a class="jxr_linenumber" name="L2738" href="#L2738">2738</a>             .openInNewWindow(<strong class="jxr_keyword">true</strong>),
-<a class="jxr_linenumber" name="L2739" href="#L2739">2739</a>         <strong class="jxr_keyword">new</strong> PageTile()
-<a class="jxr_linenumber" name="L2740" href="#L2740">2740</a>             .authorizationRules(ruleAnonymousRead)
-<a class="jxr_linenumber" name="L2741" href="#L2741">2741</a>             .id(UUID.randomUUID().toString())
-<a class="jxr_linenumber" name="L2742" href="#L2742">2742</a>             .tileType(PageTile.TileTypeEnum.PAGE)
-<a class="jxr_linenumber" name="L2743" href="#L2743">2743</a>             .title(<span class="jxr_string">"Secured page"</span>)
-<a class="jxr_linenumber" name="L2744" href="#L2744">2744</a>             .pageId(loggedIn.getId())
-<a class="jxr_linenumber" name="L2745" href="#L2745">2745</a>             .filterRequireAuthorization(<strong class="jxr_keyword">true</strong>)
-<a class="jxr_linenumber" name="L2746" href="#L2746">2746</a>             .openInNewWindow(<strong class="jxr_keyword">true</strong>),
+<a class="jxr_linenumber" name="L2721" href="#L2721">2721</a>             .title(<span class="jxr_string">"Secured app"</span>)
+<a class="jxr_linenumber" name="L2722" href="#L2722">2722</a>             .tileType(PageTile.TileTypeEnum.APPLICATION)
+<a class="jxr_linenumber" name="L2723" href="#L2723">2723</a>             .applicationId(Optional.ofNullable(applicationRepository.findByName(<span class="jxr_string">"secured"</span>))
+<a class="jxr_linenumber" name="L2724" href="#L2724">2724</a>                 .map(Application::getId)
+<a class="jxr_linenumber" name="L2725" href="#L2725">2725</a>                 .orElse(<strong class="jxr_keyword">null</strong>))
+<a class="jxr_linenumber" name="L2726" href="#L2726">2726</a>             .filterRequireAuthorization(<strong class="jxr_keyword">true</strong>)
+<a class="jxr_linenumber" name="L2727" href="#L2727">2727</a>             .content(<span class="jxr_string">"Secure app, only shown if user has authorization"</span>)
+<a class="jxr_linenumber" name="L2728" href="#L2728">2728</a>             .openInNewWindow(false),
+<a class="jxr_linenumber" name="L2729" href="#L2729">2729</a>         <strong class="jxr_keyword">new</strong> PageTile()
+<a class="jxr_linenumber" name="L2730" href="#L2730">2730</a>             .authorizationRules(ruleAnonymousRead)
+<a class="jxr_linenumber" name="L2731" href="#L2731">2731</a>             .id(UUID.randomUUID().toString())
+<a class="jxr_linenumber" name="L2732" href="#L2732">2732</a>             .title(<span class="jxr_string">"Secured app (unfiltered)"</span>)
+<a class="jxr_linenumber" name="L2733" href="#L2733">2733</a>             .tileType(PageTile.TileTypeEnum.APPLICATION)
+<a class="jxr_linenumber" name="L2734" href="#L2734">2734</a>             .applicationId(Optional.ofNullable(applicationRepository.findByName(<span class="jxr_string">"secured"</span>))
+<a class="jxr_linenumber" name="L2735" href="#L2735">2735</a>                 .map(Application::getId)
+<a class="jxr_linenumber" name="L2736" href="#L2736">2736</a>                 .orElse(<strong class="jxr_keyword">null</strong>))
+<a class="jxr_linenumber" name="L2737" href="#L2737">2737</a>             .filterRequireAuthorization(false)
+<a class="jxr_linenumber" name="L2738" href="#L2738">2738</a>             .content(<span class="jxr_string">"Secure app, tile shown to everyone"</span>)
+<a class="jxr_linenumber" name="L2739" href="#L2739">2739</a>             .openInNewWindow(false),
+<a class="jxr_linenumber" name="L2740" href="#L2740">2740</a>         <strong class="jxr_keyword">new</strong> PageTile()
+<a class="jxr_linenumber" name="L2741" href="#L2741">2741</a>             .authorizationRules(ruleAnonymousRead)
+<a class="jxr_linenumber" name="L2742" href="#L2742">2742</a>             .id(UUID.randomUUID().toString())
+<a class="jxr_linenumber" name="L2743" href="#L2743">2743</a>             .title(<span class="jxr_string">"About"</span>)
+<a class="jxr_linenumber" name="L2744" href="#L2744">2744</a>             .tileType(PageTile.TileTypeEnum.PAGE)
+<a class="jxr_linenumber" name="L2745" href="#L2745">2745</a>             .pageId(about.getId())
+<a class="jxr_linenumber" name="L2746" href="#L2746">2746</a>             .openInNewWindow(false),
 <a class="jxr_linenumber" name="L2747" href="#L2747">2747</a>         <strong class="jxr_keyword">new</strong> PageTile()
 <a class="jxr_linenumber" name="L2748" href="#L2748">2748</a>             .authorizationRules(ruleAnonymousRead)
 <a class="jxr_linenumber" name="L2749" href="#L2749">2749</a>             .id(UUID.randomUUID().toString())
-<a class="jxr_linenumber" name="L2750" href="#L2750">2750</a>             .tileType(PageTile.TileTypeEnum.PAGE)
-<a class="jxr_linenumber" name="L2751" href="#L2751">2751</a>             .title(<span class="jxr_string">"Secured page (unfiltered)"</span>)
-<a class="jxr_linenumber" name="L2752" href="#L2752">2752</a>             .pageId(loggedIn.getId())
-<a class="jxr_linenumber" name="L2753" href="#L2753">2753</a>             .filterRequireAuthorization(false)
-<a class="jxr_linenumber" name="L2754" href="#L2754">2754</a>             .openInNewWindow(<strong class="jxr_keyword">true</strong>)));
-<a class="jxr_linenumber" name="L2755" href="#L2755">2755</a>     pageRepository.save(page);
-<a class="jxr_linenumber" name="L2756" href="#L2756">2756</a> 
-<a class="jxr_linenumber" name="L2757" href="#L2757">2757</a>     Configuration c = <strong class="jxr_keyword">new</strong> Configuration();
-<a class="jxr_linenumber" name="L2758" href="#L2758">2758</a>     c.setKey(HOME_PAGE);
-<a class="jxr_linenumber" name="L2759" href="#L2759">2759</a>     c.setValue(page.getId().toString());
-<a class="jxr_linenumber" name="L2760" href="#L2760">2760</a>     configurationRepository.save(c);
-<a class="jxr_linenumber" name="L2761" href="#L2761">2761</a> 
-<a class="jxr_linenumber" name="L2762" href="#L2762">2762</a>     List&lt;MenuItem&gt; globalMenuItems = List.of(
-<a class="jxr_linenumber" name="L2763" href="#L2763">2763</a>         <strong class="jxr_keyword">new</strong> MenuItem().pageId(about.getId()).label(<span class="jxr_string">"About"</span>).openInNewWindow(false),
-<a class="jxr_linenumber" name="L2764" href="#L2764">2764</a>         <strong class="jxr_keyword">new</strong> MenuItem()
-<a class="jxr_linenumber" name="L2765" href="#L2765">2765</a>             .label(<span class="jxr_string">"B3Partners website"</span>)
-<a class="jxr_linenumber" name="L2766" href="#L2766">2766</a>             .url(<span class="jxr_string">"https://www.b3partners.nl/"</span>)
-<a class="jxr_linenumber" name="L2767" href="#L2767">2767</a>             .openInNewWindow(<strong class="jxr_keyword">true</strong>)
-<a class="jxr_linenumber" name="L2768" href="#L2768">2768</a>             .exclusiveOnPageId(about.getId()));
-<a class="jxr_linenumber" name="L2769" href="#L2769">2769</a>     c = <strong class="jxr_keyword">new</strong> Configuration();
-<a class="jxr_linenumber" name="L2770" href="#L2770">2770</a>     c.setKey(PORTAL_MENU);
-<a class="jxr_linenumber" name="L2771" href="#L2771">2771</a>     c.setJsonValue(<strong class="jxr_keyword">new</strong> JsonMapper().valueToTree(globalMenuItems));
-<a class="jxr_linenumber" name="L2772" href="#L2772">2772</a>     configurationRepository.save(c);
-<a class="jxr_linenumber" name="L2773" href="#L2773">2773</a>   }
-<a class="jxr_linenumber" name="L2774" href="#L2774">2774</a> 
-<a class="jxr_linenumber" name="L2775" href="#L2775">2775</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">void</strong> insertTestDrawing() {
-<a class="jxr_linenumber" name="L2776" href="#L2776">2776</a>     <em class="jxr_comment">// note that the drawing uuid is hardcoded and used in the DrawingControllerIntegrationTest</em>
-<a class="jxr_linenumber" name="L2777" href="#L2777">2777</a>     <strong class="jxr_keyword">try</strong> {
-<a class="jxr_linenumber" name="L2778" href="#L2778">2778</a>       <strong class="jxr_keyword">this</strong>.jdbcClient.sql(<span class="jxr_string">""</span><span class="jxr_string">"
-<a class="jxr_linenumber" name="L2779" href="#L2779">2779</a> INSERT INTO data.drawing (id,name,description,domain_data,created_by,created_at,updated_by,updated_at,srid,<span class="jxr_string">"version"</span>) VALUES
-<a class="jxr_linenumber" name="L2780" href="#L2780">2780</a> ('38faa008-013e-49d4-9528-8f58c94d8791'::uuid,'Testcase','A drawing that is inserted as part of the testdata','{<span class="jxr_string">"items"</span>: 1, <span class="jxr_string">"domain"</span>: <span class="jxr_string">"test drawings"</span>}','tm-admin','2025-02-27 17:53:36.095164+01','tm-admin','2025-02-27 17:54:19.384961+01',28992,1);
-<a class="jxr_linenumber" name="L2781" href="#L2781">2781</a> <span class="jxr_string">""</span><span class="jxr_string">").update();
-<a class="jxr_linenumber" name="L2782" href="#L2782">2782</a> 
-<a class="jxr_linenumber" name="L2783" href="#L2783">2783</a>       <strong class="jxr_keyword">this</strong>.jdbcClient.sql(<span class="jxr_string">""</span><span class="jxr_string">"
-<a class="jxr_linenumber" name="L2784" href="#L2784">2784</a> INSERT INTO data.drawing_feature (drawing_id,id,geometry,properties) VALUES
-<a class="jxr_linenumber" name="L2785" href="#L2785">2785</a> ('38faa008-013e-49d4-9528-8f58c94d8791'::uuid, '394e0d4a-b374-4d00-94c8-1758ea70e9d9'::uuid, 'SRID=28992;POLYGON ((131982.01 458929.27, 131957.31 458755.45, 132072.39 458736.69, 132099.06 458910.51, 131982.01 458929.27))'::<strong class="jxr_keyword">public</strong>.geometry, '{<span class="jxr_string">"type"</span>: <span class="jxr_string">"POLYGON"</span>, <span class="jxr_string">"style"</span>: {<span class="jxr_string">"label"</span>: <span class="jxr_string">""</span>, <span class="jxr_string">"marker"</span>: <span class="jxr_string">"circle"</span>, <span class="jxr_string">"fillColor"</span>: <span class="jxr_string">"rgb(117, 117, 117)"</span>, <span class="jxr_string">"labelSize"</span>: 15, <span class="jxr_string">"labelColor"</span>: <span class="jxr_string">"rgb(0, 0, 0)"</span>, <span class="jxr_string">"markerSize"</span>: 5, <span class="jxr_string">"fillOpacity"</span>: 30, <span class="jxr_string">"strokeColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"strokeWidth"</span>: 3, <span class="jxr_string">"strokeOpacity"</span>: 100, <span class="jxr_string">"markerRotation"</span>: 0, <span class="jxr_string">"markerFillColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"labelOutlineColor"</span>: <span class="jxr_string">"rgb(189, 189, 189)"</span>, <span class="jxr_string">"markerStrokeColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"markerStrokeWidth"</span>: 1}}'::jsonb),
-<a class="jxr_linenumber" name="L2786" href="#L2786">2786</a> ('38faa008-013e-49d4-9528-8f58c94d8791'::uuid, '89fc320c-41a3-4635-8d98-39d822339692'::uuid, 'SRID=28992;POINT (131897.55 458971.24)'::<strong class="jxr_keyword">public</strong>.geometry, '{<span class="jxr_string">"type"</span>: <span class="jxr_string">"CIRCLE"</span>, <span class="jxr_string">"style"</span>: {<span class="jxr_string">"label"</span>: <span class="jxr_string">"CIRCLE"</span>, <span class="jxr_string">"marker"</span>: <span class="jxr_string">"circle"</span>, <span class="jxr_string">"fillColor"</span>: <span class="jxr_string">"rgb(117, 117, 117)"</span>, <span class="jxr_string">"labelSize"</span>: 15, <span class="jxr_string">"labelColor"</span>: <span class="jxr_string">"rgb(0, 0, 0)"</span>, <span class="jxr_string">"markerSize"</span>: 5, <span class="jxr_string">"fillOpacity"</span>: 30, <span class="jxr_string">"strokeColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"strokeWidth"</span>: 3, <span class="jxr_string">"strokeOpacity"</span>: 100, <span class="jxr_string">"markerRotation"</span>: 0, <span class="jxr_string">"markerFillColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"labelOutlineColor"</span>: <span class="jxr_string">"rgb(189, 189, 189)"</span>, <span class="jxr_string">"markerStrokeColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"markerStrokeWidth"</span>: 1}, <span class="jxr_string">"radius"</span>: 14.989999999990687}'::jsonb),
-<a class="jxr_linenumber" name="L2787" href="#L2787">2787</a> ('38faa008-013e-49d4-9528-8f58c94d8791'::uuid, '5d6252cc-25b6-4a43-9053-0779b86895a7'::uuid, 'SRID=28992;LINESTRING (131920.76 458754.96, 131923.73 458783.1, 131930.15 458793.97, 131945.95 458912.98, 131967.68 458946.06)'::<strong class="jxr_keyword">public</strong>.geometry, '{<span class="jxr_string">"type"</span>: <span class="jxr_string">"LINE"</span>, <span class="jxr_string">"style"</span>: {<span class="jxr_string">"label"</span>: <span class="jxr_string">""</span>, <span class="jxr_string">"marker"</span>: <span class="jxr_string">"circle"</span>, <span class="jxr_string">"fillColor"</span>: <span class="jxr_string">"rgb(255, 82, 82)"</span>, <span class="jxr_string">"labelSize"</span>: 15, <span class="jxr_string">"labelColor"</span>: <span class="jxr_string">"rgb(0, 0, 0)"</span>, <span class="jxr_string">"markerSize"</span>: 5, <span class="jxr_string">"fillOpacity"</span>: 30, <span class="jxr_string">"strokeColor"</span>: <span class="jxr_string">"rgb(255, 82, 82)"</span>, <span class="jxr_string">"strokeWidth"</span>: 13, <span class="jxr_string">"strokeOpacity"</span>: 100, <span class="jxr_string">"markerRotation"</span>: 0, <span class="jxr_string">"markerFillColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"labelOutlineColor"</span>: <span class="jxr_string">"rgb(189, 189, 189)"</span>, <span class="jxr_string">"markerStrokeColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"markerStrokeWidth"</span>: 1}}'::jsonb)
-<a class="jxr_linenumber" name="L2788" href="#L2788">2788</a> <span class="jxr_string">""</span><span class="jxr_string">").update();
-<a class="jxr_linenumber" name="L2789" href="#L2789">2789</a>     } <strong class="jxr_keyword">catch</strong> (Exception any) {
-<a class="jxr_linenumber" name="L2790" href="#L2790">2790</a>       logger.error(<span class="jxr_string">"Error inserting test drawing in data schema, some tests may fail"</span>, any);
-<a class="jxr_linenumber" name="L2791" href="#L2791">2791</a>     }
-<a class="jxr_linenumber" name="L2792" href="#L2792">2792</a>   }
-<a class="jxr_linenumber" name="L2793" href="#L2793">2793</a> 
-<a class="jxr_linenumber" name="L2794" href="#L2794">2794</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">void</strong> insertDrawingStyle() <strong class="jxr_keyword">throws</strong> IOException {
-<a class="jxr_linenumber" name="L2795" href="#L2795">2795</a>     Upload upload = <strong class="jxr_keyword">new</strong> Upload()
-<a class="jxr_linenumber" name="L2796" href="#L2796">2796</a>         .setCategory(UploadCategory.DRAWING_STYLE_IMAGE)
-<a class="jxr_linenumber" name="L2797" href="#L2797">2797</a>         .setMimeType(<span class="jxr_string">"image/svg+xml"</span>)
-<a class="jxr_linenumber" name="L2798" href="#L2798">2798</a>         .setFilename(<span class="jxr_string">"ISO_7001_PI_PF_007.svg"</span>)
-<a class="jxr_linenumber" name="L2799" href="#L2799">2799</a>         .setContent(<strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/ISO_7001_PI_PF_007.svg"</span>).getContentAsByteArray())
-<a class="jxr_linenumber" name="L2800" href="#L2800">2800</a>         .setLastModified(OffsetDateTime.now(ZoneId.systemDefault()));
-<a class="jxr_linenumber" name="L2801" href="#L2801">2801</a>     upload = uploadRepository.save(upload);
-<a class="jxr_linenumber" name="L2802" href="#L2802">2802</a>     UUID drinkwaterImageId = upload.getId();
-<a class="jxr_linenumber" name="L2803" href="#L2803">2803</a> 
-<a class="jxr_linenumber" name="L2804" href="#L2804">2804</a>     upload = <strong class="jxr_keyword">new</strong> Upload()
-<a class="jxr_linenumber" name="L2805" href="#L2805">2805</a>         .setCategory(UploadCategory.DRAWING_STYLE_IMAGE)
-<a class="jxr_linenumber" name="L2806" href="#L2806">2806</a>         .setMimeType(<span class="jxr_string">"image/svg+xml"</span>)
-<a class="jxr_linenumber" name="L2807" href="#L2807">2807</a>         .setFilename(<span class="jxr_string">"lichtpunt.svg"</span>)
-<a class="jxr_linenumber" name="L2808" href="#L2808">2808</a>         .setContent(<strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/lichtpunt.svg"</span>).getContentAsByteArray())
-<a class="jxr_linenumber" name="L2809" href="#L2809">2809</a>         .setLastModified(OffsetDateTime.now(ZoneId.systemDefault()));
-<a class="jxr_linenumber" name="L2810" href="#L2810">2810</a>     upload = uploadRepository.save(upload);
-<a class="jxr_linenumber" name="L2811" href="#L2811">2811</a>     UUID lichtpuntImageId = upload.getId();
-<a class="jxr_linenumber" name="L2812" href="#L2812">2812</a> 
-<a class="jxr_linenumber" name="L2813" href="#L2813">2813</a>     upload = <strong class="jxr_keyword">new</strong> Upload()
-<a class="jxr_linenumber" name="L2814" href="#L2814">2814</a>         .setCategory(UploadCategory.DRAWING_STYLE_IMAGE)
-<a class="jxr_linenumber" name="L2815" href="#L2815">2815</a>         .setMimeType(<span class="jxr_string">"image/svg+xml"</span>)
-<a class="jxr_linenumber" name="L2816" href="#L2816">2816</a>         .setFilename(<span class="jxr_string">"ISO_7010_E003_-_First_aid_sign.svg"</span>)
-<a class="jxr_linenumber" name="L2817" href="#L2817">2817</a>         .setContent(<strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/ISO_7010_E003_-_First_aid_sign.svg"</span>).getContentAsByteArray())
-<a class="jxr_linenumber" name="L2818" href="#L2818">2818</a>         .setLastModified(OffsetDateTime.now(ZoneId.systemDefault()));
-<a class="jxr_linenumber" name="L2819" href="#L2819">2819</a>     upload = uploadRepository.save(upload);
-<a class="jxr_linenumber" name="L2820" href="#L2820">2820</a>     UUID firstAidImageId = upload.getId();
-<a class="jxr_linenumber" name="L2821" href="#L2821">2821</a> 
-<a class="jxr_linenumber" name="L2822" href="#L2822">2822</a>     Properties props = <strong class="jxr_keyword">new</strong> Properties();
-<a class="jxr_linenumber" name="L2823" href="#L2823">2823</a>     props.putAll(Map.of(
-<a class="jxr_linenumber" name="L2824" href="#L2824">2824</a>         <span class="jxr_string">"water-uuid"</span>, drinkwaterImageId.toString(),
-<a class="jxr_linenumber" name="L2825" href="#L2825">2825</a>         <span class="jxr_string">"lichtpunt-uuid"</span>, lichtpuntImageId.toString(),
-<a class="jxr_linenumber" name="L2826" href="#L2826">2826</a>         <span class="jxr_string">"first-aid-uuid"</span>, firstAidImageId.toString()));
-<a class="jxr_linenumber" name="L2827" href="#L2827">2827</a> 
-<a class="jxr_linenumber" name="L2828" href="#L2828">2828</a>     String drawingStyles =
-<a class="jxr_linenumber" name="L2829" href="#L2829">2829</a>         <strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/object-drawing-style.json"</span>).getContentAsString(StandardCharsets.UTF_8);
-<a class="jxr_linenumber" name="L2830" href="#L2830">2830</a>     drawingStyles = <strong class="jxr_keyword">new</strong> PropertyPlaceholderHelper(<span class="jxr_string">"${"</span>, <span class="jxr_string">"}"</span>).replacePlaceholders(drawingStyles, props);
-<a class="jxr_linenumber" name="L2831" href="#L2831">2831</a> 
-<a class="jxr_linenumber" name="L2832" href="#L2832">2832</a>     <em class="jxr_comment">// save the updated drawing style</em>
-<a class="jxr_linenumber" name="L2833" href="#L2833">2833</a>     upload = <strong class="jxr_keyword">new</strong> Upload()
-<a class="jxr_linenumber" name="L2834" href="#L2834">2834</a>         .setCategory(UploadCategory.DRAWING_STYLE)
-<a class="jxr_linenumber" name="L2835" href="#L2835">2835</a>         .setMimeType(<span class="jxr_string">"application/json"</span>)
-<a class="jxr_linenumber" name="L2836" href="#L2836">2836</a>         .setFilename(<span class="jxr_string">"object-drawing-style.json"</span>)
-<a class="jxr_linenumber" name="L2837" href="#L2837">2837</a>         .setContent(drawingStyles.getBytes(StandardCharsets.UTF_8))
-<a class="jxr_linenumber" name="L2838" href="#L2838">2838</a>         .setLastModified(OffsetDateTime.now(ZoneId.systemDefault()));
-<a class="jxr_linenumber" name="L2839" href="#L2839">2839</a>     uploadRepository.save(upload);
-<a class="jxr_linenumber" name="L2840" href="#L2840">2840</a>   }
-<a class="jxr_linenumber" name="L2841" href="#L2841">2841</a> }
+<a class="jxr_linenumber" name="L2750" href="#L2750">2750</a>             .title(<span class="jxr_string">"B3Partners"</span>)
+<a class="jxr_linenumber" name="L2751" href="#L2751">2751</a>             .tileType(PageTile.TileTypeEnum.URL)
+<a class="jxr_linenumber" name="L2752" href="#L2752">2752</a>             .url(<span class="jxr_string">"https://www.b3partners.nl/"</span>)
+<a class="jxr_linenumber" name="L2753" href="#L2753">2753</a>             .openInNewWindow(<strong class="jxr_keyword">true</strong>),
+<a class="jxr_linenumber" name="L2754" href="#L2754">2754</a>         <strong class="jxr_keyword">new</strong> PageTile()
+<a class="jxr_linenumber" name="L2755" href="#L2755">2755</a>             .authorizationRules(ruleLoggedIn)
+<a class="jxr_linenumber" name="L2756" href="#L2756">2756</a>             .id(UUID.randomUUID().toString())
+<a class="jxr_linenumber" name="L2757" href="#L2757">2757</a>             .title(<span class="jxr_string">"Github repository"</span>)
+<a class="jxr_linenumber" name="L2758" href="#L2758">2758</a>             .tileType(PageTile.TileTypeEnum.URL)
+<a class="jxr_linenumber" name="L2759" href="#L2759">2759</a>             .url(<span class="jxr_string">"https://github.com/Tailormap/tailormap-viewer"</span>)
+<a class="jxr_linenumber" name="L2760" href="#L2760">2760</a>             .openInNewWindow(<strong class="jxr_keyword">true</strong>),
+<a class="jxr_linenumber" name="L2761" href="#L2761">2761</a>         <strong class="jxr_keyword">new</strong> PageTile()
+<a class="jxr_linenumber" name="L2762" href="#L2762">2762</a>             .authorizationRules(ruleAnonymousRead)
+<a class="jxr_linenumber" name="L2763" href="#L2763">2763</a>             .id(UUID.randomUUID().toString())
+<a class="jxr_linenumber" name="L2764" href="#L2764">2764</a>             .tileType(PageTile.TileTypeEnum.PAGE)
+<a class="jxr_linenumber" name="L2765" href="#L2765">2765</a>             .title(<span class="jxr_string">"Secured page"</span>)
+<a class="jxr_linenumber" name="L2766" href="#L2766">2766</a>             .pageId(loggedIn.getId())
+<a class="jxr_linenumber" name="L2767" href="#L2767">2767</a>             .filterRequireAuthorization(<strong class="jxr_keyword">true</strong>)
+<a class="jxr_linenumber" name="L2768" href="#L2768">2768</a>             .openInNewWindow(<strong class="jxr_keyword">true</strong>),
+<a class="jxr_linenumber" name="L2769" href="#L2769">2769</a>         <strong class="jxr_keyword">new</strong> PageTile()
+<a class="jxr_linenumber" name="L2770" href="#L2770">2770</a>             .authorizationRules(ruleAnonymousRead)
+<a class="jxr_linenumber" name="L2771" href="#L2771">2771</a>             .id(UUID.randomUUID().toString())
+<a class="jxr_linenumber" name="L2772" href="#L2772">2772</a>             .tileType(PageTile.TileTypeEnum.PAGE)
+<a class="jxr_linenumber" name="L2773" href="#L2773">2773</a>             .title(<span class="jxr_string">"Secured page (unfiltered)"</span>)
+<a class="jxr_linenumber" name="L2774" href="#L2774">2774</a>             .pageId(loggedIn.getId())
+<a class="jxr_linenumber" name="L2775" href="#L2775">2775</a>             .filterRequireAuthorization(false)
+<a class="jxr_linenumber" name="L2776" href="#L2776">2776</a>             .openInNewWindow(<strong class="jxr_keyword">true</strong>)));
+<a class="jxr_linenumber" name="L2777" href="#L2777">2777</a>     pageRepository.save(page);
+<a class="jxr_linenumber" name="L2778" href="#L2778">2778</a> 
+<a class="jxr_linenumber" name="L2779" href="#L2779">2779</a>     Configuration c = <strong class="jxr_keyword">new</strong> Configuration();
+<a class="jxr_linenumber" name="L2780" href="#L2780">2780</a>     c.setKey(HOME_PAGE);
+<a class="jxr_linenumber" name="L2781" href="#L2781">2781</a>     c.setValue(page.getId().toString());
+<a class="jxr_linenumber" name="L2782" href="#L2782">2782</a>     configurationRepository.save(c);
+<a class="jxr_linenumber" name="L2783" href="#L2783">2783</a> 
+<a class="jxr_linenumber" name="L2784" href="#L2784">2784</a>     List&lt;MenuItem&gt; globalMenuItems = List.of(
+<a class="jxr_linenumber" name="L2785" href="#L2785">2785</a>         <strong class="jxr_keyword">new</strong> MenuItem().pageId(about.getId()).label(<span class="jxr_string">"About"</span>).openInNewWindow(false),
+<a class="jxr_linenumber" name="L2786" href="#L2786">2786</a>         <strong class="jxr_keyword">new</strong> MenuItem()
+<a class="jxr_linenumber" name="L2787" href="#L2787">2787</a>             .label(<span class="jxr_string">"B3Partners website"</span>)
+<a class="jxr_linenumber" name="L2788" href="#L2788">2788</a>             .url(<span class="jxr_string">"https://www.b3partners.nl/"</span>)
+<a class="jxr_linenumber" name="L2789" href="#L2789">2789</a>             .openInNewWindow(<strong class="jxr_keyword">true</strong>)
+<a class="jxr_linenumber" name="L2790" href="#L2790">2790</a>             .exclusiveOnPageId(about.getId()));
+<a class="jxr_linenumber" name="L2791" href="#L2791">2791</a>     c = <strong class="jxr_keyword">new</strong> Configuration();
+<a class="jxr_linenumber" name="L2792" href="#L2792">2792</a>     c.setKey(PORTAL_MENU);
+<a class="jxr_linenumber" name="L2793" href="#L2793">2793</a>     c.setJsonValue(<strong class="jxr_keyword">new</strong> JsonMapper().valueToTree(globalMenuItems));
+<a class="jxr_linenumber" name="L2794" href="#L2794">2794</a>     configurationRepository.save(c);
+<a class="jxr_linenumber" name="L2795" href="#L2795">2795</a>   }
+<a class="jxr_linenumber" name="L2796" href="#L2796">2796</a> 
+<a class="jxr_linenumber" name="L2797" href="#L2797">2797</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">void</strong> insertTestDrawing() {
+<a class="jxr_linenumber" name="L2798" href="#L2798">2798</a>     <em class="jxr_comment">// note that the drawing uuid is hardcoded and used in the DrawingControllerIntegrationTest</em>
+<a class="jxr_linenumber" name="L2799" href="#L2799">2799</a>     <strong class="jxr_keyword">try</strong> {
+<a class="jxr_linenumber" name="L2800" href="#L2800">2800</a>       <strong class="jxr_keyword">this</strong>.jdbcClient.sql(<span class="jxr_string">""</span><span class="jxr_string">"
+<a class="jxr_linenumber" name="L2801" href="#L2801">2801</a> INSERT INTO data.drawing (id,name,description,domain_data,created_by,created_at,updated_by,updated_at,srid,<span class="jxr_string">"version"</span>) VALUES
+<a class="jxr_linenumber" name="L2802" href="#L2802">2802</a> ('38faa008-013e-49d4-9528-8f58c94d8791'::uuid,'Testcase','A drawing that is inserted as part of the testdata','{<span class="jxr_string">"items"</span>: 1, <span class="jxr_string">"domain"</span>: <span class="jxr_string">"test drawings"</span>}','tm-admin','2025-02-27 17:53:36.095164+01','tm-admin','2025-02-27 17:54:19.384961+01',28992,1);
+<a class="jxr_linenumber" name="L2803" href="#L2803">2803</a> <span class="jxr_string">""</span><span class="jxr_string">").update();
+<a class="jxr_linenumber" name="L2804" href="#L2804">2804</a> 
+<a class="jxr_linenumber" name="L2805" href="#L2805">2805</a>       <strong class="jxr_keyword">this</strong>.jdbcClient.sql(<span class="jxr_string">""</span><span class="jxr_string">"
+<a class="jxr_linenumber" name="L2806" href="#L2806">2806</a> INSERT INTO data.drawing_feature (drawing_id,id,geometry,properties) VALUES
+<a class="jxr_linenumber" name="L2807" href="#L2807">2807</a> ('38faa008-013e-49d4-9528-8f58c94d8791'::uuid, '394e0d4a-b374-4d00-94c8-1758ea70e9d9'::uuid, 'SRID=28992;POLYGON ((131982.01 458929.27, 131957.31 458755.45, 132072.39 458736.69, 132099.06 458910.51, 131982.01 458929.27))'::<strong class="jxr_keyword">public</strong>.geometry, '{<span class="jxr_string">"type"</span>: <span class="jxr_string">"POLYGON"</span>, <span class="jxr_string">"style"</span>: {<span class="jxr_string">"label"</span>: <span class="jxr_string">""</span>, <span class="jxr_string">"marker"</span>: <span class="jxr_string">"circle"</span>, <span class="jxr_string">"fillColor"</span>: <span class="jxr_string">"rgb(117, 117, 117)"</span>, <span class="jxr_string">"labelSize"</span>: 15, <span class="jxr_string">"labelColor"</span>: <span class="jxr_string">"rgb(0, 0, 0)"</span>, <span class="jxr_string">"markerSize"</span>: 5, <span class="jxr_string">"fillOpacity"</span>: 30, <span class="jxr_string">"strokeColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"strokeWidth"</span>: 3, <span class="jxr_string">"strokeOpacity"</span>: 100, <span class="jxr_string">"markerRotation"</span>: 0, <span class="jxr_string">"markerFillColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"labelOutlineColor"</span>: <span class="jxr_string">"rgb(189, 189, 189)"</span>, <span class="jxr_string">"markerStrokeColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"markerStrokeWidth"</span>: 1}}'::jsonb),
+<a class="jxr_linenumber" name="L2808" href="#L2808">2808</a> ('38faa008-013e-49d4-9528-8f58c94d8791'::uuid, '89fc320c-41a3-4635-8d98-39d822339692'::uuid, 'SRID=28992;POINT (131897.55 458971.24)'::<strong class="jxr_keyword">public</strong>.geometry, '{<span class="jxr_string">"type"</span>: <span class="jxr_string">"CIRCLE"</span>, <span class="jxr_string">"style"</span>: {<span class="jxr_string">"label"</span>: <span class="jxr_string">"CIRCLE"</span>, <span class="jxr_string">"marker"</span>: <span class="jxr_string">"circle"</span>, <span class="jxr_string">"fillColor"</span>: <span class="jxr_string">"rgb(117, 117, 117)"</span>, <span class="jxr_string">"labelSize"</span>: 15, <span class="jxr_string">"labelColor"</span>: <span class="jxr_string">"rgb(0, 0, 0)"</span>, <span class="jxr_string">"markerSize"</span>: 5, <span class="jxr_string">"fillOpacity"</span>: 30, <span class="jxr_string">"strokeColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"strokeWidth"</span>: 3, <span class="jxr_string">"strokeOpacity"</span>: 100, <span class="jxr_string">"markerRotation"</span>: 0, <span class="jxr_string">"markerFillColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"labelOutlineColor"</span>: <span class="jxr_string">"rgb(189, 189, 189)"</span>, <span class="jxr_string">"markerStrokeColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"markerStrokeWidth"</span>: 1}, <span class="jxr_string">"radius"</span>: 14.989999999990687}'::jsonb),
+<a class="jxr_linenumber" name="L2809" href="#L2809">2809</a> ('38faa008-013e-49d4-9528-8f58c94d8791'::uuid, '5d6252cc-25b6-4a43-9053-0779b86895a7'::uuid, 'SRID=28992;LINESTRING (131920.76 458754.96, 131923.73 458783.1, 131930.15 458793.97, 131945.95 458912.98, 131967.68 458946.06)'::<strong class="jxr_keyword">public</strong>.geometry, '{<span class="jxr_string">"type"</span>: <span class="jxr_string">"LINE"</span>, <span class="jxr_string">"style"</span>: {<span class="jxr_string">"label"</span>: <span class="jxr_string">""</span>, <span class="jxr_string">"marker"</span>: <span class="jxr_string">"circle"</span>, <span class="jxr_string">"fillColor"</span>: <span class="jxr_string">"rgb(255, 82, 82)"</span>, <span class="jxr_string">"labelSize"</span>: 15, <span class="jxr_string">"labelColor"</span>: <span class="jxr_string">"rgb(0, 0, 0)"</span>, <span class="jxr_string">"markerSize"</span>: 5, <span class="jxr_string">"fillOpacity"</span>: 30, <span class="jxr_string">"strokeColor"</span>: <span class="jxr_string">"rgb(255, 82, 82)"</span>, <span class="jxr_string">"strokeWidth"</span>: 13, <span class="jxr_string">"strokeOpacity"</span>: 100, <span class="jxr_string">"markerRotation"</span>: 0, <span class="jxr_string">"markerFillColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"labelOutlineColor"</span>: <span class="jxr_string">"rgb(189, 189, 189)"</span>, <span class="jxr_string">"markerStrokeColor"</span>: <span class="jxr_string">"rgb(98, 54, 255)"</span>, <span class="jxr_string">"markerStrokeWidth"</span>: 1}}'::jsonb)
+<a class="jxr_linenumber" name="L2810" href="#L2810">2810</a> <span class="jxr_string">""</span><span class="jxr_string">").update();
+<a class="jxr_linenumber" name="L2811" href="#L2811">2811</a>     } <strong class="jxr_keyword">catch</strong> (Exception any) {
+<a class="jxr_linenumber" name="L2812" href="#L2812">2812</a>       logger.error(<span class="jxr_string">"Error inserting test drawing in data schema, some tests may fail"</span>, any);
+<a class="jxr_linenumber" name="L2813" href="#L2813">2813</a>     }
+<a class="jxr_linenumber" name="L2814" href="#L2814">2814</a>   }
+<a class="jxr_linenumber" name="L2815" href="#L2815">2815</a> 
+<a class="jxr_linenumber" name="L2816" href="#L2816">2816</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">void</strong> insertDrawingStyle() <strong class="jxr_keyword">throws</strong> IOException {
+<a class="jxr_linenumber" name="L2817" href="#L2817">2817</a>     Upload upload = <strong class="jxr_keyword">new</strong> Upload()
+<a class="jxr_linenumber" name="L2818" href="#L2818">2818</a>         .setCategory(UploadCategory.DRAWING_STYLE_IMAGE)
+<a class="jxr_linenumber" name="L2819" href="#L2819">2819</a>         .setMimeType(<span class="jxr_string">"image/svg+xml"</span>)
+<a class="jxr_linenumber" name="L2820" href="#L2820">2820</a>         .setFilename(<span class="jxr_string">"ISO_7001_PI_PF_007.svg"</span>)
+<a class="jxr_linenumber" name="L2821" href="#L2821">2821</a>         .setContent(<strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/ISO_7001_PI_PF_007.svg"</span>).getContentAsByteArray())
+<a class="jxr_linenumber" name="L2822" href="#L2822">2822</a>         .setLastModified(OffsetDateTime.now(ZoneId.systemDefault()));
+<a class="jxr_linenumber" name="L2823" href="#L2823">2823</a>     upload = uploadRepository.save(upload);
+<a class="jxr_linenumber" name="L2824" href="#L2824">2824</a>     UUID drinkwaterImageId = upload.getId();
+<a class="jxr_linenumber" name="L2825" href="#L2825">2825</a> 
+<a class="jxr_linenumber" name="L2826" href="#L2826">2826</a>     upload = <strong class="jxr_keyword">new</strong> Upload()
+<a class="jxr_linenumber" name="L2827" href="#L2827">2827</a>         .setCategory(UploadCategory.DRAWING_STYLE_IMAGE)
+<a class="jxr_linenumber" name="L2828" href="#L2828">2828</a>         .setMimeType(<span class="jxr_string">"image/svg+xml"</span>)
+<a class="jxr_linenumber" name="L2829" href="#L2829">2829</a>         .setFilename(<span class="jxr_string">"lichtpunt.svg"</span>)
+<a class="jxr_linenumber" name="L2830" href="#L2830">2830</a>         .setContent(<strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/lichtpunt.svg"</span>).getContentAsByteArray())
+<a class="jxr_linenumber" name="L2831" href="#L2831">2831</a>         .setLastModified(OffsetDateTime.now(ZoneId.systemDefault()));
+<a class="jxr_linenumber" name="L2832" href="#L2832">2832</a>     upload = uploadRepository.save(upload);
+<a class="jxr_linenumber" name="L2833" href="#L2833">2833</a>     UUID lichtpuntImageId = upload.getId();
+<a class="jxr_linenumber" name="L2834" href="#L2834">2834</a> 
+<a class="jxr_linenumber" name="L2835" href="#L2835">2835</a>     upload = <strong class="jxr_keyword">new</strong> Upload()
+<a class="jxr_linenumber" name="L2836" href="#L2836">2836</a>         .setCategory(UploadCategory.DRAWING_STYLE_IMAGE)
+<a class="jxr_linenumber" name="L2837" href="#L2837">2837</a>         .setMimeType(<span class="jxr_string">"image/svg+xml"</span>)
+<a class="jxr_linenumber" name="L2838" href="#L2838">2838</a>         .setFilename(<span class="jxr_string">"ISO_7010_E003_-_First_aid_sign.svg"</span>)
+<a class="jxr_linenumber" name="L2839" href="#L2839">2839</a>         .setContent(<strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/ISO_7010_E003_-_First_aid_sign.svg"</span>).getContentAsByteArray())
+<a class="jxr_linenumber" name="L2840" href="#L2840">2840</a>         .setLastModified(OffsetDateTime.now(ZoneId.systemDefault()));
+<a class="jxr_linenumber" name="L2841" href="#L2841">2841</a>     upload = uploadRepository.save(upload);
+<a class="jxr_linenumber" name="L2842" href="#L2842">2842</a>     UUID firstAidImageId = upload.getId();
+<a class="jxr_linenumber" name="L2843" href="#L2843">2843</a> 
+<a class="jxr_linenumber" name="L2844" href="#L2844">2844</a>     Properties props = <strong class="jxr_keyword">new</strong> Properties();
+<a class="jxr_linenumber" name="L2845" href="#L2845">2845</a>     props.putAll(Map.of(
+<a class="jxr_linenumber" name="L2846" href="#L2846">2846</a>         <span class="jxr_string">"water-uuid"</span>, drinkwaterImageId.toString(),
+<a class="jxr_linenumber" name="L2847" href="#L2847">2847</a>         <span class="jxr_string">"lichtpunt-uuid"</span>, lichtpuntImageId.toString(),
+<a class="jxr_linenumber" name="L2848" href="#L2848">2848</a>         <span class="jxr_string">"first-aid-uuid"</span>, firstAidImageId.toString()));
+<a class="jxr_linenumber" name="L2849" href="#L2849">2849</a> 
+<a class="jxr_linenumber" name="L2850" href="#L2850">2850</a>     String drawingStyles =
+<a class="jxr_linenumber" name="L2851" href="#L2851">2851</a>         <strong class="jxr_keyword">new</strong> ClassPathResource(<span class="jxr_string">"test/object-drawing-style.json"</span>).getContentAsString(StandardCharsets.UTF_8);
+<a class="jxr_linenumber" name="L2852" href="#L2852">2852</a>     drawingStyles = <strong class="jxr_keyword">new</strong> PropertyPlaceholderHelper(<span class="jxr_string">"${"</span>, <span class="jxr_string">"}"</span>).replacePlaceholders(drawingStyles, props);
+<a class="jxr_linenumber" name="L2853" href="#L2853">2853</a> 
+<a class="jxr_linenumber" name="L2854" href="#L2854">2854</a>     <em class="jxr_comment">// save the updated drawing style</em>
+<a class="jxr_linenumber" name="L2855" href="#L2855">2855</a>     upload = <strong class="jxr_keyword">new</strong> Upload()
+<a class="jxr_linenumber" name="L2856" href="#L2856">2856</a>         .setCategory(UploadCategory.DRAWING_STYLE)
+<a class="jxr_linenumber" name="L2857" href="#L2857">2857</a>         .setMimeType(<span class="jxr_string">"application/json"</span>)
+<a class="jxr_linenumber" name="L2858" href="#L2858">2858</a>         .setFilename(<span class="jxr_string">"object-drawing-style.json"</span>)
+<a class="jxr_linenumber" name="L2859" href="#L2859">2859</a>         .setContent(drawingStyles.getBytes(StandardCharsets.UTF_8))
+<a class="jxr_linenumber" name="L2860" href="#L2860">2860</a>         .setLastModified(OffsetDateTime.now(ZoneId.systemDefault()));
+<a class="jxr_linenumber" name="L2861" href="#L2861">2861</a>     uploadRepository.save(upload);
+<a class="jxr_linenumber" name="L2862" href="#L2862">2862</a>   }
+<a class="jxr_linenumber" name="L2863" href="#L2863">2863</a> }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>

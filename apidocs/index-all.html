@@ -5454,6 +5454,8 @@ any application, layer or user.</div>
 </dd>
 <dt><a href="org/tailormap/api/persistence/SearchIndex.html#getSourceCrs()" class="member-name-link">getSourceCrs()</a> - Method in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/SearchIndex.html" title="class in org.tailormap.api.persistence">SearchIndex</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/solr/FeatureIndexingDocument.html#getSourceGeometry()" class="member-name-link">getSourceGeometry()</a> - Method in class org.tailormap.api.solr.<a href="org/tailormap/api/solr/FeatureIndexingDocument.html" title="class in org.tailormap.api.solr">FeatureIndexingDocument</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/Drawing.html#getSrid()" class="member-name-link">getSrid()</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/Drawing.html" title="class in org.tailormap.api.viewer.model">Drawing</a></dt>
 <dd>
 <div class="block">The EPSG SRID code of the drawing's features, defaults to the SRID of the application.</div>
@@ -5817,6 +5819,10 @@ any application, layer or user.</div>
 <dt><a href="org/tailormap/api/geotools/TransformationUtil.html#getTransformationToDataSource(org.tailormap.api.persistence.Application,org.geotools.api.data.SimpleFeatureSource)" class="member-name-link">getTransformationToDataSource(Application, SimpleFeatureSource)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/TransformationUtil.html" title="class in org.tailormap.api.geotools">TransformationUtil</a></dt>
 <dd>
 <div class="block">Determine whether we need to transform geometry to data source crs.</div>
+</dd>
+<dt><a href="org/tailormap/api/geotools/TransformationUtil.html#getTransformationToWgs84(java.lang.String)" class="member-name-link">getTransformationToWgs84(String)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/TransformationUtil.html" title="class in org.tailormap.api.geotools">TransformationUtil</a></dt>
+<dd>
+<div class="block">Get a transformation to WGS 84, longitude first.</div>
 </dd>
 <dt><a href="org/tailormap/api/admin/model/CrsDetails.html#getType()" class="member-name-link">getType()</a> - Method in class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/CrsDetails.html" title="class in org.tailormap.api.admin.model">CrsDetails</a></dt>
 <dd>
@@ -6838,12 +6844,22 @@ or app layer settings, and still in the feature type.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/util/Constants.html#INDEX_DISPLAY_FIELD" class="member-name-link">INDEX_DISPLAY_FIELD</a> - Static variable in interface org.tailormap.api.util.<a href="org/tailormap/api/util/Constants.html" title="interface in org.tailormap.api.util">Constants</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/util/Constants.html#INDEX_FID_FIELD" class="member-name-link">INDEX_FID_FIELD</a> - Static variable in interface org.tailormap.api.util.<a href="org/tailormap/api/util/Constants.html" title="interface in org.tailormap.api.util">Constants</a></dt>
+<dd>
+<div class="block">Feature id, the document id also has the id of the search index.</div>
+</dd>
 <dt><a href="org/tailormap/api/util/Constants.html#INDEX_GEOM_FIELD" class="member-name-link">INDEX_GEOM_FIELD</a> - Static variable in interface org.tailormap.api.util.<a href="org/tailormap/api/util/Constants.html" title="interface in org.tailormap.api.util">Constants</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">WGS 84 geometry, only for spatial filters.</div>
+</dd>
 <dt><a href="org/tailormap/api/scheduling/IndexTask.html#INDEX_KEY" class="member-name-link">INDEX_KEY</a> - Static variable in class org.tailormap.api.scheduling.<a href="org/tailormap/api/scheduling/IndexTask.html" title="class in org.tailormap.api.scheduling">IndexTask</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/util/Constants.html#INDEX_SEARCH_FIELD" class="member-name-link">INDEX_SEARCH_FIELD</a> - Static variable in interface org.tailormap.api.util.<a href="org/tailormap/api/util/Constants.html" title="interface in org.tailormap.api.util">Constants</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/util/Constants.html#INDEX_SOURCE_GEOM_FIELD" class="member-name-link">INDEX_SOURCE_GEOM_FIELD</a> - Static variable in interface org.tailormap.api.util.<a href="org/tailormap/api/util/Constants.html" title="interface in org.tailormap.api.util">Constants</a></dt>
+<dd>
+<div class="block">Geometry in the CRS of the feature type, only to return in search results.</div>
+</dd>
 <dt><a href="org/tailormap/api/persistence/SearchIndex.Status.html#INDEXED" class="member-name-link">INDEXED</a> - Enum constant in enum class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/SearchIndex.Status.html" title="enum class in org.tailormap.api.persistence">SearchIndex.Status</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/SearchIndex.Status.html#INDEXING" class="member-name-link">INDEXING</a> - Enum constant in enum class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/SearchIndex.Status.html" title="enum class in org.tailormap.api.persistence">SearchIndex.Status</a></dt>
@@ -8211,7 +8227,7 @@ client to a GeoTools module by passing a consumer for each request URL and wrapp
 <div class="block">Event handler for Solr indexes; when a <code>SearchIndex</code> is created, updated or deleted a <code>Task</code> is
 associated.</div>
 </dd>
-<dt><a href="org/tailormap/api/repository/events/SearchIndexEventHandler.html#%3Cinit%3E(org.quartz.Scheduler,org.tailormap.api.scheduling.TaskManagerService)" class="member-name-link">SearchIndexEventHandler(Scheduler, TaskManagerService)</a> - Constructor for class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/SearchIndexEventHandler.html" title="class in org.tailormap.api.repository.events">SearchIndexEventHandler</a></dt>
+<dt><a href="org/tailormap/api/repository/events/SearchIndexEventHandler.html#%3Cinit%3E(org.quartz.Scheduler,org.tailormap.api.scheduling.TaskManagerService,org.tailormap.api.solr.SolrService)" class="member-name-link">SearchIndexEventHandler(Scheduler, TaskManagerService, SolrService)</a> - Constructor for class org.tailormap.api.repository.events.<a href="org/tailormap/api/repository/events/SearchIndexEventHandler.html" title="class in org.tailormap.api.repository.events">SearchIndexEventHandler</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/json/AppLayerSettings.html#searchIndexId(java.lang.Long)" class="member-name-link">searchIndexId(Long)</a> - Method in class org.tailormap.api.persistence.json.<a href="org/tailormap/api/persistence/json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a></dt>
 <dd>&nbsp;</dd>
@@ -8952,7 +8968,9 @@ resolver it replaces.</div>
 <dt><a href="org/tailormap/api/persistence/json/AppLayerSettings.html#setFormId(java.lang.Long)" class="member-name-link">setFormId(Long)</a> - Method in class org.tailormap.api.persistence.json.<a href="org/tailormap/api/persistence/json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/solr/FeatureIndexingDocument.html#setGeometry(java.lang.String)" class="member-name-link">setGeometry(String)</a> - Method in class org.tailormap.api.solr.<a href="org/tailormap/api/solr/FeatureIndexingDocument.html" title="class in org.tailormap.api.solr">FeatureIndexingDocument</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Set the WGS 84 geometry (WKT), longitude first.</div>
+</dd>
 <dt><a href="org/tailormap/api/viewer/model/Feature.html#setGeometry(java.lang.String)" class="member-name-link">setGeometry(String)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/Feature.html" title="class in org.tailormap.api.viewer.model">Feature</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/SearchDocument.html#setGeometry(java.lang.String)" class="member-name-link">setGeometry(String)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/SearchDocument.html" title="class in org.tailormap.api.viewer.model">SearchDocument</a></dt>
@@ -9723,6 +9741,10 @@ resolver it replaces.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/SearchIndex.html#setSourceCrs(java.lang.String)" class="member-name-link">setSourceCrs(String)</a> - Method in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/SearchIndex.html" title="class in org.tailormap.api.persistence">SearchIndex</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/solr/FeatureIndexingDocument.html#setSourceGeometry(java.lang.String)" class="member-name-link">setSourceGeometry(String)</a> - Method in class org.tailormap.api.solr.<a href="org/tailormap/api/solr/FeatureIndexingDocument.html" title="class in org.tailormap.api.solr">FeatureIndexingDocument</a></dt>
+<dd>
+<div class="block">Set the geometry (WKT) in the CRS of the feature type.</div>
+</dd>
 <dt><a href="org/tailormap/api/viewer/model/Drawing.html#setSrid(java.lang.Integer)" class="member-name-link">setSrid(Integer)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/Drawing.html" title="class in org.tailormap.api.viewer.model">Drawing</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/DrawingRequest.html#setSrid(java.lang.Integer)" class="member-name-link">setSrid(Integer)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/DrawingRequest.html" title="class in org.tailormap.api.viewer.model">DrawingRequest</a></dt>

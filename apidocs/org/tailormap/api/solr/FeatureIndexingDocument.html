@@ -66,6 +66,8 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#setGeometry(java.lang.String)" tabindex="0">setGeometry(String)</a></li>
 <li><a href="#getGeometry()" tabindex="0">getGeometry()</a></li>
+<li><a href="#setSourceGeometry(java.lang.String)" tabindex="0">setSourceGeometry(String)</a></li>
+<li><a href="#getSourceGeometry()" tabindex="0">getSourceGeometry()</a></li>
 <li><a href="#setSearchFields(java.lang.String%5B%5D)" tabindex="0">setSearchFields(String[])</a></li>
 <li><a href="#setDisplayFields(java.lang.String%5B%5D)" tabindex="0">setDisplayFields(String[])</a></li>
 </ol>
@@ -100,7 +102,7 @@ implements <a href="../util/Constants.html" title="interface in org.tailormap.ap
 <h2>Field Summary</h2>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-org.tailormap.api.util.Constants">Fields inherited from interface&nbsp;<a href="../util/Constants.html#field-summary" title="interface in org.tailormap.api.util">Constants</a></h3>
-<code><a href="../util/Constants.html#FID">FID</a>, <a href="../util/Constants.html#ID">ID</a>, <a href="../util/Constants.html#INDEX_DISPLAY_FIELD">INDEX_DISPLAY_FIELD</a>, <a href="../util/Constants.html#INDEX_GEOM_FIELD">INDEX_GEOM_FIELD</a>, <a href="../util/Constants.html#INDEX_SEARCH_FIELD">INDEX_SEARCH_FIELD</a>, <a href="../util/Constants.html#NAME_REGEX">NAME_REGEX</a>, <a href="../util/Constants.html#NAME_REGEX_INVALID_MESSAGE">NAME_REGEX_INVALID_MESSAGE</a>, <a href="../util/Constants.html#SEARCH_ID_FIELD">SEARCH_ID_FIELD</a>, <a href="../util/Constants.html#SEARCH_LAYER">SEARCH_LAYER</a>, <a href="../util/Constants.html#UUID_REGEX">UUID_REGEX</a></code></div>
+<code><a href="../util/Constants.html#FID">FID</a>, <a href="../util/Constants.html#ID">ID</a>, <a href="../util/Constants.html#INDEX_DISPLAY_FIELD">INDEX_DISPLAY_FIELD</a>, <a href="../util/Constants.html#INDEX_FID_FIELD">INDEX_FID_FIELD</a>, <a href="../util/Constants.html#INDEX_GEOM_FIELD">INDEX_GEOM_FIELD</a>, <a href="../util/Constants.html#INDEX_SEARCH_FIELD">INDEX_SEARCH_FIELD</a>, <a href="../util/Constants.html#INDEX_SOURCE_GEOM_FIELD">INDEX_SOURCE_GEOM_FIELD</a>, <a href="../util/Constants.html#NAME_REGEX">NAME_REGEX</a>, <a href="../util/Constants.html#NAME_REGEX_INVALID_MESSAGE">NAME_REGEX_INVALID_MESSAGE</a>, <a href="../util/Constants.html#SEARCH_ID_FIELD">SEARCH_ID_FIELD</a>, <a href="../util/Constants.html#SEARCH_LAYER">SEARCH_LAYER</a>, <a href="../util/Constants.html#UUID_REGEX">UUID_REGEX</a></code></div>
 </section>
 </li>
 <!-- ======== CONSTRUCTOR SUMMARY ======== -->
@@ -131,15 +133,25 @@ implements <a href="../util/Constants.html" title="interface in org.tailormap.ap
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getGeometry()" class="member-name-link">getGeometry</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setDisplayFields(java.lang.String%5B%5D)" class="member-name-link">setDisplayFields</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;displayFields)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSourceGeometry()" class="member-name-link">getSourceGeometry</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setGeometry(java.lang.String)" class="member-name-link">setGeometry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;wktGeometry)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setDisplayFields(java.lang.String%5B%5D)" class="member-name-link">setDisplayFields</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;displayFields)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSearchFields(java.lang.String%5B%5D)" class="member-name-link">setSearchFields</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;searchFields)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setGeometry(java.lang.String)" class="member-name-link">setGeometry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;wktGeometry)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Set the WGS 84 geometry (WKT), longitude first.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSearchFields(java.lang.String%5B%5D)" class="member-name-link">setSearchFields</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;searchFields)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSourceGeometry(java.lang.String)" class="member-name-link">setSourceGeometry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;wktGeometry)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Set the geometry (WKT) in the CRS of the feature type.</div>
+</div>
 </div>
 </div>
 </div>
@@ -179,6 +191,7 @@ implements <a href="../util/Constants.html" title="interface in org.tailormap.ap
 <h3>setGeometry</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setGeometry</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;wktGeometry)</span></div>
+<div class="block">Set the WGS 84 geometry (WKT), longitude first.</div>
 </div>
 </section>
 </li>
@@ -187,6 +200,23 @@ implements <a href="../util/Constants.html" title="interface in org.tailormap.ap
 <h3>getGeometry</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getGeometry</span>()</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setSourceGeometry(java.lang.String)">
+<h3>setSourceGeometry</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setSourceGeometry</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;wktGeometry)</span></div>
+<div class="block">Set the geometry (WKT) in the CRS of the feature type.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getSourceGeometry()">
+<h3>getSourceGeometry</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getSourceGeometry</span>()</div>
 </div>
 </section>
 </li>

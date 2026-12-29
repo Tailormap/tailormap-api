@@ -107,7 +107,7 @@ well as automatically closing the client when used in a try-with-resources.</div
 <h2>Field Summary</h2>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-org.tailormap.api.util.Constants">Fields inherited from interface&nbsp;<a href="../util/Constants.html#field-summary" title="interface in org.tailormap.api.util">Constants</a></h3>
-<code><a href="../util/Constants.html#FID">FID</a>, <a href="../util/Constants.html#ID">ID</a>, <a href="../util/Constants.html#INDEX_DISPLAY_FIELD">INDEX_DISPLAY_FIELD</a>, <a href="../util/Constants.html#INDEX_GEOM_FIELD">INDEX_GEOM_FIELD</a>, <a href="../util/Constants.html#INDEX_SEARCH_FIELD">INDEX_SEARCH_FIELD</a>, <a href="../util/Constants.html#NAME_REGEX">NAME_REGEX</a>, <a href="../util/Constants.html#NAME_REGEX_INVALID_MESSAGE">NAME_REGEX_INVALID_MESSAGE</a>, <a href="../util/Constants.html#SEARCH_ID_FIELD">SEARCH_ID_FIELD</a>, <a href="../util/Constants.html#SEARCH_LAYER">SEARCH_LAYER</a>, <a href="../util/Constants.html#UUID_REGEX">UUID_REGEX</a></code></div>
+<code><a href="../util/Constants.html#FID">FID</a>, <a href="../util/Constants.html#ID">ID</a>, <a href="../util/Constants.html#INDEX_DISPLAY_FIELD">INDEX_DISPLAY_FIELD</a>, <a href="../util/Constants.html#INDEX_FID_FIELD">INDEX_FID_FIELD</a>, <a href="../util/Constants.html#INDEX_GEOM_FIELD">INDEX_GEOM_FIELD</a>, <a href="../util/Constants.html#INDEX_SEARCH_FIELD">INDEX_SEARCH_FIELD</a>, <a href="../util/Constants.html#INDEX_SOURCE_GEOM_FIELD">INDEX_SOURCE_GEOM_FIELD</a>, <a href="../util/Constants.html#NAME_REGEX">NAME_REGEX</a>, <a href="../util/Constants.html#NAME_REGEX_INVALID_MESSAGE">NAME_REGEX_INVALID_MESSAGE</a>, <a href="../util/Constants.html#SEARCH_ID_FIELD">SEARCH_ID_FIELD</a>, <a href="../util/Constants.html#SEARCH_LAYER">SEARCH_LAYER</a>, <a href="../util/Constants.html#UUID_REGEX">UUID_REGEX</a></code></div>
 </section>
 </li>
 <!-- ======== CONSTRUCTOR SUMMARY ======== -->
@@ -338,7 +338,7 @@ org.apache.solr.client.solrj.SolrServerException</span></div>
 <dd>the possibly updated <code>searchIndex</code> object</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if an I/O error occurs</dd>
-<dd><code>org.apache.solr.client.solrj.SolrServerException</code> - if a Solr error occurs</dd>
+<dd><code>org.apache.solr.client.solrj.SolrServerException</code> - if a Solr error occurs or when the Solr schema is outdated</dd>
 </dl>
 </div>
 </section>
@@ -383,10 +383,11 @@ org.apache.solr.common.SolrException</span></div>
 <dt>Parameters:</dt>
 <dd><code>searchIndex</code> - the search index</dd>
 <dd><code>solrQuery</code> - the query, when <code>null</code> or empty, the query is set to <code>*</code> (match all)</dd>
-<dd><code>solrPoint</code> - the point to search around, in (x y) format</dd>
-<dd><code>solrDistance</code> - the distance to search around the point in Solr distance units (kilometers)</dd>
+<dd><code>solrPoint</code> - the point to search around in the application CRS, in (x y) format</dd>
+<dd><code>solrDistance</code> - the distance to search around the point in kilometers</dd>
 <dd><code>start</code> - the start index, starting at 0</dd>
 <dd><code>numResultsToReturn</code> - the number of results to return</dd>
+<dd><code>applicationCrs</code> - the CRS of the search point and of the geometries in the response</dd>
 <dt>Returns:</dt>
 <dd>the documents</dd>
 <dt>Throws:</dt>
