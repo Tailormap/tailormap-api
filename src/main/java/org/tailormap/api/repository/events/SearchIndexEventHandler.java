@@ -5,11 +5,14 @@
  */
 package org.tailormap.api.repository.events;
 
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import org.apache.solr.client.solrj.SolrServerException;
+import org.apache.solr.common.SolrException;
 import org.quartz.JobDataMap;
 import org.quartz.JobKey;
 import org.quartz.Scheduler;
@@ -28,6 +31,8 @@ import org.tailormap.api.scheduling.TMJobDataMap;
 import org.tailormap.api.scheduling.Task;
 import org.tailormap.api.scheduling.TaskManagerService;
 import org.tailormap.api.scheduling.TaskType;
+import org.tailormap.api.solr.SolrHelper;
+import org.tailormap.api.solr.SolrService;
 
 /**
  * Event handler for Solr indexes; when a {@code SearchIndex} is created, updated or deleted a {@code Task} is
@@ -41,14 +46,19 @@ public class SearchIndexEventHandler {
 
   private final Scheduler scheduler;
   private final TaskManagerService taskManagerService;
+  private final SolrService solrService;
 
-  public SearchIndexEventHandler(@Autowired Scheduler scheduler, @Autowired TaskManagerService taskManagerService) {
+  public SearchIndexEventHandler(
+      @Autowired Scheduler scheduler,
+      @Autowired TaskManagerService taskManagerService,
+      @Autowired SolrService solrService) {
     this.scheduler = scheduler;
     this.taskManagerService = taskManagerService;
+    this.solrService = solrService;
   }
 
   /**
-   * Handle after delete. Delete any associated task.
+   * Handle after delete. Delete any associated task and the documents in Solr.
    *
    * @param searchIndex the search index that was deleted
    */
@@ -70,6 +80,13 @@ public class SearchIndexEventHandler {
             jobKey.getName(),
             (succes ? "succeeded" : "failed"));
       }
+    }
+
+    try (SolrHelper solrHelper = new SolrHelper(solrService.getSolrClientForSearching())) {
+      solrHelper.clearIndexForLayer(searchIndex.getId());
+    } catch (IOException | SolrServerException | SolrException e) {
+      // The documents can't be found anymore without the search index, so don't let the delete fail
+      logger.warn("Could not delete the Solr documents of search index: {}", searchIndex.getName(), e);
     }
   }
 
