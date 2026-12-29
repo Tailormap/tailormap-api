@@ -5,6 +5,7 @@
  */
 package org.tailormap.api.controller.admin;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junitpioneer.jupiter.Issue;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +38,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.tailormap.api.annotation.PostgresIntegrationTest;
 import org.tailormap.api.persistence.Group;
+import org.tailormap.api.persistence.SearchIndex;
+import org.tailormap.api.repository.SearchIndexRepository;
 import org.tailormap.api.scheduling.TaskManagerService;
 import org.tailormap.api.scheduling.TaskType;
 
@@ -53,6 +57,9 @@ class SolrAdminControllerIntegrationTest {
 
   @Autowired
   private TaskManagerService taskManagerService;
+
+  @Autowired
+  private SearchIndexRepository searchIndexRepository;
 
   private MockMvc mockMvc;
 
@@ -115,7 +122,32 @@ class SolrAdminControllerIntegrationTest {
         .andExpect(jsonPath("$.type").value("index"))
         .andReturn();
 
-    // Wait for the one-time index task to finish, so it does not show up in the tasks of other tests
+    waitForIndexTask(result);
+  }
+
+  @Test
+  @Issue("https://b3partners.atlassian.net/browse/HTM-2507")
+  @WithMockUser(
+      username = "tm-admin",
+      authorities = {Group.ADMIN})
+  void should_have_error_status_when_feature_type_has_no_primary_key() throws Exception {
+    final Long indexId =
+        searchIndexRepository.findByName("osm_no_pk").orElseThrow().getId();
+
+    MvcResult result = mockMvc.perform(
+            put(adminBasePath + "/index/" + indexId).accept(MediaType.APPLICATION_JSON))
+        .andExpect(status().isAccepted())
+        .andReturn();
+    waitForIndexTask(result);
+
+    final SearchIndex searchIndex = searchIndexRepository.findById(indexId).orElseThrow();
+    assertEquals(SearchIndex.Status.ERROR, searchIndex.getStatus());
+    assertEquals(
+        "No primary key attribute configured", searchIndex.getSummary().getErrorMessage());
+  }
+
+  /** Wait for the one-time index task to finish, so it does not show up in the tasks of other tests. */
+  private void waitForIndexTask(MvcResult result) throws Exception {
     final UUID taskUuid = UUID.fromString(JsonPath.read(result.getResponse().getContentAsString(), "$.uuid"));
     Awaitility.await()
         .pollInterval(Duration.ofSeconds(1))
