@@ -42,9 +42,10 @@ class ConfigurationEventHandlerTest {
           CrsType.PROJECTED,
           "m",
           "Netherlands",
-          new Bounds().minx(635.0).miny(306595.0).maxx(284300.0).maxy(636982.0)),
+          new Bounds().minx(635.0).miny(306595.0).maxx(284300.0).maxy(636982.0),
+          true),
       "EPSG:4326",
-      new Entry("EPSG:4326", "WGS 84", CrsType.GEOGRAPHIC, "°", "World", null));
+      new Entry("EPSG:4326", "WGS 84", CrsType.GEOGRAPHIC, "°", "World", null, true));
 
   private final JsonMapper jsonMapper = new JsonMapper();
 
@@ -83,8 +84,8 @@ class ConfigurationEventHandlerTest {
     handler.handleBeforeCreateOrSave(configuration);
     assertEquals(jsonMapper.readTree("""
 [{"code":"EPSG:28992","name":"Amersfoort / RD New","type":"projected","unit":"m",
-"areaOfUse":"Netherlands","bounds":{"minx":635.0,"miny":306595.0,"maxx":284300.0,"maxy":636982.0}},
-{"code":"EPSG:4326","name":"WGS 84","type":"geographic","unit":"°","areaOfUse":"World","bounds":null}]
+"areaOfUse":"Netherlands","bounds":{"minx":635.0,"miny":306595.0,"maxx":284300.0,"maxy":636982.0},"hasDatumShift":true},
+{"code":"EPSG:4326","name":"WGS 84","type":"geographic","unit":"°","areaOfUse":"World","bounds":null,"hasDatumShift":true}]
 """), configuration.getJsonValue());
   }
 
