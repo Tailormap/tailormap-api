@@ -8,6 +8,7 @@ package org.tailormap.api.persistence.helper;
 
 import jakarta.servlet.MultipartConfigElement;
 import jakarta.validation.Valid;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -17,6 +18,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.tailormap.api.geotools.TransformationUtil;
 import org.tailormap.api.persistence.Application;
@@ -28,6 +30,8 @@ import org.tailormap.api.persistence.json.AttachmentAttributeType;
 import org.tailormap.api.persistence.json.AttributeSettings;
 import org.tailormap.api.persistence.json.CombinationList;
 import org.tailormap.api.persistence.json.TMAttributeDescriptor;
+import org.tailormap.api.persistence.json.TMAttributeType;
+import org.tailormap.api.persistence.json.TMGeometryType;
 
 @Service
 public class TMFeatureTypeHelper {
@@ -61,6 +65,30 @@ public class TMFeatureTypeHelper {
       editable = Boolean.TRUE.equals(appLayerSettings.getEditable());
     }
     return editable;
+  }
+
+  /**
+   * Geometry types an admin can select for new features. Multi geometries can't be drawn or edited in the viewer;
+   * copying features into one multi geometry is possible with the generic geometry type.
+   */
+  private static final Set<TMGeometryType> NEW_FEATURE_GEOMETRY_TYPES =
+      EnumSet.of(TMGeometryType.POINT, TMGeometryType.LINESTRING, TMGeometryType.POLYGON);
+
+  /**
+   * Return the geometry type for new features configured by an admin. Only applies when the default geometry
+   * attribute has the generic geometry type, because otherwise the column already determines the type.
+   *
+   * @param featureType The feature type
+   * @return The configured geometry type for new features, or {@code null} when not configured or not applicable
+   */
+  public static @Nullable TMGeometryType getNewFeatureGeometryType(TMFeatureType featureType) {
+    boolean genericGeometry = featureType
+        .getDefaultGeometryDescriptor()
+        .map(TMAttributeDescriptor::getType)
+        .filter(TMAttributeType.GEOMETRY::equals)
+        .isPresent();
+    TMGeometryType configured = featureType.getSettings().getNewFeatureGeometryType();
+    return genericGeometry && NEW_FEATURE_GEOMETRY_TYPES.contains(configured) ? configured : null;
   }
 
   public static Set<String> getHiddenAttributes(

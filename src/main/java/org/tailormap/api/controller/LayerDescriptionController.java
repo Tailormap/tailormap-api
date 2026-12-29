@@ -89,6 +89,7 @@ public class LayerDescriptionController {
             .map(TMAttributeType::getValue)
             .map(TMGeometryType::fromValue)
             .orElse(null))
+        .newFeatureGeometryType(TMFeatureTypeHelper.getNewFeatureGeometryType(tmft))
         .editable(TMFeatureTypeHelper.isEditable(application, appTreeLayerNode, tmft))
         .attachmentAttributes(featureTypeHelper.getAttachmentAttributesWithMaxFileUploadSize(tmft).stream()
             .toList());
