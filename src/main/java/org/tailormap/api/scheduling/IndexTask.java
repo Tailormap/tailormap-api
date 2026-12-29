@@ -117,7 +117,13 @@ public class IndexTask extends QuartzJobBean implements Task {
           searchIndexRepository,
           this::taskProgress,
           UUID.fromString(context.getTrigger().getJobKey().getName()));
-      searchIndex = searchIndexRepository.save(searchIndex.setStatus(SearchIndex.Status.INDEXED));
+      if (searchIndex.getStatus() == SearchIndex.Status.ERROR) {
+        // Configuration errors are not thrown, the status and summary are already saved
+        final String errorMessage = searchIndex.getSummary().getErrorMessage();
+        persistedJobData.put(LAST_RESULT_KEY, "Index task failed with " + errorMessage);
+        context.setResult("Error indexing. " + errorMessage);
+        throw new JobExecutionException("Error indexing: " + errorMessage);
+      }
       persistedJobData.put(
           EXECUTION_COUNT_KEY,
           (1 + (int) context.getMergedJobDataMap().getOrDefault(EXECUTION_COUNT_KEY, 0)));
