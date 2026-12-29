@@ -65,6 +65,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#isEditable(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.TMFeatureType)" tabindex="0">isEditable(Application, AppTreeLayerNode, TMFeatureType)</a></li>
+<li><a href="#getNewFeatureGeometryType(org.tailormap.api.persistence.TMFeatureType)" tabindex="0">getNewFeatureGeometryType(TMFeatureType)</a></li>
 <li><a href="#getHiddenAttributes(org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" tabindex="0">getHiddenAttributes(TMFeatureType, AppLayerSettings)</a></li>
 <li><a href="#getEditableAttributes(org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" tabindex="0">getEditableAttributes(TMFeatureType, AppLayerSettings)</a></li>
 <li><a href="#getConfiguredAttributes(org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" tabindex="0">getConfiguredAttributes(TMFeatureType, AppLayerSettings)</a></li>
@@ -151,30 +152,35 @@ configured settings, taking into account the configured attribute order and hidd
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getHiddenAttributes(org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" class="member-name-link">getHiddenAttributes</a><wbr>(@NonNull <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType,
  @NonNull <a href="../json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a>&nbsp;appLayerSettings)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getNonHiddenAttributeNames(org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" class="member-name-link">getNonHiddenAttributeNames</a><wbr>(@NonNull <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType,
- @NonNull <a href="../json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a>&nbsp;appLayerSettings)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @Nullable <a href="../json/TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getNewFeatureGeometryType(org.tailormap.api.persistence.TMFeatureType)" class="member-name-link">getNewFeatureGeometryType</a><wbr>(<a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Get the non-hidden attribute names for a feature type.</div>
+<div class="block">Return the geometry type for new features configured by an admin.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;<a href="../json/TMAttributeDescriptor.html" title="class in org.tailormap.api.persistence.json">TMAttributeDescriptor</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getNonHiddenAttributes(org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" class="member-name-link">getNonHiddenAttributes</a><wbr>(@NonNull <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getNonHiddenAttributeNames(org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" class="member-name-link">getNonHiddenAttributeNames</a><wbr>(@NonNull <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType,
  @NonNull <a href="../json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a>&nbsp;appLayerSettings)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Get the non-hidden attribute descriptors for a feature type.</div>
+<div class="block">Get the non-hidden attribute names for a feature type.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="../json/CombinationList.html" title="class in org.tailormap.api.persistence.json">CombinationList</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getVisibleCombinationLists(org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" class="member-name-link">getVisibleCombinationLists</a><wbr>(@NonNull <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;<a href="../json/TMAttributeDescriptor.html" title="class in org.tailormap.api.persistence.json">TMAttributeDescriptor</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getNonHiddenAttributes(org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" class="member-name-link">getNonHiddenAttributes</a><wbr>(@NonNull <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType,
  @NonNull <a href="../json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a>&nbsp;appLayerSettings)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Get the non-hidden attribute descriptors for a feature type.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="../json/CombinationList.html" title="class in org.tailormap.api.persistence.json">CombinationList</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getVisibleCombinationLists(org.tailormap.api.persistence.TMFeatureType,org.tailormap.api.persistence.json.AppLayerSettings)" class="member-name-link">getVisibleCombinationLists</a><wbr>(@NonNull <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType,
+ @NonNull <a href="../json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a>&nbsp;appLayerSettings)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Get the combination lists of which all attributes are visible for the app layer: not hidden in the feature type
 or app layer settings, and still in the feature type.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isEditable(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.TMFeatureType)" class="member-name-link">isEditable</a><wbr>(<a href="../Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isEditable(org.tailormap.api.persistence.Application,org.tailormap.api.persistence.json.AppTreeLayerNode,org.tailormap.api.persistence.TMFeatureType)" class="member-name-link">isEditable</a><wbr>(<a href="../Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
  <a href="../json/AppTreeLayerNode.html" title="class in org.tailormap.api.persistence.json">AppTreeLayerNode</a>&nbsp;appTreeLayerNode,
  <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -215,6 +221,22 @@ or app layer settings, and still in the feature type.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isEditable</span><wbr><span class="parameters">(<a href="../Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;application,
  <a href="../json/AppTreeLayerNode.html" title="class in org.tailormap.api.persistence.json">AppTreeLayerNode</a>&nbsp;appTreeLayerNode,
  <a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getNewFeatureGeometryType(org.tailormap.api.persistence.TMFeatureType)">
+<h3>getNewFeatureGeometryType</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">@Nullable <a href="../json/TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a></span>&nbsp;<span class="element-name">getNewFeatureGeometryType</span><wbr><span class="parameters">(<a href="../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType)</span></div>
+<div class="block">Return the geometry type for new features configured by an admin. Only applies when the default geometry
+attribute has the generic geometry type, because otherwise the column already determines the type.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>featureType</code> - The feature type</dd>
+<dt>Returns:</dt>
+<dd>The configured geometry type for new features, or <code>null</code> when not configured or not applicable</dd>
+</dl>
 </div>
 </section>
 </li>

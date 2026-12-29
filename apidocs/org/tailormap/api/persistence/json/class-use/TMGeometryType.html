@@ -58,13 +58,31 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Package</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><a href="#org.tailormap.api.persistence.json">org.tailormap.api.persistence.json</a></div>
+<div class="col-first even-row-color"><a href="#org.tailormap.api.persistence.helper">org.tailormap.api.persistence.helper</a></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><a href="#org.tailormap.api.viewer.model">org.tailormap.api.viewer.model</a></div>
+<div class="col-first odd-row-color"><a href="#org.tailormap.api.persistence.json">org.tailormap.api.persistence.json</a></div>
 <div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><a href="#org.tailormap.api.viewer.model">org.tailormap.api.viewer.model</a></div>
+<div class="col-last even-row-color">&nbsp;</div>
 </div>
 <section class="class-uses">
 <ul class="block-list">
+<li>
+<section class="detail" id="org.tailormap.api.persistence.helper">
+<h2>Uses of <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a> in <a href="../../helper/package-summary.html">org.tailormap.api.persistence.helper</a></h2>
+<div class="caption"><span>Methods in <a href="../../helper/package-summary.html">org.tailormap.api.persistence.helper</a> that return <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a></span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Method</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static @Nullable <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">TMFeatureTypeHelper.</span><code><a href="../../helper/TMFeatureTypeHelper.html#getNewFeatureGeometryType(org.tailormap.api.persistence.TMFeatureType)" class="member-name-link">getNewFeatureGeometryType</a><wbr>(<a href="../../TMFeatureType.html" title="class in org.tailormap.api.persistence">TMFeatureType</a>&nbsp;featureType)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Return the geometry type for new features configured by an admin.</div>
+</div>
+</div>
+</section>
+</li>
 <li>
 <section class="detail" id="org.tailormap.api.persistence.json">
 <h2>Uses of <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a> in <a href="../package-summary.html">org.tailormap.api.persistence.json</a></h2>
@@ -87,17 +105,34 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a></code></div>
 <div class="col-second even-row-color"><span class="type-name-label">TMGeometryType.</span><code><a href="../TMGeometryType.html#fromValue(java.lang.String)" class="member-name-link">fromValue</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>static <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">TMGeometryType.</span><code><a href="../TMGeometryType.html#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
+<div class="col-first odd-row-color"><code>@Valid <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">FeatureTypeSettings.</span><code><a href="../FeatureTypeSettings.html#getNewFeatureGeometryType()" class="member-name-link">getNewFeatureGeometryType</a>()</code></div>
 <div class="col-last odd-row-color">
+<div class="block">Get newFeatureGeometryType</div>
+</div>
+<div class="col-first even-row-color"><code>static <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">TMGeometryType.</span><code><a href="../TMGeometryType.html#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
+<div class="col-last even-row-color">
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </div>
-<div class="col-first even-row-color"><code>static <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a>[]</code></div>
-<div class="col-second even-row-color"><span class="type-name-label">TMGeometryType.</span><code><a href="../TMGeometryType.html#values()" class="member-name-link">values</a>()</code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a>[]</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">TMGeometryType.</span><code><a href="../TMGeometryType.html#values()" class="member-name-link">values</a>()</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
 </div>
+</div>
+<div class="caption"><span>Methods in <a href="../package-summary.html">org.tailormap.api.persistence.json</a> with parameters of type <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a></span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Method</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code><a href="../FeatureTypeSettings.html" title="class in org.tailormap.api.persistence.json">FeatureTypeSettings</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">FeatureTypeSettings.</span><code><a href="../FeatureTypeSettings.html#newFeatureGeometryType(org.tailormap.api.persistence.json.TMGeometryType)" class="member-name-link">newFeatureGeometryType</a><wbr>(@Nullable <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a>&nbsp;newFeatureGeometryType)</code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>void</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">FeatureTypeSettings.</span><code><a href="../FeatureTypeSettings.html#setNewFeatureGeometryType(org.tailormap.api.persistence.json.TMGeometryType)" class="member-name-link">setNewFeatureGeometryType</a><wbr>(<a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a>&nbsp;newFeatureGeometryType)</code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
 </div>
 </section>
 </li>
@@ -114,6 +149,11 @@ the order they are declared.</div>
 <div class="col-last even-row-color">
 <div class="block">Get geometryType</div>
 </div>
+<div class="col-first odd-row-color"><code>@Valid <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">LayerDetails.</span><code><a href="../../../viewer/model/LayerDetails.html#getNewFeatureGeometryType()" class="member-name-link">getNewFeatureGeometryType</a>()</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Get newFeatureGeometryType</div>
+</div>
 </div>
 <div class="caption"><span>Methods in <a href="../../../viewer/model/package-summary.html">org.tailormap.api.viewer.model</a> with parameters of type <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a></span></div>
 <div class="summary-table three-column-summary">
@@ -123,8 +163,14 @@ the order they are declared.</div>
 <div class="col-first even-row-color"><code><a href="../../../viewer/model/LayerDetails.html" title="class in org.tailormap.api.viewer.model">LayerDetails</a></code></div>
 <div class="col-second even-row-color"><span class="type-name-label">LayerDetails.</span><code><a href="../../../viewer/model/LayerDetails.html#geometryType(org.tailormap.api.persistence.json.TMGeometryType)" class="member-name-link">geometryType</a><wbr>(@Nullable <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a>&nbsp;geometryType)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code><a href="../../../viewer/model/LayerDetails.html" title="class in org.tailormap.api.viewer.model">LayerDetails</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">LayerDetails.</span><code><a href="../../../viewer/model/LayerDetails.html#newFeatureGeometryType(org.tailormap.api.persistence.json.TMGeometryType)" class="member-name-link">newFeatureGeometryType</a><wbr>(@Nullable <a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a>&nbsp;newFeatureGeometryType)</code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>void</code></div>
+<div class="col-second even-row-color"><span class="type-name-label">LayerDetails.</span><code><a href="../../../viewer/model/LayerDetails.html#setGeometryType(org.tailormap.api.persistence.json.TMGeometryType)" class="member-name-link">setGeometryType</a><wbr>(<a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a>&nbsp;geometryType)</code></div>
+<div class="col-last even-row-color">&nbsp;</div>
 <div class="col-first odd-row-color"><code>void</code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">LayerDetails.</span><code><a href="../../../viewer/model/LayerDetails.html#setGeometryType(org.tailormap.api.persistence.json.TMGeometryType)" class="member-name-link">setGeometryType</a><wbr>(<a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a>&nbsp;geometryType)</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">LayerDetails.</span><code><a href="../../../viewer/model/LayerDetails.html#setNewFeatureGeometryType(org.tailormap.api.persistence.json.TMGeometryType)" class="member-name-link">setNewFeatureGeometryType</a><wbr>(<a href="../TMGeometryType.html" title="enum class in org.tailormap.api.persistence.json">TMGeometryType</a>&nbsp;newFeatureGeometryType)</code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 </div>
 </section>
