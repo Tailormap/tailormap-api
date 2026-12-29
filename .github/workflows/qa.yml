@@ -3,13 +3,14 @@ name: 'Ubuntu QA Maven build'
 env:
   MAVEN_OPTS: -Djava.awt.headless=true
 
-concurrency:
-  group: ${{ github.workflow }}-${{ ( github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release' ) && format('ci-main-{0}', github.sha) || format('ci-main-{0}', github.ref) }}
-  cancel-in-progress: true
-
+# Called by ubuntu-maven.yml after its seed-cache job, for PRs
 on:
-  pull_request:
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      offline:
+        description: 'Run Maven offline, see the setup-maven action'
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -41,6 +42,8 @@ jobs:
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
         if: always()
+        with:
+          offline: ${{ inputs.offline }}
 
       - name: 'QA build with Maven'
         if: always()
