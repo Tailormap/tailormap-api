@@ -3,11 +3,14 @@ name: 'Trivy Security Scan'
 env:
   MAVEN_OPTS: -Djava.awt.headless=true
 
-on: # use pull request so this workflow dos not fail when triggered by dependabot PR's
-  pull_request:
-  schedule:
-    - cron: "17 23 * * 0"
-  workflow_dispatch:
+# Called by ubuntu-maven.yml after its seed-cache job, for PRs and its schedule
+on:
+  workflow_call:
+    inputs:
+      offline:
+        description: 'Run Maven offline, see the setup-maven action'
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -28,9 +31,11 @@ jobs:
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
+        with:
+          offline: ${{ inputs.offline }}
 
       - name: 'Build'
-        run: mvn -U package -DskipTests -DskipITs -Dmaven.javadoc.skip=true
+        run: mvn package -DskipTests -DskipITs -Dmaven.javadoc.skip=true
 
       - name: 'Run Trivy vulnerability scanner'
         uses: aquasecurity/trivy-action@v0.36.0

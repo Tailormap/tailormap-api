@@ -25,8 +25,11 @@ jobs:
   seed-cache:
     name: 'Update Maven cache'
     runs-on: ubuntu-latest
+    # The only job that downloads from Maven Central (except site and publish on main), see the seed-maven-cache action
     permissions:
       contents: read
+    outputs:
+      repository-cache-hit: ${{ steps.seed.outputs.repository-cache-hit }}
     steps:
       - uses: actions/checkout@v7
 
@@ -36,34 +39,9 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
 
-      - name: 'Set up Maven'
-        id: maven
-        uses: ./.github/actions/setup-maven
-
-      - name: 'Start with an empty local Maven repository on the first run of a month'
-        if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-fresh-start == 'true' }}
-        run: rm -rf ~/.m2/repository
-
-      # go-offline misses what plugins resolve while running (such as the Spotless formatter), so also run the QA build,
-      # otherwise every job would download those again. Still missing: the test providers of Surefire and Failsafe, and
-      # what only the site and deploy jobs use; those are few artifacts.
-      - name: 'Download Maven dependencies'
-        if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-hit != 'true' }}
-        run: mvn -B -fae -DskipQA=false -Dspotless.action=check -Dpom.fmt.action=verify -Ddocker.skip=true -DskipTests -DskipITs dependency:go-offline dependency:resolve-plugins install
-
-      # Only main saves the cache, the other jobs and workflows only restore it. A saved cache is a full copy of about
-      # 400 MB, so saving it for every PR that changes a pom.xml fills the 10 GB cache storage of the repository. PRs
-      # restore the cache of main and download what their own pom.xml changes.
-      - name: 'Remove snapshots from the local Maven repository'
-        if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-hit != 'true' }}
-        run: find ~/.m2/repository -name "*SNAPSHOT*" -type d -prune -exec rm -rf {} +
-
-      - name: 'Save local Maven repository'
-        if: ${{ github.ref == 'refs/heads/main' && steps.maven.outputs.repository-cache-hit != 'true' }}
-        uses: actions/cache/save@v6
-        with:
-          path: ~/.m2/repository
-          key: ${{ steps.maven.outputs.repository-cache-key }}
+      - name: 'Seed Maven cache'
+        id: seed
+        uses: ./.github/actions/seed-maven-cache
 
 
   build:
@@ -84,6 +62,8 @@ jobs:
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
+        with:
+          offline: 'true'
 
       - name: 'Test with Maven'
         run: |
@@ -128,6 +108,8 @@ jobs:
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
+        with:
+          offline: 'true'
 
       - name: 'Login to b3p.nl'
         uses: docker/login-action@v4
@@ -163,6 +145,63 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: target/failsafe-reports/TEST-*.xml
           report_type: test_results
+
+
+  qa:
+    name: 'QA'
+    if: ${{ github.event_name == 'pull_request' }}
+    needs: seed-cache
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: write
+    uses: ./.github/workflows/qa.yml
+    with:
+      offline: true
+
+
+  codeql:
+    name: 'CodeQL'
+    # don't run on pull request merges to main from dependabot as these will always fail
+    if: ${{ github.actor != 'dependabot[bot]' }}
+    needs: seed-cache
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+      packages: read
+    uses: ./.github/workflows/codeql.yml
+    with:
+      offline: true
+
+
+  trivy:
+    name: 'Trivy'
+    if: ${{ github.event_name != 'push' }}
+    needs: seed-cache
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: ./.github/workflows/trivy.yml
+    with:
+      offline: true
+
+
+  # On a PR, only when the restored Maven cache is not of exactly this pom.xml: the dependencies changed (or it is the
+  # first run of a month). The schedule in owasp-dependency-check.yml keeps the database and checks main.
+  owasp:
+    name: 'OWASP'
+    if: ${{ github.event_name == 'pull_request' && needs.seed-cache.outputs.repository-cache-hit != 'true' }}
+    needs: seed-cache
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: ./.github/workflows/owasp-dependency-check.yml
+    secrets: inherit
+    with:
+      offline: true
 
   # Upload event file so test results can be processed for the PR
   # https://github.com/EnricoMi/publish-unit-test-result-action#support-fork-repositories-and-dependabot-branches
@@ -305,6 +344,8 @@ jobs:
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
+        with:
+          offline: 'true'
 
       - name: 'Build docker image'
         run: mvn -B -V -fae -DskipTests -DskipITs -DskipQA=true -Pqa-skip package

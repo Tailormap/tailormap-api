@@ -1,31 +1,21 @@
 name: 'CodeQL'
 
-concurrency:
-  group: ${{ github.workflow }}-${{ ( github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release' ) && format('ci-main-{0}', github.sha) || format('ci-main-{0}', github.ref) }}
-  cancel-in-progress: true
-
 env:
   MAVEN_OPTS: -Djava.awt.headless=true
 
+# Called by ubuntu-maven.yml after its seed-cache job, also for its schedule
 on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.txt'
-      - '**/*.properties'
-  schedule:
-    - cron: '26 18 * * 0'
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      offline:
+        description: 'Run Maven offline, see the setup-maven action'
+        type: boolean
+        default: false
 
 jobs:
   analyze:
     name: 'CodeQL Analyze'
     runs-on: 'ubuntu-latest'
-    # don't run on pull request merges to main from dependabot as these will always fail
-    if: ${{ github.actor != 'dependabot[bot]' }}
     permissions:
       security-events: write
       actions: read
@@ -51,6 +41,8 @@ jobs:
 
       - name: 'Set up Maven'
         uses: ./.github/actions/setup-maven
+        with:
+          offline: ${{ inputs.offline }}
 
       - name: 'Generate sources with Maven'
         run: mvn generate-sources
