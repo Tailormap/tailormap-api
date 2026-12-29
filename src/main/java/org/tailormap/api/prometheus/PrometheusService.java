@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -41,7 +42,9 @@ public class PrometheusService {
   private final RestClient restClient;
 
   public PrometheusService(RestClient.Builder restClientBuilder) {
-    this.restClient = restClientBuilder.build();
+    this.restClient = restClientBuilder
+        .requestFactory(new SimpleClientHttpRequestFactory())
+        .build();
   }
 
   /** Check if the Prometheus server is available by sending a simple query. */
