@@ -15,4 +15,3 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           jira-base-url: 'https://b3partners.atlassian.net/'
-          jira-link-mode: 'body-end'
