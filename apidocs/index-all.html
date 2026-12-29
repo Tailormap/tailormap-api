@@ -1617,7 +1617,7 @@ default PasswordEncoder (bcrypt).</div>
 </dd>
 <dt><a href="org/tailormap/api/admin/model/EntityEvent.html#entityName(java.lang.String)" class="member-name-link">entityName(String)</a> - Method in class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/EntityEvent.html" title="class in org.tailormap.api.admin.model">EntityEvent</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.Entry.html#%3Cinit%3E(java.lang.String,java.lang.String,org.tailormap.api.geotools.CoordinateReferenceSystemCatalog.CrsType,java.lang.String,java.lang.String,org.tailormap.api.persistence.json.Bounds)" class="member-name-link">Entry(String, String, CoordinateReferenceSystemCatalog.CrsType, String, String, Bounds)</a> - Constructor for record class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.Entry.html" title="class in org.tailormap.api.geotools">CoordinateReferenceSystemCatalog.Entry</a></dt>
+<dt><a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.Entry.html#%3Cinit%3E(java.lang.String,java.lang.String,org.tailormap.api.geotools.CoordinateReferenceSystemCatalog.CrsType,java.lang.String,java.lang.String,org.tailormap.api.persistence.json.Bounds,boolean)" class="member-name-link">Entry(String, String, CoordinateReferenceSystemCatalog.CrsType, String, String, Bounds, boolean)</a> - Constructor for record class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.Entry.html" title="class in org.tailormap.api.geotools">CoordinateReferenceSystemCatalog.Entry</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>Entry</code> record class.</div>
 </dd>
@@ -3985,6 +3985,10 @@ it, which will be logged (only with stacktrace if loglevel is DEBUG).</div>
 <dt><a href="org/tailormap/api/admin/model/CrsDetails.html#getHasDatumShift()" class="member-name-link">getHasDatumShift()</a> - Method in class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/CrsDetails.html" title="class in org.tailormap.api.admin.model">CrsDetails</a></dt>
 <dd>
 <div class="block">Whether the CRS can be transformed to WGS84 without a grid: true when the datum is WGS84 or the definition includes TOWGS84 parameters.</div>
+</dd>
+<dt><a href="org/tailormap/api/admin/model/CrsInfo.html#getHasDatumShift()" class="member-name-link">getHasDatumShift()</a> - Method in class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/CrsInfo.html" title="class in org.tailormap.api.admin.model">CrsInfo</a></dt>
+<dd>
+<div class="block">Whether the CRS can be transformed to WGS84 without a grid, see CrsDetails.</div>
 </dd>
 <dt><a href="org/tailormap/api/persistence/Upload.html#getHash()" class="member-name-link">getHash()</a> - Method in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/Upload.html" title="class in org.tailormap.api.persistence">Upload</a></dt>
 <dd>&nbsp;</dd>
@@ -6360,8 +6364,19 @@ or app layer settings, and still in the feature type.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/viewer/model/AppLayer.html#hasAttributes(java.lang.Boolean)" class="member-name-link">hasAttributes(Boolean)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/AppLayer.html" title="class in org.tailormap.api.viewer.model">AppLayer</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.Entry.html#hasDatumShift()" class="member-name-link">hasDatumShift()</a> - Method in record class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.Entry.html" title="class in org.tailormap.api.geotools">CoordinateReferenceSystemCatalog.Entry</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.Entry.html#param-hasDatumShift"><code>hasDatumShift</code></a> record component.</div>
+</dd>
+<dt><a href="org/tailormap/api/admin/model/CrsInfo.html#hasDatumShift(java.lang.Boolean)" class="member-name-link">hasDatumShift(Boolean)</a> - Method in class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/CrsInfo.html" title="class in org.tailormap.api.admin.model">CrsInfo</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/admin/model/CrsDetails.html#hasDatumShift(java.lang.Boolean)" class="member-name-link">hasDatumShift(Boolean)</a> - Method in class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/CrsDetails.html" title="class in org.tailormap.api.admin.model">CrsDetails</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.html#hasDatumShift(org.geotools.api.referencing.crs.CoordinateReferenceSystem)" class="member-name-link">hasDatumShift(CoordinateReferenceSystem)</a> - Static method in class org.tailormap.api.geotools.<a href="org/tailormap/api/geotools/CoordinateReferenceSystemCatalog.html" title="class in org.tailormap.api.geotools">CoordinateReferenceSystemCatalog</a></dt>
+<dd>
+<div class="block">Whether the datum of the CRS can be transformed to WGS84 without a grid: the datum is WGS84 or has Bursa-Wolf
+(TOWGS84) parameters.</div>
+</dd>
 <dt><a href="org/tailormap/api/repository/UploadMatch.html#hash()" class="member-name-link">hash()</a> - Method in record class org.tailormap.api.repository.<a href="org/tailormap/api/repository/UploadMatch.html" title="class in org.tailormap.api.repository">UploadMatch</a></dt>
 <dd>
 <div class="block">Returns the value of the <code>hash</code> record component.</div>
@@ -8947,6 +8962,8 @@ resolver it replaces.</div>
 <dt><a href="org/tailormap/api/viewer/model/AppLayer.html#setHasAttributes(java.lang.Boolean)" class="member-name-link">setHasAttributes(Boolean)</a> - Method in class org.tailormap.api.viewer.model.<a href="org/tailormap/api/viewer/model/AppLayer.html" title="class in org.tailormap.api.viewer.model">AppLayer</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/admin/model/CrsDetails.html#setHasDatumShift(java.lang.Boolean)" class="member-name-link">setHasDatumShift(Boolean)</a> - Method in class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/CrsDetails.html" title="class in org.tailormap.api.admin.model">CrsDetails</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/tailormap/api/admin/model/CrsInfo.html#setHasDatumShift(java.lang.Boolean)" class="member-name-link">setHasDatumShift(Boolean)</a> - Method in class org.tailormap.api.admin.model.<a href="org/tailormap/api/admin/model/CrsInfo.html" title="class in org.tailormap.api.admin.model">CrsInfo</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/Upload.html#setHash(java.lang.String)" class="member-name-link">setHash(String)</a> - Method in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/Upload.html" title="class in org.tailormap.api.persistence">Upload</a></dt>
 <dd>&nbsp;</dd>

@@ -77,6 +77,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#getUnit(org.geotools.api.referencing.crs.CoordinateReferenceSystem)" tabindex="0">getUnit(CoordinateReferenceSystem)</a></li>
 <li><a href="#getAreaOfUse(org.geotools.api.referencing.crs.CoordinateReferenceSystem)" tabindex="0">getAreaOfUse(CoordinateReferenceSystem)</a></li>
 <li><a href="#getBounds(org.geotools.api.referencing.crs.CoordinateReferenceSystem)" tabindex="0">getBounds(CoordinateReferenceSystem)</a></li>
+<li><a href="#hasDatumShift(org.geotools.api.referencing.crs.CoordinateReferenceSystem)" tabindex="0">hasDatumShift(CoordinateReferenceSystem)</a></li>
 </ol>
 </li>
 </ol>
@@ -195,9 +196,15 @@ thread when the application is ready, or on the first request if that comes earl
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @Nullable <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getUnit(org.geotools.api.referencing.crs.CoordinateReferenceSystem)" class="member-name-link">getUnit</a><wbr>(org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;crs)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onApplicationReady()" class="member-name-link">onApplicationReady</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#hasDatumShift(org.geotools.api.referencing.crs.CoordinateReferenceSystem)" class="member-name-link">hasDatumShift</a><wbr>(org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;crs)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Whether the datum of the CRS can be transformed to WGS84 without a grid: the datum is WGS84 or has Bursa-Wolf
+(TOWGS84) parameters.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onApplicationReady()" class="member-name-link">onApplicationReady</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -336,6 +343,16 @@ thread when the application is ready, or on the first request if that comes earl
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">@Nullable <a href="../persistence/json/Bounds.html" title="class in org.tailormap.api.persistence.json">Bounds</a></span>&nbsp;<span class="element-name">getBounds</span><wbr><span class="parameters">(org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;crs)</span></div>
 <div class="block">Bounds of the area of use in CRS units, with x as easting/longitude regardless of the axis order of the CRS.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="hasDatumShift(org.geotools.api.referencing.crs.CoordinateReferenceSystem)">
+<h3>hasDatumShift</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">hasDatumShift</span><wbr><span class="parameters">(org.geotools.api.referencing.crs.CoordinateReferenceSystem&nbsp;crs)</span></div>
+<div class="block">Whether the datum of the CRS can be transformed to WGS84 without a grid: the datum is WGS84 or has Bursa-Wolf
+(TOWGS84) parameters.</div>
 </div>
 </section>
 </li>
