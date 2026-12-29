@@ -10,101 +10,95 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import java.io.IOException;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
+import mockwebserver3.junit5.StartStop;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.JsonNode;
 
 class PrometheusServiceTest {
-  private static final String PROMETHEUS_URL = "http://prometheus.example";
+  @StartStop
+  private final MockWebServer server = new MockWebServer();
 
-  private MockRestServiceServer mockServer;
   private PrometheusService prometheusService;
 
   @BeforeEach
   void setUp() {
-    RestClient.Builder builder = RestClient.builder().requestFactory(new SimpleClientHttpRequestFactory());
-    mockServer = MockRestServiceServer.bindTo(builder).build();
-    prometheusService = new PrometheusService(builder);
-    ReflectionTestUtils.setField(prometheusService, "prometheusUrl", PROMETHEUS_URL);
+    prometheusService = new PrometheusService(RestClient.builder());
+    ReflectionTestUtils.setField(
+        prometheusService, "prometheusUrl", server.url("/api/v1").toString());
+  }
+
+  private void enqueue(HttpStatus status, String body) {
+    server.enqueue(new MockResponse.Builder()
+        .code(status.value())
+        .setHeader("Content-Type", "application/json")
+        .body(body)
+        .build());
+  }
+
+  private void assertUpQueryRequested() throws InterruptedException {
+    assertEquals(1, server.getRequestCount());
+    RecordedRequest request = server.takeRequest();
+    assertEquals("GET", request.getMethod());
+    assertEquals("/api/v1/query?query=up", request.getTarget());
   }
 
   @Test
-  void isPrometheusAvailableReturnsTrueForSuccessfulResponse() {
-    mockServer
-        .expect(requestTo(PROMETHEUS_URL + "/query?query=up"))
-        .andExpect(method(HttpMethod.GET))
-        .andRespond(withSuccess("{\"status\":\"success\"}", MediaType.APPLICATION_JSON));
+  void is_prometheus_available_returns_true_for_successful_response() throws Exception {
+    enqueue(HttpStatus.OK, "{\"status\":\"success\"}");
 
     assertTrue(prometheusService.isPrometheusAvailable());
 
-    mockServer.verify();
+    assertUpQueryRequested();
   }
 
   @Test
-  void isPrometheusAvailableReturnsFalseForHttpError() {
-    mockServer
-        .expect(requestTo(PROMETHEUS_URL + "/query?query=up"))
-        .andExpect(method(HttpMethod.GET))
-        .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+  void is_prometheus_available_returns_false_for_http_error() throws Exception {
+    enqueue(HttpStatus.SERVICE_UNAVAILABLE, "");
 
     assertFalse(prometheusService.isPrometheusAvailable());
 
-    mockServer.verify();
+    assertUpQueryRequested();
   }
 
   @Test
-  void executeQueryReturnsSuccessfulResponse() throws IOException {
-    mockServer
-        .expect(requestTo(PROMETHEUS_URL + "/query?query=up"))
-        .andExpect(method(HttpMethod.GET))
-        .andRespond(
-            withSuccess("{\"status\":\"success\",\"data\":{\"result\":[]}}", MediaType.APPLICATION_JSON));
+  void execute_query_returns_successful_response() throws Exception {
+    enqueue(HttpStatus.OK, "{\"status\":\"success\",\"data\":{\"result\":[]}}");
 
     JsonNode response = prometheusService.executeQuery("up");
 
     assertEquals("success", response.path("status").asString());
     assertTrue(response.path("data").path("result").isArray());
-    mockServer.verify();
+    assertUpQueryRequested();
   }
 
   @Test
-  void executeQueryThrowsIOExceptionForPrometheusError() {
-    mockServer
-        .expect(requestTo(PROMETHEUS_URL + "/query?query=up"))
-        .andExpect(method(HttpMethod.GET))
-        .andRespond(withSuccess("{\"status\":\"error\",\"error\":\"bad query\"}", MediaType.APPLICATION_JSON));
+  void execute_query_throws_io_exception_for_prometheus_error() throws Exception {
+    enqueue(HttpStatus.OK, "{\"status\":\"error\",\"error\":\"bad query\"}");
 
     IOException exception = assertThrows(IOException.class, () -> prometheusService.executeQuery("up"));
 
     assertTrue(exception.getMessage().contains("bad query"));
-    mockServer.verify();
+    assertUpQueryRequested();
   }
 
   @Test
-  void executeQueryThrowsIOExceptionForHttpError() {
-    mockServer
-        .expect(requestTo(PROMETHEUS_URL + "/query?query=up"))
-        .andExpect(method(HttpMethod.GET))
-        .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+  void execute_query_throws_io_exception_for_http_error() throws Exception {
+    enqueue(HttpStatus.INTERNAL_SERVER_ERROR, "");
 
     IOException exception = assertThrows(IOException.class, () -> prometheusService.executeQuery("up"));
 
     assertTrue(exception.getMessage().contains("Error executing Prometheus query"));
     assertInstanceOf(RestClientException.class, exception.getCause());
-    mockServer.verify();
+    assertUpQueryRequested();
   }
 }
