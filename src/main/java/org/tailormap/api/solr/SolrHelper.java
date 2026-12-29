@@ -17,23 +17,23 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.SolrResponse;
+import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.request.schema.FieldTypeDefinition;
 import org.apache.solr.client.solrj.request.schema.SchemaRequest;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.client.solrj.response.UpdateResponse;
-import org.apache.solr.client.solrj.response.schema.SchemaResponse;
 import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.SolrException;
 import org.geotools.api.data.Query;
@@ -41,10 +41,14 @@ import org.geotools.api.data.SimpleFeatureSource;
 import org.geotools.api.feature.simple.SimpleFeature;
 import org.geotools.api.referencing.FactoryException;
 import org.geotools.api.referencing.operation.MathTransform;
+import org.geotools.api.referencing.operation.TransformException;
 import org.geotools.data.simple.SimpleFeatureCollection;
 import org.geotools.data.simple.SimpleFeatureIterator;
+import org.geotools.geometry.jts.JTS;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,43 +76,49 @@ public class SolrHelper implements AutoCloseable, Constants {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  /** the Solr field type name geometry fields: {@value #SOLR_SPATIAL_FIELDNAME}. */
-  private static final String SOLR_SPATIAL_FIELDNAME = "tm_geometry_rpt";
+  /** The Solr field type name for geometry fields: {@value #SOLR_SPATIAL_FIELDNAME}. */
+  private static final String SOLR_SPATIAL_FIELDNAME = "tm_geometry_geodetic";
+
+  /** The planar field type that was used before, its presence means that the schema is outdated. */
+  private static final String SOLR_OUTDATED_SPATIAL_FIELDNAME = "tm_geometry_rpt";
+
+  /** Bounds of the coordinates that Solr accepts for {@link #SOLR_SPATIAL_FIELDNAME}. */
+  private static final Envelope WGS84_BOUNDS = new Envelope(-180, 180, -90, 90);
+
+  /** Index tasks can run at the same time, only one of them must create the schema. */
+  private static final Object SCHEMA_LOCK = new Object();
 
   private final SolrClient solrClient;
 
-  /** the Solr search field definition requests for Tailormap. */
-  private final Map<String, SchemaRequest.AddField> solrSearchFields = Map.of(
-      SEARCH_LAYER,
-          new SchemaRequest.AddField(Map.of(
-              "name", SEARCH_LAYER,
-              "type", "string",
-              "indexed", true,
-              "stored", true,
-              "multiValued", false,
-              "required", true,
-              "uninvertible", false)),
-      INDEX_GEOM_FIELD,
-          new SchemaRequest.AddField(
-              Map.of("name", INDEX_GEOM_FIELD, "type", SOLR_SPATIAL_FIELDNAME, "stored", true)),
-      INDEX_SEARCH_FIELD,
-          new SchemaRequest.AddField(Map.of(
-              "name", INDEX_SEARCH_FIELD,
-              "type", "text_general",
-              "indexed", true,
-              "stored", true,
-              "multiValued", true,
-              "required", true,
-              "uninvertible", false)),
-      INDEX_DISPLAY_FIELD,
-          new SchemaRequest.AddField(Map.of(
-              "name", INDEX_DISPLAY_FIELD,
-              "type", "text_general",
-              "indexed", false,
-              "stored", true,
-              "multiValued", true,
-              "required", true,
-              "uninvertible", false)));
+  /** The Solr search field definitions for Tailormap. */
+  private static final List<Map<String, Object>> SOLR_SEARCH_FIELDS = List.of(
+      Map.of(
+          "name", SEARCH_LAYER,
+          "type", "string",
+          "indexed", true,
+          "stored", true,
+          "multiValued", false,
+          "required", true,
+          "uninvertible", false),
+      Map.of("name", INDEX_GEOM_FIELD, "type", SOLR_SPATIAL_FIELDNAME, "indexed", true, "stored", false),
+      storedOnlyStringField(INDEX_SOURCE_GEOM_FIELD),
+      storedOnlyStringField(INDEX_FID_FIELD),
+      Map.of(
+          "name", INDEX_SEARCH_FIELD,
+          "type", "text_general",
+          "indexed", true,
+          "stored", true,
+          "multiValued", true,
+          "required", true,
+          "uninvertible", false),
+      Map.of(
+          "name", INDEX_DISPLAY_FIELD,
+          "type", "text_general",
+          "indexed", false,
+          "stored", true,
+          "multiValued", true,
+          "required", true,
+          "uninvertible", false));
 
   private int solrQueryTimeout = 7000;
   private int solrBatchSize = 1000;
@@ -195,7 +205,7 @@ public class SolrHelper implements AutoCloseable, Constants {
    * @param taskUuid the task UUID, when {@code null} we will attempt to use the UUID from the
    *     {@code searchIndex#getSchedule()}
    * @throws IOException if an I/O error occurs
-   * @throws SolrServerException if a Solr error occurs
+   * @throws SolrServerException if a Solr error occurs or when the Solr schema is outdated
    * @return the possibly updated {@code searchIndex} object
    */
   @SuppressWarnings("FromTemporalAccessor")
@@ -301,6 +311,7 @@ public class SolrHelper implements AutoCloseable, Constants {
     UpdateResponse updateResponse;
     int indexCounter = 0;
     int indexSkippedCounter = 0;
+    int withoutWgs84GeometryCounter = 0;
 
     // collect features to index
     SimpleFeatureSource fs = featureSourceFactoryHelper.openGeoToolsFeatureSource(tmFeatureType);
@@ -332,6 +343,7 @@ public class SolrHelper implements AutoCloseable, Constants {
       try (SimpleFeatureIterator iterator = simpleFeatureCollection.features()) {
         searchIndex.setSourceCrs(
             GeoToolsHelper.crsToString(fs.getSchema().getCoordinateReferenceSystem()));
+        final MathTransform toWgs84 = getTransformationToWgs84(searchIndex);
         while (iterator.hasNext()) {
           indexCounter++;
           SimpleFeature feature = iterator.next();
@@ -346,7 +358,7 @@ public class SolrHelper implements AutoCloseable, Constants {
                   && propertyName.equals(tmFeatureType.getDefaultGeometryAttribute())) {
                 // We could use GeoJSON, but WKT is more compact and that would also incur a
                 // change to the API
-                doc.setGeometry(GeometryProcessor.processGeometry(value, true, true, null));
+                doc.setSourceGeometry(GeometryProcessor.processGeometry(value, true, true, null));
               } else {
                 if (searchFields.contains(propertyName)) {
                   searchValues.add(value.toString());
@@ -364,7 +376,8 @@ public class SolrHelper implements AutoCloseable, Constants {
                 feature.getID(),
                 tmFeatureType.getName());
             indexSkippedCounter++;
-          } else if (doc.getGeometry() == null || doc.getGeometry().matches("^[A-Z]+\\s*EMPTY\\s*$")) {
+          } else if (doc.getSourceGeometry() == null
+              || doc.getSourceGeometry().matches("^[A-Z]+\\s*EMPTY\\s*$")) {
             logger.trace(
                 "No or empty geometry found for feature: {} in feature type: {}, skipped for indexing",
                 feature.getID(),
@@ -373,16 +386,24 @@ public class SolrHelper implements AutoCloseable, Constants {
           } else {
             doc.setSearchFields(searchValues.toArray(new String[0]));
             doc.setDisplayFields(displayValues.toArray(new String[0]));
+            doc.setGeometry(toWgs84Wkt(doc.getSourceGeometry(), toWgs84));
+            if (doc.getGeometry() == null) {
+              logger.trace("No valid WGS 84 geometry for feature: {}", feature.getID());
+              withoutWgs84GeometryCounter++;
+            }
             docsBatch.add(doc);
           }
 
           if (indexCounter % solrBatchSize == 0) {
-            updateResponse = solrClient.addBeans(docsBatch, solrQueryTimeout);
-            logger.info(
-                "Added {} documents of {} to index, result status: {}",
-                indexCounter - indexSkippedCounter,
-                total,
-                updateResponse.getStatus());
+            // Solr rejects an update without documents, when all features of the batch are skipped
+            if (!docsBatch.isEmpty()) {
+              updateResponse = solrClient.addBeans(docsBatch, solrQueryTimeout);
+              logger.info(
+                  "Added {} documents of {} to index, result status: {}",
+                  indexCounter - indexSkippedCounter,
+                  total,
+                  updateResponse.getStatus());
+            }
             progressListener.accept(
                 taskProgressEvent.total(total).progress((indexCounter - indexSkippedCounter)));
             docsBatch.clear();
@@ -417,6 +438,12 @@ public class SolrHelper implements AutoCloseable, Constants {
       logger.warn(
           "{} features were skipped because no search or display values were found.", indexSkippedCounter);
     }
+    if (withoutWgs84GeometryCounter > 0) {
+      logger.warn(
+          "{} features of index {} have no valid WGS 84 geometry and can only be found by text, not by distance.",
+          withoutWgs84GeometryCounter,
+          searchIndex.getName());
+    }
 
     return searchIndexRepository.save(searchIndex
         .setLastIndexed(finishedAtOffset)
@@ -427,6 +454,70 @@ public class SolrHelper implements AutoCloseable, Constants {
                 .add(BigDecimal.valueOf(processTime.getNano(), 9))
                 .doubleValue())
             .errorMessage(null)));
+  }
+
+  /** @return the transformation, or {@code null} when the source CRS is unknown or can't be transformed */
+  @Nullable private static MathTransform getTransformationToWgs84(SearchIndex searchIndex) {
+    if (searchIndex.getSourceCrs() == null) {
+      return null;
+    }
+    try {
+      return TransformationUtil.getTransformationToWgs84(searchIndex.getSourceCrs());
+    } catch (FactoryException e) {
+      logger.error(
+          "Could not create transformation from {} to WGS 84 for index {}",
+          searchIndex.getSourceCrs(),
+          searchIndex.getName(),
+          e);
+      return null;
+    }
+  }
+
+  /**
+   * Transform a geometry to WGS 84. Solr rejects a complete batch of documents when one has coordinates out of
+   * bounds.
+   *
+   * @return WKT, or {@code null} when the geometry can't be transformed or is out of bounds
+   */
+  @Nullable static String toWgs84Wkt(@NonNull String sourceWkt, @Nullable MathTransform toWgs84) {
+    final Geometry sourceGeometry = GeometryProcessor.wktToGeometry(sourceWkt);
+    if (toWgs84 == null || sourceGeometry == null) {
+      return null;
+    }
+    try {
+      final Geometry geometry = JTS.transform(sourceGeometry, toWgs84);
+      // Check each coordinate, because an envelope ignores NaN
+      return Arrays.stream(geometry.getCoordinates()).allMatch(WGS84_BOUNDS::contains)
+          ? GeometryProcessor.geometryToWKT(geometry)
+          : null;
+    } catch (TransformException e) {
+      logger.trace("Could not transform geometry to WGS 84", e);
+      return null;
+    }
+  }
+
+  /**
+   * Transform a search point to WGS 84.
+   *
+   * @param point the point in the application CRS, in (x y) format
+   * @throws SolrException when the point is not valid or can't be transformed
+   */
+  private static String toWgs84Point(String point, String applicationCrs) throws SolrException {
+    final String[] xy = StringUtils.split(point);
+    if (xy.length == 2) {
+      try {
+        final Coordinate coordinate = JTS.transform(
+            new Coordinate(Double.parseDouble(xy[0]), Double.parseDouble(xy[1])),
+            null,
+            TransformationUtil.getTransformationToWgs84(applicationCrs));
+        if (WGS84_BOUNDS.contains(coordinate)) {
+          return coordinate.x + " " + coordinate.y;
+        }
+      } catch (NumberFormatException | FactoryException | TransformException e) {
+        throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Invalid search point", e);
+      }
+    }
+    throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Invalid search point");
   }
 
   /**
@@ -456,10 +547,11 @@ public class SolrHelper implements AutoCloseable, Constants {
    *
    * @param searchIndex the search index
    * @param solrQuery the query, when {@code null} or empty, the query is set to {@code *} (match all)
-   * @param solrPoint the point to search around, in (x y) format
-   * @param solrDistance the distance to search around the point in Solr distance units (kilometers)
+   * @param solrPoint the point to search around in the application CRS, in (x y) format
+   * @param solrDistance the distance to search around the point in kilometers
    * @param start the start index, starting at 0
    * @param numResultsToReturn the number of results to return
+   * @param applicationCrs the CRS of the search point and of the geometries in the response
    * @return the documents
    * @throws IOException if an I/O error occurs
    * @throws SolrServerException if a Solr error occurs
@@ -482,15 +574,13 @@ public class SolrHelper implements AutoCloseable, Constants {
     logger.info("Query index for '{}' in {} (id {})", solrQuery, searchIndex.getName(), searchIndex.getId());
 
     MathTransform toApplication = null;
-    MathTransform toSource = null;
 
     if (searchIndex.getSourceCrs() != null && applicationCrs != null) {
       try {
         toApplication = TransformationUtil.getTransformation(searchIndex.getSourceCrs(), applicationCrs);
-        toSource = TransformationUtil.getTransformation(applicationCrs, searchIndex.getSourceCrs());
       } catch (FactoryException e) {
         logger.error(
-            "Could not create transformations between search index CRS {} and application CRS {}",
+            "Could not create transformation between search index CRS {} and application CRS {}",
             searchIndex.getSourceCrs(),
             applicationCrs,
             e);
@@ -507,7 +597,7 @@ public class SolrHelper implements AutoCloseable, Constants {
         .setShowDebugInfo(logger.isDebugEnabled())
         .setTimeAllowed(solrQueryTimeout)
         .setIncludeScore(true)
-        .setFields(SEARCH_ID_FIELD, INDEX_DISPLAY_FIELD, INDEX_GEOM_FIELD)
+        .setFields(INDEX_FID_FIELD, INDEX_DISPLAY_FIELD, INDEX_SOURCE_GEOM_FIELD)
         .addFilterQuery(SEARCH_LAYER + ":" + searchIndex.getId())
         .setSort("score", SolrQuery.ORDER.desc)
         .addSort(SEARCH_ID_FIELD, SolrQuery.ORDER.asc)
@@ -523,18 +613,7 @@ public class SolrHelper implements AutoCloseable, Constants {
         query.addFilterQuery("{!geofilt sfield=" + INDEX_GEOM_FIELD + "}");
       }
 
-      String transformedSolrPoint = solrPoint;
-
-      if (toSource != null) {
-        Geometry pointGeometry = GeometryProcessor.wktToGeometry("POINT (" + solrPoint + ")");
-        if (pointGeometry != null) {
-          Geometry transformedPoint = GeometryProcessor.transformGeometry(pointGeometry, toSource);
-          transformedSolrPoint =
-              transformedPoint.getCoordinate().x + " " + transformedPoint.getCoordinate().y;
-        }
-      }
-
-      query.add("pt", transformedSolrPoint);
+      query.add("pt", toWgs84Point(solrPoint, applicationCrs));
       query.add("d", solrDistance.toString());
     }
     query.set("q.op", "AND");
@@ -553,7 +632,7 @@ public class SolrHelper implements AutoCloseable, Constants {
       List<String> displayValues = solrDocument.getFieldValues(INDEX_DISPLAY_FIELD).stream()
           .map(Object::toString)
           .toList();
-      Object geom = solrDocument.getFieldValue(INDEX_GEOM_FIELD);
+      Object geom = solrDocument.getFieldValue(INDEX_SOURCE_GEOM_FIELD);
       if (geom != null) {
         String geometry = geom.toString();
 
@@ -566,7 +645,7 @@ public class SolrHelper implements AutoCloseable, Constants {
         }
 
         searchResponse.addDocumentsItem(new SearchDocument()
-            .fid(solrDocument.getFieldValue(SEARCH_ID_FIELD).toString())
+            .fid(solrDocument.getFieldValue(INDEX_FID_FIELD).toString())
             .geometry(geometry)
             .displayValues(displayValues));
       }
@@ -585,101 +664,69 @@ public class SolrHelper implements AutoCloseable, Constants {
     if (null != this.solrClient) this.solrClient.close();
   }
 
-  private boolean checkSchemaIfFieldExists(String fieldName) {
-    SchemaRequest.Field fieldCheck = new SchemaRequest.Field(fieldName);
-    try {
-      SchemaResponse.FieldResponse isField = fieldCheck.process(solrClient);
-      logger.debug("Field {} exists", isField.getField());
-      return true;
-    } catch (SolrServerException | RemoteSolrException e) {
-      logger.debug("Field {} does not exist or could not be retrieved. Assuming it does not exist.", fieldName);
-    } catch (IOException e) {
-      logger.error("Tried getting field: {}, but failed.", fieldName, e);
-    }
-    return false;
+  /**
+   * A string field to return in search results. This has no docValues, because these are limited to 32766 bytes and a
+   * geometry can be larger.
+   */
+  private static Map<String, Object> storedOnlyStringField(String name) {
+    return Map.of("name", name, "type", "string", "indexed", false, "stored", true, "docValues", false);
   }
 
-  /**
-   * @param fieldName the name of the field to create
-   * @throws SolrServerException if a Solr error occurs
-   * @throws IOException if an I/O error occurs
-   */
-  private void createSchemaFieldIfNotExists(String fieldName) throws SolrServerException, IOException {
-    if (!checkSchemaIfFieldExists(fieldName)) {
-      logger.info("Creating Solr field {}.", fieldName);
-      SchemaRequest.AddField schemaRequest = solrSearchFields.get(fieldName);
-      SolrResponse response = schemaRequest.process(solrClient);
-      logger.debug("Field type {} created", response);
-      solrClient.commit();
+  /** Check for something in the schema, Solr responds with a 404 when it does not exist. */
+  private boolean existsInSchema(SolrRequest<?> schemaRequest) throws SolrServerException, IOException {
+    try {
+      schemaRequest.process(solrClient);
+      return true;
+    } catch (RemoteSolrException e) {
+      if (e.code() == SolrException.ErrorCode.NOT_FOUND.code) {
+        return false;
+      }
+      throw e;
     }
   }
 
   /** Programmatically create the schema if it does not exist. */
-  private void createSchemaIfNotExists() {
-    solrSearchFields.forEach((key, value) -> {
-      try {
-        if (key.equals(INDEX_GEOM_FIELD)) {
-          createGeometryFieldTypeIfNotExists();
-        }
-        createSchemaFieldIfNotExists(key);
-      } catch (SolrServerException | IOException e) {
-        logger.error(
-            "Error creating schema field: {} indexing may fail. Details: {}",
-            key,
-            e.getLocalizedMessage(),
-            e);
+  private void createSchemaIfNotExists() throws SolrServerException, IOException {
+    synchronized (SCHEMA_LOCK) {
+      if (existsInSchema(new SchemaRequest.FieldType(SOLR_OUTDATED_SPATIAL_FIELDNAME))) {
+        throw new SolrServerException(
+            "The Solr schema is outdated, delete the Solr data and rebuild the search indexes");
       }
-    });
+      if (!existsInSchema(new SchemaRequest.FieldType(SOLR_SPATIAL_FIELDNAME))) {
+        createGeometryFieldType();
+      }
+      for (Map<String, Object> field : SOLR_SEARCH_FIELDS) {
+        final String fieldName = field.get("name").toString();
+        if (!existsInSchema(new SchemaRequest.Field(fieldName))) {
+          logger.info("Creating Solr field {}.", fieldName);
+          new SchemaRequest.AddField(field).process(solrClient);
+        }
+      }
+    }
   }
 
-  private void createGeometryFieldTypeIfNotExists() throws SolrServerException, IOException {
-    SchemaRequest.FieldType fieldTypeCheck = new SchemaRequest.FieldType(SOLR_SPATIAL_FIELDNAME);
-    try {
-      SchemaResponse.FieldTypeResponse isFieldType = fieldTypeCheck.process(solrClient);
-      logger.debug("Field type {} exists", isFieldType.getFieldType());
-      return;
-    } catch (SolrServerException | RemoteSolrException e) {
-      logger.debug(
-          "Field type {} does not exist or could not be retrieved. Assuming it does not exist.",
-          SOLR_SPATIAL_FIELDNAME);
-    } catch (IOException e) {
-      logger.error("Tried getting field type: {}, but failed.", SOLR_SPATIAL_FIELDNAME, e);
-    }
-
+  private void createGeometryFieldType() throws SolrServerException, IOException {
     logger.info(
         "Creating Solr field type for {} with validation rule {}",
         SOLR_SPATIAL_FIELDNAME,
         solrGeometryValidationRule);
-    FieldTypeDefinition spatialFieldTypeDef = new FieldTypeDefinition();
-    Map<String, Object> spatialFieldAttributes = new HashMap<>(Map.of(
-        "name", SOLR_SPATIAL_FIELDNAME,
-        "class", "solr.SpatialRecursivePrefixTreeFieldType",
-        "spatialContextFactory", "JTS",
-        "geo", false,
-        "distanceUnits", "kilometers",
-        "distCalculator", "cartesian",
-        "format", "WKT",
-        "autoIndex", true,
-        "distErrPct", "0.025",
-        "maxDistErr", "0.001"));
-    spatialFieldAttributes.putAll(Map.of(
-        "prefixTree",
-        "packedQuad",
+    final FieldTypeDefinition spatialFieldTypeDef = new FieldTypeDefinition();
+    // Don't use solr.RptWithGeometrySpatialField for exact results: spatial4j 0.8 can't read polygons with the JTS
+    // version in our Solr image
+    spatialFieldTypeDef.setAttributes(Map.ofEntries(
+        Map.entry("name", SOLR_SPATIAL_FIELDNAME),
+        Map.entry("class", "solr.SpatialRecursivePrefixTreeFieldType"),
+        Map.entry("spatialContextFactory", "JTS"),
+        Map.entry("geo", true),
+        Map.entry("distanceUnits", "kilometers"),
+        Map.entry("format", "WKT"),
+        Map.entry("autoIndex", true),
+        Map.entry("distErrPct", "0.025"),
+        Map.entry("maxDistErr", "0.001"),
+        Map.entry("prefixTree", "packedQuad"),
         // see
         // https://locationtech.github.io/spatial4j/apidocs/org/locationtech/spatial4j/context/jts/ValidationRule.html
-        "validationRule",
-        this.solrGeometryValidationRule,
-        // NOTE THE ODDITY in coordinate order of "worldBounds",
-        // "ENVELOPE(minX, maxX, maxY, minY)"
-        "worldBounds",
-        // webmercator / EPSG:3857 projected bounds
-        "ENVELOPE(-20037508.34, 20037508.34, 20048966.1, -20048966.1)"
-        // Amersfoort/RD new / EPSG:28992 projected bounds
-        // "ENVELOPE(482.06, 284182.97, 637049.52, 306602.42)"
-        ));
-    spatialFieldTypeDef.setAttributes(spatialFieldAttributes);
-    SchemaRequest.AddFieldType spatialFieldType = new SchemaRequest.AddFieldType(spatialFieldTypeDef);
-    spatialFieldType.process(solrClient);
-    solrClient.commit();
+        Map.entry("validationRule", solrGeometryValidationRule)));
+    new SchemaRequest.AddFieldType(spatialFieldTypeDef).process(solrClient);
   }
 }
