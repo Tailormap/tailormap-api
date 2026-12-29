@@ -60,6 +60,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#findByKey(java.lang.String)" tabindex="0">findByKey(String)</a></li>
 <li><a href="#get(java.lang.String)" tabindex="0">get(String)</a></li>
 <li><a href="#get(java.lang.String,java.lang.String)" tabindex="0">get(String, String)</a></li>
+<li><a href="#getSelectedCrsCodes()" tabindex="0">getSelectedCrsCodes()</a></li>
+<li><a href="#isSelectedCrs(java.lang.String)" tabindex="0">isSelectedCrs(String)</a></li>
 <li><a href="#getAvailableForViewer(java.lang.String)" tabindex="0">getAvailableForViewer(String)</a></li>
 <li><a href="#findJsonValueByKey(java.lang.String)" tabindex="0">findJsonValueByKey(String)</a></li>
 <li><a href="#deleteConfigurationByKey(java.lang.String)" tabindex="0">deleteConfigurationByKey(String)</a></li>
@@ -117,6 +119,16 @@ extends org.springframework.data.jpa.repository.JpaRepository&lt;<a href="../per
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="../persistence/Configuration.html" title="class in org.tailormap.api.persistence">Configuration</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getAvailableForViewer(java.lang.String)" class="member-name-link">getAvailableForViewer</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#getSelectedCrsCodes()" class="member-name-link">getSelectedCrsCodes</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Get the codes of the selected coordinate reference systems, the first one is the default.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#isSelectedCrs(java.lang.String)" class="member-name-link">isSelectedCrs</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crs)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Check whether a CRS is one of the selected coordinate reference systems.</div>
+</div>
 </div>
 </div>
 </div>
@@ -174,6 +186,31 @@ extends org.springframework.data.jpa.repository.JpaRepository&lt;<a href="../per
 <div class="member-signature"><span class="annotations">@PreAuthorize("permitAll()")
 </span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">get</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;defaultValue)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getSelectedCrsCodes()">
+<h3>getSelectedCrsCodes</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations">@PreAuthorize("permitAll()")
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">getSelectedCrsCodes</span>()</div>
+<div class="block">Get the codes of the selected coordinate reference systems, the first one is the default. These are checked
+against the CRS catalogue when saved, so a selected CRS is always valid.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isSelectedCrs(java.lang.String)">
+<h3>isSelectedCrs</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations">@PreAuthorize("permitAll()")
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isSelectedCrs</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;crs)</span></div>
+<div class="block">Check whether a CRS is one of the selected coordinate reference systems.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>crs</code> - the CRS code, must be written exactly as in the selection, e.g. <code>EPSG:28992</code></dd>
+</dl>
 </div>
 </section>
 </li>

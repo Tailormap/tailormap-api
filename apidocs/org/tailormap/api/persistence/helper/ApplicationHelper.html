@@ -124,7 +124,9 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getServiceApplication(java.lang.String,java.lang.String,org.tailormap.api.persistence.GeoService)" class="member-name-link">getServiceApplication</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;baseAppName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;projection,
  <a href="../GeoService.html" title="class in org.tailormap.api.persistence">GeoService</a>&nbsp;service)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Get an application to preview a service, based on a base application if there is one.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setCrsAndBounds(org.tailormap.api.persistence.Application,org.tailormap.api.viewer.model.MapResponse)" class="member-name-link">setCrsAndBounds</a><wbr>(<a href="../Application.html" title="class in org.tailormap.api.persistence">Application</a>&nbsp;a,
  <a href="../../viewer/model/MapResponse.html" title="class in org.tailormap.api.viewer.model">MapResponse</a>&nbsp;mapResponse)</code></div>
@@ -180,6 +182,15 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../Application.html" title="class in org.tailormap.api.persistence">Application</a></span>&nbsp;<span class="element-name">getServiceApplication</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;baseAppName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;projection,
  <a href="../GeoService.html" title="class in org.tailormap.api.persistence">GeoService</a>&nbsp;service)</span></div>
+<div class="block">Get an application to preview a service, based on a base application if there is one.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>baseAppName</code> - the name of the base application, or null to use the one of the service or the default</dd>
+<dd><code>projection</code> - one of the selected CRSes, or null to use the CRS of the base application or, when there is no
+    base application, the first selected CRS the service supports. Layers that don't support the CRS are not
+    removed.</dd>
+<dd><code>service</code> - the service to preview</dd>
+</dl>
 </div>
 </section>
 </li>

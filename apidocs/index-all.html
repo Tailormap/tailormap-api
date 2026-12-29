@@ -495,7 +495,7 @@ RepositoryConstraintViolationException gets converted to JSON.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/controller/AppRestControllerAdvice.html" class="type-name-link" title="class in org.tailormap.api.controller">AppRestControllerAdvice</a> - Class in <a href="org/tailormap/api/controller/package-summary.html">org.tailormap.api.controller</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="org/tailormap/api/controller/AppRestControllerAdvice.html#%3Cinit%3E(org.tailormap.api.repository.ApplicationRepository,org.tailormap.api.repository.GeoServiceRepository,org.tailormap.api.persistence.helper.ApplicationHelper,org.tailormap.api.security.AuthorisationService)" class="member-name-link">AppRestControllerAdvice(ApplicationRepository, GeoServiceRepository, ApplicationHelper, AuthorisationService)</a> - Constructor for class org.tailormap.api.controller.<a href="org/tailormap/api/controller/AppRestControllerAdvice.html" title="class in org.tailormap.api.controller">AppRestControllerAdvice</a></dt>
+<dt><a href="org/tailormap/api/controller/AppRestControllerAdvice.html#%3Cinit%3E(org.tailormap.api.repository.ApplicationRepository,org.tailormap.api.repository.GeoServiceRepository,org.tailormap.api.repository.ConfigurationRepository,org.tailormap.api.persistence.helper.ApplicationHelper,org.tailormap.api.security.AuthorisationService)" class="member-name-link">AppRestControllerAdvice(ApplicationRepository, GeoServiceRepository, ConfigurationRepository, ApplicationHelper, AuthorisationService)</a> - Constructor for class org.tailormap.api.controller.<a href="org/tailormap/api/controller/AppRestControllerAdvice.html" title="class in org.tailormap.api.controller">AppRestControllerAdvice</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/json/AppSettings.html" class="type-name-link" title="class in org.tailormap.api.persistence.json">AppSettings</a> - Class in <a href="org/tailormap/api/persistence/json/package-summary.html">org.tailormap.api.persistence.json</a></dt>
 <dd>
@@ -5334,6 +5334,10 @@ any application, layer or user.</div>
 <dd>
 <div class="block">Get selectable</div>
 </dd>
+<dt><a href="org/tailormap/api/repository/ConfigurationRepository.html#getSelectedCrsCodes()" class="member-name-link">getSelectedCrsCodes()</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/ConfigurationRepository.html" title="interface in org.tailormap.api.repository">ConfigurationRepository</a></dt>
+<dd>
+<div class="block">Get the codes of the selected coordinate reference systems, the first one is the default.</div>
+</dd>
 <dt><a href="org/tailormap/api/persistence/json/AppLayerSettings.html#getSelectedStyles()" class="member-name-link">getSelectedStyles()</a> - Method in class org.tailormap.api.persistence.json.<a href="org/tailormap/api/persistence/json/AppLayerSettings.html" title="class in org.tailormap.api.persistence.json">AppLayerSettings</a></dt>
 <dd>
 <div class="block">Selected (configured) WMS styles to be available for this layer, these override selected styles in the WMSLayerSettings.</div>
@@ -5347,7 +5351,9 @@ any application, layer or user.</div>
 <div class="block">Get serverType</div>
 </dd>
 <dt><a href="org/tailormap/api/persistence/helper/ApplicationHelper.html#getServiceApplication(java.lang.String,java.lang.String,org.tailormap.api.persistence.GeoService)" class="member-name-link">getServiceApplication(String, String, GeoService)</a> - Method in class org.tailormap.api.persistence.helper.<a href="org/tailormap/api/persistence/helper/ApplicationHelper.html" title="class in org.tailormap.api.persistence.helper">ApplicationHelper</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">Get an application to preview a service, based on a base application if there is one.</div>
+</dd>
 <dt><a href="org/tailormap/api/persistence/GeoService.html#getServiceCapabilities()" class="member-name-link">getServiceCapabilities()</a> - Method in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/GeoService.html" title="class in org.tailormap.api.persistence">GeoService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/tailormap/api/persistence/TMFeatureSource.html#getServiceCapabilities()" class="member-name-link">getServiceCapabilities()</a> - Method in class org.tailormap.api.persistence.<a href="org/tailormap/api/persistence/TMFeatureSource.html" title="class in org.tailormap.api.persistence">TMFeatureSource</a></dt>
@@ -6998,6 +7004,10 @@ work).</div>
 <dd>
 <div class="block">Check whether two CRS codes are for the same CRS, ignoring differences in how the code is written and in axis
 order.</div>
+</dd>
+<dt><a href="org/tailormap/api/repository/ConfigurationRepository.html#isSelectedCrs(java.lang.String)" class="member-name-link">isSelectedCrs(String)</a> - Method in interface org.tailormap.api.repository.<a href="org/tailormap/api/repository/ConfigurationRepository.html" title="interface in org.tailormap.api.repository">ConfigurationRepository</a></dt>
+<dd>
+<div class="block">Check whether a CRS is one of the selected coordinate reference systems.</div>
 </dd>
 <dt><a href="org/tailormap/api/solr/SolrService.html#isSolrServiceAvailable()" class="member-name-link">isSolrServiceAvailable()</a> - Method in class org.tailormap.api.solr.<a href="org/tailormap/api/solr/SolrService.html" title="class in org.tailormap.api.solr">SolrService</a></dt>
 <dd>&nbsp;</dd>
