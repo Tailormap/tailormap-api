@@ -109,6 +109,14 @@ public class TransformationUtil {
   }
 
   /**
+   * Get a transformation to WGS 84, longitude first. This is lenient: when no datum shift is known for the CRS it is
+   * ignored, so locations may be off by tens to hundreds of meters.
+   */
+  @NonNull public static MathTransform getTransformationToWgs84(@NonNull String sourceCrs) throws FactoryException {
+    return CRS.findMathTransform(decodeLongitudeFirst(sourceCrs), decodeLongitudeFirst("EPSG:4326"), true);
+  }
+
+  /**
    * Determine whether we need to transform geometries to the application CRS. Note that this uses the "default
    * geometry" attribute of the feature source, in cases where a feature source has multiple geometry attributes (with
    * possibly different CRSs) or heterogeneous CRSs across a single geometry attribute this may not be accurate.

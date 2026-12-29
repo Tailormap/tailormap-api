@@ -14,7 +14,12 @@ public interface Constants {
   String SEARCH_LAYER = "searchLayer";
   String INDEX_SEARCH_FIELD = "searchFields";
   String INDEX_DISPLAY_FIELD = "displayFields";
+  /** WGS 84 geometry, only for spatial filters. */
   String INDEX_GEOM_FIELD = "geometry";
+  /** Geometry in the CRS of the feature type, only to return in search results. */
+  String INDEX_SOURCE_GEOM_FIELD = "sourceGeometry";
+  /** Feature id, the document id also has the id of the search index. */
+  String INDEX_FID_FIELD = "fid";
 
   String UUID_REGEX = "(?i)^[\\da-f]{8}-[\\da-f]{4}-[\\da-f]{4}-[\\da-f]{4}-[\\da-f]{12}$";
 }
