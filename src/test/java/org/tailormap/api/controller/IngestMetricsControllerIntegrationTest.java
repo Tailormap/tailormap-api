@@ -19,6 +19,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junitpioneer.jupiter.displaynamegenerator.ReplaceCamelCaseAndUnderscoreAndNumber;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -28,6 +29,8 @@ import org.tailormap.api.annotation.PostgresIntegrationTest;
 import org.tailormap.api.persistence.Group;
 
 @AutoConfigureMockMvc
+// The counters are registered with the static Micrometer Metrics methods, which use the global registry
+@AutoConfigureMetrics(useGlobalRegistry = true)
 @PostgresIntegrationTest
 @TestPropertySource(locations = {"classpath:application-postgresql-overrides.properties"})
 @DisplayNameGeneration(ReplaceCamelCaseAndUnderscoreAndNumber.class)

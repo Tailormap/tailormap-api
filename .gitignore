@@ -21,3 +21,5 @@ tailormap.log
 /*.qgs
 
 /.claude/scratchpad/
+
+/HTM-*.md
