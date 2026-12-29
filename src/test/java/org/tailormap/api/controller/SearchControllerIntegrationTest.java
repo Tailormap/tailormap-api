@@ -214,6 +214,28 @@ class SearchControllerIntegrationTest implements Constants, TestUrls {
   }
 
   /**
+   * Test that the search distance is in kilometers. Parcel "MSN02 B 8359" at (130515.168 459858.938) is 63.47 m from
+   * the search point, which is the location of parcel "MSN02 B 8355".
+   *
+   * @param distance search distance in kilometers
+   * @param expectedStatus 200 when the parcel is within the distance, 204 when nothing is found
+   * @throws Exception when an error occurs
+   */
+  @ParameterizedTest(name = "parcel at 63.47 m, search distance {0} km -> status {1}")
+  @CsvSource({"0.06, 204", "0.07, 200"})
+  void should_use_search_distance_in_kilometers(String distance, int expectedStatus) throws Exception {
+    final String url = apiBasePath + layerKadastraalPerceel + "/search";
+
+    mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(url))
+            .param("q", "(MSN02 B 8359)")
+            .param("start", "0")
+            .param("pt", "130549.288 459805.414")
+            .param("d", distance))
+        .andExpect(status().is(expectedStatus));
+  }
+
+  /**
    * Test search for Kadastraal Perceel with aanduiding "CTR00 A 655".
    *
    * @param qTerm search term
