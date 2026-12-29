@@ -1561,14 +1561,14 @@ paths:
           type: integer
           minimum: 0
           default: 0
-      - description: '(Solr) distance search term (kilometers)'
+      - description: '(Solr) distance to the search point in kilometers, on the ground for any CRS. Only used together with `pt`.'
         in: query
         name: d
-        required: true
+        required: false
         schema:
           type: number
           format: double
-      - description: '(Solr) search point term'
+      - description: '(Solr) search point in the CRS of the application, as `x y`. Only used together with `d`.'
         in: query
         name: pt
         required: false
