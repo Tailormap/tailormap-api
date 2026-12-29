@@ -2652,6 +2652,28 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
               searchIndexRepository.save(osm_no_pk);
             });
 
+        // In EPSG:3857, used in applications with another CRS
+        final String osmPolygonLayerId = "lyr:snapshot-geoserver:postgis:osm_polygon";
+        final Application europeApp = applicationRepository.findByName("europe");
+        TMFeatureType osmPolygonFT = geoService.findFeatureTypeForLayer(
+            geoService.findLayer("postgis:osm_polygon"), featureSourceRepository);
+        if (osmPolygonFT != null) {
+          SearchIndex osmPolygonIndex = searchIndexRepository.save(new SearchIndex()
+              .setName("osm_polygon")
+              .setFeatureTypeId(osmPolygonFT.getId())
+              .setSearchFieldsUsed(List.of("name"))
+              .setSearchDisplayFieldsUsed(List.of("name")));
+          osmPolygonIndex = searchIndexRepository.save(solrHelper.addFeatureTypeIndex(
+              osmPolygonIndex, osmPolygonFT, featureSourceFactoryHelper, searchIndexRepository));
+          for (Application app : List.of(defaultApp, europeApp)) {
+            app.getSettings()
+                .getLayerSettings()
+                .get(osmPolygonLayerId)
+                .setSearchIndexId(osmPolygonIndex.getId());
+          }
+          applicationRepository.save(europeApp);
+        }
+
         AppTreeLayerNode begroeidTerreindeelLayerNode = defaultApp
             .getAllAppTreeLayerNode()
             .filter(node -> node.getId().equals("lyr:snapshot-geoserver:postgis:begroeidterreindeel"))

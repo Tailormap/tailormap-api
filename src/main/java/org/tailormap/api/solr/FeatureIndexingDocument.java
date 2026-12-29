@@ -9,7 +9,12 @@ import org.apache.solr.client.solrj.beans.Field;
 import org.tailormap.api.util.Constants;
 
 public class FeatureIndexingDocument implements Constants {
-  @Field(value = ID)
+  /** Unique for each search index, because a feature type can have more than one. */
+  @Field(value = SEARCH_ID_FIELD)
+  @SuppressWarnings("unused")
+  private final String id;
+
+  @Field(value = INDEX_FID_FIELD)
   @SuppressWarnings("unused")
   private final String fid;
 
@@ -28,17 +33,31 @@ public class FeatureIndexingDocument implements Constants {
   @Field(value = INDEX_GEOM_FIELD)
   private String geometry;
 
+  @Field(value = INDEX_SOURCE_GEOM_FIELD)
+  private String sourceGeometry;
+
   public FeatureIndexingDocument(String fid, Long searchLayerId) {
+    this.id = searchLayerId + "/" + fid;
     this.fid = fid;
     this.searchLayer = searchLayerId;
   }
 
+  /** Set the WGS 84 geometry (WKT), longitude first. */
   public void setGeometry(String wktGeometry) {
     this.geometry = wktGeometry;
   }
 
   public String getGeometry() {
     return geometry;
+  }
+
+  /** Set the geometry (WKT) in the CRS of the feature type. */
+  public void setSourceGeometry(String wktGeometry) {
+    this.sourceGeometry = wktGeometry;
+  }
+
+  public String getSourceGeometry() {
+    return sourceGeometry;
   }
 
   public void setSearchFields(String[] searchFields) {

@@ -204,13 +204,80 @@ class SearchControllerIntegrationTest implements Constants, TestUrls {
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
         .andExpect(jsonPath("$.start").value(0))
-        .andExpect(jsonPath("$.total").value(2))
+        // 989 according to PostGIS, Solr finds slightly more because the index is approximate
+        .andExpect(jsonPath("$.total")
+            .value(both(greaterThanOrEqualTo(989)).and(lessThanOrEqualTo(1010))))
         .andExpect(jsonPath("$.documents").isArray())
-        .andExpect(jsonPath("$.documents.length()").value(2))
+        .andExpect(jsonPath("$.documents.length()").value(10))
         .andExpect(jsonPath("$.documents[0].fid").isString())
         .andExpect(jsonPath("$.documents[0].fid").value(startsWithIgnoringCase("wegdeel")))
         .andExpect(jsonPath("$.documents[0].displayValues").isArray())
         .andExpect(jsonPath("$.documents[0]." + INDEX_GEOM_FIELD).isString());
+  }
+
+  /**
+   * Test that the search distance is in kilometers. Parcel "MSN02 B 8359" at (130515.168 459858.938) is 63.47 m from
+   * the search point, which is the location of parcel "MSN02 B 8355".
+   *
+   * @param distance search distance in kilometers
+   * @param expectedStatus 200 when the parcel is within the distance, 204 when nothing is found
+   * @throws Exception when an error occurs
+   */
+  @ParameterizedTest(name = "parcel at 63.47 m, search distance {0} km -> status {1}")
+  @CsvSource({"0.06, 204", "0.07, 200"})
+  void should_use_search_distance_in_kilometers(String distance, int expectedStatus) throws Exception {
+    final String url = apiBasePath + layerKadastraalPerceel + "/search";
+
+    mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(url))
+            .param("q", "(MSN02 B 8359)")
+            .param("start", "0")
+            .param("pt", "130549.288 459805.414")
+            .param("d", distance))
+        .andExpect(status().is(expectedStatus));
+  }
+
+  /**
+   * Test the search distance for an index in EPSG:3857, in applications with another CRS. "Juliaplantsoen" is 172 m
+   * from the search point according to PostGIS (geography on a sphere), but 280 m in the stretched meters of
+   * EPSG:3857.
+   *
+   * @param layerUrl the layer in an application
+   * @param point the same search point, in the CRS of the application
+   * @param distance search distance in kilometers
+   * @param expectedStatus 200 when the feature is within the distance, 204 when nothing is found
+   * @throws Exception when an error occurs
+   */
+  @ParameterizedTest(name = "{0}, feature at 172 m, search distance {2} km -> status {3}")
+  @CsvSource({
+    layerOsmPolygonPostgis + ", 133960.861 458507.587, 0.16, 204",
+    layerOsmPolygonPostgis + ", 133960.861 458507.587, 0.18, 200",
+    layerOsmPolygonPostgisEuropeApp + ", 3674715.016 2823126.755, 0.16, 204",
+    layerOsmPolygonPostgisEuropeApp + ", 3674715.016 2823126.755, 0.18, 200"
+  })
+  void should_use_distance_on_the_ground_for_other_crs(
+      String layerUrl, String point, String distance, int expectedStatus) throws Exception {
+    final String url = apiBasePath + layerUrl + "/search";
+
+    mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(url))
+            .param("q", "Juliaplantsoen")
+            .param("start", "0")
+            .param("pt", point)
+            .param("d", distance))
+        .andExpect(status().is(expectedStatus));
+  }
+
+  @Test
+  void should_return_bad_request_for_invalid_search_point() throws Exception {
+    final String url = apiBasePath + layerKadastraalPerceel + "/search";
+
+    mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(url))
+            .param("q", "*")
+            .param("pt", "abc")
+            .param("d", "1"))
+        .andExpect(status().isBadRequest());
   }
 
   /**

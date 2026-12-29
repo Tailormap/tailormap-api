@@ -10,7 +10,7 @@ SPDX-License-Identifier: MIT
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <!-- when updating please check version overrides using the commands in the properties section -->
-        <version>4.1.4</version>
+        <version>4.2.1</version>
     </parent>
     <groupId>org.tailormap</groupId>
     <artifactId>tailormap-api</artifactId>
@@ -104,7 +104,7 @@ SPDX-License-Identifier: MIT
         <geotools.version>35.3</geotools.version>
         <jts.version>1.20.0</jts.version>
         <okhttp.version>5.5.1</okhttp.version>
-        <greenmail.version>2.1.18</greenmail.version>
+        <greenmail.version>2.1.19</greenmail.version>
         <spring.boot.version>${project.parent.version}</spring.boot.version>
         <solr.version>10.1.0</solr.version>
         <!--
@@ -130,12 +130,11 @@ SPDX-License-Identifier: MIT
         <jackson-bom.version>3.1.10</jackson-bom.version>
         <json-path.version>3.0.0</json-path.version>
         <junit-jupiter.version>6.1.3</junit-jupiter.version>
-        <!--        <micrometer.version>1.17.3</micrometer.version>-->
+        <micrometer.version>1.18.1</micrometer.version>
         <mockito.version>5.25.0</mockito.version>
         <mssql-jdbc.version>13.6.3.jre11</mssql-jdbc.version>
         <oracle-database.version>23.26.4.0.0</oracle-database.version>
         <postgresql.version>42.7.15</postgresql.version>
-        <sqlite-jdbc.version>3.54.1.0</sqlite-jdbc.version>
         <tomcat.version>11.0.30</tomcat.version>
         <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
         <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
@@ -150,7 +149,7 @@ SPDX-License-Identifier: MIT
         <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
         <!-- end version overrides -->
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
-        <pmd.version>7.30.0</pmd.version>
+        <pmd.version>7.31.0</pmd.version>
         <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <dependency-check-maven.version>13.1.0</dependency-check-maven.version>
@@ -769,7 +768,7 @@ SPDX-License-Identifier: MIT
                 <plugin>
                     <groupId>org.openapitools</groupId>
                     <artifactId>openapi-generator-maven-plugin</artifactId>
-                    <version>7.28.0</version>
+                    <version>7.29.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.hibernate.orm</groupId>
