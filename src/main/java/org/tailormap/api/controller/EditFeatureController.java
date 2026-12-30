@@ -70,7 +70,6 @@ import org.tailormap.api.persistence.json.AppLayerSettings;
 import org.tailormap.api.persistence.json.AppTreeLayerNode;
 import org.tailormap.api.persistence.json.CombinationList;
 import org.tailormap.api.persistence.json.GeoServiceLayer;
-import org.tailormap.api.util.Constants;
 import org.tailormap.api.util.EditUtil;
 import org.tailormap.api.viewer.model.AttachmentMetadata;
 import org.tailormap.api.viewer.model.Feature;
@@ -78,7 +77,7 @@ import org.tailormap.api.viewer.model.Feature;
 @AppRestController
 @Validated
 @RequestMapping(path = {"${tailormap-api.base-path}/{viewerKind}/{viewerName}/layer/{appLayerId}/edit/feature"})
-public class EditFeatureController implements Constants {
+public class EditFeatureController {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 

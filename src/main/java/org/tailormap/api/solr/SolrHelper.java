@@ -6,6 +6,13 @@
 package org.tailormap.api.solr;
 
 import static org.tailormap.api.scheduling.IndexTask.INDEX_KEY;
+import static org.tailormap.api.util.Constants.INDEX_DISPLAY_FIELD;
+import static org.tailormap.api.util.Constants.INDEX_FID_FIELD;
+import static org.tailormap.api.util.Constants.INDEX_GEOM_FIELD;
+import static org.tailormap.api.util.Constants.INDEX_SEARCH_FIELD;
+import static org.tailormap.api.util.Constants.INDEX_SOURCE_GEOM_FIELD;
+import static org.tailormap.api.util.Constants.SEARCH_ID_FIELD;
+import static org.tailormap.api.util.Constants.SEARCH_LAYER;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -63,7 +70,6 @@ import org.tailormap.api.persistence.TMFeatureType;
 import org.tailormap.api.persistence.helper.GeoToolsHelper;
 import org.tailormap.api.repository.SearchIndexRepository;
 import org.tailormap.api.scheduling.TaskType;
-import org.tailormap.api.util.Constants;
 import org.tailormap.api.viewer.model.SearchDocument;
 import org.tailormap.api.viewer.model.SearchResponse;
 
@@ -72,7 +78,7 @@ import org.tailormap.api.viewer.model.SearchResponse;
  * find in the index for a layer, and clear the index for a layer. It also provides a method to close the Solr client as
  * well as automatically closing the client when used in a try-with-resources.
  */
-public class SolrHelper implements AutoCloseable, Constants {
+public class SolrHelper implements AutoCloseable {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
