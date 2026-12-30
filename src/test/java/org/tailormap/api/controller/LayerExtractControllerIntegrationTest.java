@@ -30,6 +30,7 @@ import static org.tailormap.api.controller.LayerExtractController.ExtractOutputF
 import static org.tailormap.api.controller.LayerExtractController.ExtractOutputFormat.SHAPE;
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelPostgis;
 import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelWfs11;
+import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelWfs20;
 import static org.tailormap.api.controller.TestUrls.layerOsmPolygonPostgis;
 import static org.tailormap.api.controller.TestUrls.layerProxiedWithAuthInPublicApp;
 import static org.tailormap.api.controller.TestUrls.layerWegdeelSqlServer;
@@ -47,6 +48,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import org.apache.poi.ss.usermodel.CellType;
@@ -83,7 +85,7 @@ class LayerExtractControllerIntegrationTest extends SseParsingUtils {
   private static final String downloadPath = "/extract/download/";
   // Use a unique clientId per test instance to avoid cross-test interference
   // when running concurrently.
-  private final String sseClientId = "testcase-" + System.nanoTime();
+  private final String sseClientId = "testcase-" + UUID.randomUUID();
 
   @Autowired
   private MockMvc mockMvc;
@@ -336,8 +338,50 @@ class LayerExtractControllerIntegrationTest extends SseParsingUtils {
     assertThat(header, containsString("way_area"));
   }
 
+  /**
+   * The name of a WFS feature type has a namespace prefix with a colon, which is not allowed in Windows filenames:
+   * the shapefile zip could not be extracted with Windows Explorer (HTM-2485).
+   */
+  @Test
+  void should_export_wfs_to_shape_with_valid_windows_filenames() throws Exception {
+    final byte[] zip = extract(
+        layerBegroeidTerreindeelWfs20,
+        SHAPE,
+        "attributes",
+        "identificatie,lv_publicatiedatum,creationdate,tijdstipregistratie,eindregistratie,terminationdate,bronhouder,inonderzoek,relatievehoogteligging,bgt_status,plus_status,plus_fysiekvoorkomen,class,begroeidterreindeeloptalud");
+
+    final Set<String> fileNames = new HashSet<>();
+    try (ZipInputStream zipInputStream =
+        new ZipInputStream(new ByteArrayInputStream(zip), StandardCharsets.UTF_8)) {
+      ZipEntry entry;
+      while ((entry = zipInputStream.getNextEntry()) != null) {
+        fileNames.add(entry.getName());
+      }
+    }
+
+    assertEquals(
+        Set.of(
+            "postgis_begroeidterreindeelPolygon.cst",
+            "postgis_begroeidterreindeelPolygon.dbf",
+            "postgis_begroeidterreindeelPolygon.fix",
+            "postgis_begroeidterreindeelPolygon.prj",
+            "postgis_begroeidterreindeelPolygon.shp",
+            "postgis_begroeidterreindeelPolygon.shx"),
+        fileNames);
+  }
+
   /** Extract without the attributes parameter and return the downloaded file. */
   private byte[] extract(String appLayerUrl, LayerExtractController.ExtractOutputFormat outputFormat, String filter)
+      throws Exception {
+    return extract(appLayerUrl, outputFormat, "filter", filter);
+  }
+
+  /** Extract with a single extra request parameter and return the downloaded file. */
+  private byte[] extract(
+      String appLayerUrl,
+      LayerExtractController.ExtractOutputFormat outputFormat,
+      String paramName,
+      String paramValue)
       throws Exception {
     final String extractUrl = apiBasePath + appLayerUrl + extractPath + sseClientId;
     mockMvc.perform(post(extractUrl)
@@ -345,7 +389,7 @@ class LayerExtractControllerIntegrationTest extends SseParsingUtils {
             .with(setServletPath(extractUrl))
             .with(csrf())
             .param("outputFormat", outputFormat.getValue())
-            .param("filter", filter)
+            .param(paramName, paramValue)
             .acceptCharset(StandardCharsets.UTF_8)
             .characterEncoding(StandardCharsets.UTF_8)
             .contentType(MediaType.APPLICATION_FORM_URLENCODED))

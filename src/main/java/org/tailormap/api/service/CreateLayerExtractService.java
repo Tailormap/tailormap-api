@@ -15,6 +15,7 @@ import java.lang.invoke.MethodHandles;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.Normalizer;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,6 +25,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.apache.commons.lang3.StringUtils;
 import org.geotools.api.data.FeatureEvent;
@@ -76,6 +78,10 @@ public class CreateLayerExtractService {
   private final FeatureSourceFactoryHelper featureSourceFactoryHelper;
   private final ZipService zipService;
   private final FilterFactory ff = CommonFactoryFinder.getFilterFactory(GeoTools.getDefaultHints());
+
+  private static final Pattern DIACRITICS = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
+  private static final Pattern UNSAFE_FILENAME_CHARACTERS = Pattern.compile("[^a-zA-Z0-9._-]");
+  private static final Pattern MULTIPLE_UNDERSCORES = Pattern.compile("_+");
 
   private static final String EXTRACT_SUBDIRECTORY = "tm-extracts";
   // we can safely use the tmp dir as a default here because we are running in a docker container without a shell so
@@ -545,15 +551,17 @@ public class CreateLayerExtractService {
 
       AtomicInteger lastProgress = new AtomicInteger(0);
 
-      dumper.dump(new ProgressReportingFeatureCollection(
-          inputFeatureSource.getFeatures(q), progressReportInterval, processed -> {
-            int progress = hasKnownFeatureCount ? (int) ((processed / (double) featCount) * 99) : 0;
-            lastProgress.set(progress);
-            String progressMessage = hasKnownFeatureCount
-                ? "Extracting shapes: %d/%d features processed".formatted(processed, featCount)
-                : "Extracting shapes: %d features processed".formatted(processed);
-            this.emitProgress(clientId, outputFileName, progress, false, progressMessage);
-          }));
+      dumper.dump(
+          sanitizeFilename(inputTmFeatureType.getName()),
+          new ProgressReportingFeatureCollection(
+              inputFeatureSource.getFeatures(q), progressReportInterval, processed -> {
+                int progress = hasKnownFeatureCount ? (int) ((processed / (double) featCount) * 99) : 0;
+                lastProgress.set(progress);
+                String progressMessage = hasKnownFeatureCount
+                    ? "Extracting shapes: %d/%d features processed".formatted(processed, featCount)
+                    : "Extracting shapes: %d features processed".formatted(processed);
+                this.emitProgress(clientId, outputFileName, progress, false, progressMessage);
+              }));
       this.emitProgress(
           clientId,
           outputFileName,
@@ -712,4 +720,16 @@ public class CreateLayerExtractService {
   }
 
   private record FileWithAttributes(File file, Instant timestamp, String clientId) {}
+
+  /** Create a filename without an extension that is valid on all platforms, including Windows. */
+  static String sanitizeFilename(@NonNull String input) {
+    // Replace accented characters with their base character (e.g. "résumé" -> "resume")
+    String clean = Normalizer.normalize(input, Normalizer.Form.NFD);
+    clean = DIACRITICS.matcher(clean).replaceAll("");
+    clean = UNSAFE_FILENAME_CHARACTERS.matcher(clean).replaceAll("_");
+    clean = MULTIPLE_UNDERSCORES.matcher(clean).replaceAll("_");
+    // Windows does not allow trailing dots
+    clean = StringUtils.stripEnd(clean, ".");
+    return clean.isEmpty() ? "_" : clean;
+  }
 }
