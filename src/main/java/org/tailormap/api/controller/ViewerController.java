@@ -6,6 +6,10 @@
 
 package org.tailormap.api.controller;
 
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_ID_TAG;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_NAME_TAG;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_REQUEST_COUNTER_NAME;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_TYPE_TAG;
 import static org.tailormap.api.util.Constants.UUID_REGEX;
 
 import io.micrometer.core.annotation.Counted;
@@ -23,7 +27,6 @@ import org.tailormap.api.persistence.Configuration;
 import org.tailormap.api.persistence.UploadCategory;
 import org.tailormap.api.persistence.helper.ApplicationHelper;
 import org.tailormap.api.persistence.helper.ViewerResponseHelper;
-import org.tailormap.api.prometheus.TagNames;
 import org.tailormap.api.repository.ApplicationRepository;
 import org.tailormap.api.repository.ConfigurationRepository;
 import org.tailormap.api.security.AuthorisationService;
@@ -33,7 +36,7 @@ import org.tailormap.api.viewer.model.MapResponse;
 import org.tailormap.api.viewer.model.ViewerResponse;
 
 @AppRestController
-public class ViewerController implements TagNames {
+public class ViewerController {
 
   private final ConfigurationRepository configurationRepository;
   private final ApplicationRepository applicationRepository;

@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.junit.jupiter.api.Assumptions.assumingThat;
 import static org.tailormap.api.IntegrationTestOrdering.SECOND_INTEGRATION_TEST_ORDER;
 import static org.tailormap.api.prometheus.TagNames.METRICS_APP_ID_TAG;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_NAME_TAG;
 import static org.tailormap.api.prometheus.TagNames.NUMBER_OF_DAYS_REPLACE_TOKEN;
 
 import java.io.IOException;
@@ -215,18 +216,14 @@ public class PrometheusIntegrationTest {
                 "Default App Metrics",
                 () -> assertEquals(
                     "default",
-                    metricsNode
-                        .get(PrometheusResultProcessor.METRICS_APP_NAME_TAG)
-                        .asString())));
+                    metricsNode.get(METRICS_APP_NAME_TAG).asString())));
         assumingThat(
             "5".equals(appId),
             () -> assertAll(
                 "Austria App Metrics",
                 () -> assertEquals(
                     "austria",
-                    metricsNode
-                        .get(PrometheusResultProcessor.METRICS_APP_NAME_TAG)
-                        .asString())));
+                    metricsNode.get(METRICS_APP_NAME_TAG).asString())));
 
         assertAll(
             () -> assertThat(metricsNode.get("totalCount").asInt(), is(greaterThan(0))),
