@@ -5,6 +5,10 @@
  */
 package org.tailormap.api.prometheus;
 
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_ID_TAG;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_LAYER_ID_TAG;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_NAME_TAG;
+
 import java.io.IOException;
 import java.util.Collection;
 import java.util.HashMap;
@@ -15,7 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 
 @Component
-public class PrometheusResultProcessor implements TagNames {
+public class PrometheusResultProcessor {
 
   /**
    * Processes the JSON response from a Prometheus query and groups the results by
