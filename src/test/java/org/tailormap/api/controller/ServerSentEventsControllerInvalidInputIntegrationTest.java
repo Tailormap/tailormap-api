@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.tailormap.api.TestRequestProcessor.setServletPath;
 
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
@@ -32,7 +33,7 @@ class ServerSentEventsControllerInvalidInputIntegrationTest {
 
   @Test
   void invalid_client_id_should_return_bad_request() throws Exception {
-    final String invalidClientId = "invalid-te$t-" + System.nanoTime();
+    final String invalidClientId = "invalid-te$t-" + UUID.randomUUID();
     final String sseUrl = apiBasePath + "/events/" + invalidClientId;
 
     mockMvc.perform(get(sseUrl).accept(MediaType.TEXT_EVENT_STREAM).with(setServletPath(sseUrl)))

@@ -17,6 +17,7 @@ import static org.tailormap.api.TestRequestProcessor.setServletPath;
 
 import java.lang.invoke.MethodHandles;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,7 @@ class ServerSentEventsControllerIntegrationTest extends SseParsingUtils {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   // Unique id avoids interference with parallel/other tests.
-  private final String sseClientId = "keepalive-test-" + System.nanoTime();
+  private final String sseClientId = "keepalive-test-" + UUID.randomUUID();
 
   @Autowired
   private MockMvc mockMvc;
