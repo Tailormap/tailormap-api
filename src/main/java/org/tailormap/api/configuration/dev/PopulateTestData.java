@@ -1189,6 +1189,18 @@ Deze provincie heet **{{naam}}** en ligt in _{{ligtInLandNaam}}_.
 | `ligt in` | {{ligtInLandNaam}} |"""));
         });
 
+    bestuurlijkeGebiedenWfs.getFeatureTypes().stream()
+        .filter(ft -> ft.getName().equals(GEMEENTE_FEATURE_TYPE_NAME))
+        .findFirst()
+        .ifPresent(ft -> ft.getSettings()
+            .setTemplate(new FeatureTypeTemplate()
+                .templateLanguage("simple")
+                .markupLanguage("markdown")
+                .attributesCollapsed(true)
+                .template("""
+### Gemeente
+Deze gemeente heet **{{naam}}** en ligt in de provincie _{{ligtInProvincieNaam}}_.""")));
+
     featureSources.get("postgis").getFeatureTypes().stream()
         .filter(ft -> ft.getName().equals("begroeidterreindeel"))
         .findFirst()

@@ -277,6 +277,11 @@ components:
           description: Template/description for a feature. Will replace placeholders by attribute values in the viewer
           type: string
           nullable: true
+        attributesCollapsed:
+          description: Whether the list of attributes in the feature info below the template is initially collapsed
+          type: boolean
+          nullable: false
+          default: false
       example:
         total: 400
         page: 5

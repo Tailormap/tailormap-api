@@ -363,6 +363,7 @@ class FeaturesControllerIntegrationTest {
       jsonPath("$.columnMetadata").isArray(),
       jsonPath("$.columnMetadata").isNotEmpty(),
       jsonPath("$.template").isNotEmpty(),
+      jsonPath("$.attributesCollapsed").value(false),
       jsonPath("$.columnMetadata[?(@.name == 'naam')].alias").value("Naam"),
       jsonPath("$.columnMetadata[?(@.name == 'identificatie')].name").isEmpty(),
       jsonPath("$.columnMetadata[?(@.name == 'ligtInLandCode')].name").isEmpty(),
@@ -731,6 +732,8 @@ class FeaturesControllerIntegrationTest {
 
   private static ResultMatcher[] begroeidterreindeelPostgisResultMatchers() {
     return new ResultMatcher[] {
+      jsonPath("$.template").isEmpty(),
+      jsonPath("$.attributesCollapsed").value(false),
       jsonPath("$.columnMetadata[?(@.name == 'gmlid')].alias").value("GML ID"),
       jsonPath("$.columnMetadata").isArray(),
       jsonPath("$.columnMetadata.length()").value(14),
@@ -806,6 +809,20 @@ class FeaturesControllerIntegrationTest {
         arguments(gemeentegebiedUrlWfs, "code", "desc"),
         arguments(begroeidterreindeelUrlWfs20, "identificatie", "asc"),
         arguments(begroeidterreindeelUrlWfs20, "identificatie", "desc"));
+  }
+
+  @Test
+  @WithMockUser(
+      username = "tm-admin",
+      authorities = {"admin"})
+  void should_return_attributes_collapsed_when_configured_in_template() throws Exception {
+    final String url = apiBasePath + gemeentegebiedUrlWfs;
+    mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)
+            .with(setServletPath(url))
+            .param("page", "1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.template").isNotEmpty())
+        .andExpect(jsonPath("$.attributesCollapsed").value(true));
   }
 
   /**
