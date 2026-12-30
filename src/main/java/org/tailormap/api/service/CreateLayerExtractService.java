@@ -43,7 +43,10 @@ import org.geotools.data.DefaultTransaction;
 import org.geotools.data.csv.CSVDataStoreFactory;
 import org.geotools.data.geojson.store.GeoJSONDataStoreFactory;
 import org.geotools.data.shapefile.ShapefileDumper;
+import org.geotools.data.simple.SimpleFeatureCollection;
+import org.geotools.data.store.ReTypingFeatureCollection;
 import org.geotools.factory.CommonFactoryFinder;
+import org.geotools.feature.simple.SimpleFeatureTypeBuilder;
 import org.geotools.geopkg.FeatureEntry;
 import org.geotools.geopkg.GeoPackage;
 import org.geotools.util.factory.GeoTools;
@@ -80,7 +83,7 @@ public class CreateLayerExtractService {
   private final FilterFactory ff = CommonFactoryFinder.getFilterFactory(GeoTools.getDefaultHints());
 
   private static final Pattern DIACRITICS = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
-  private static final Pattern UNSAFE_FILENAME_CHARACTERS = Pattern.compile("[^a-zA-Z0-9._-]");
+  private static final Pattern UNSAFE_CHARACTERS = Pattern.compile("[^a-zA-Z0-9._-]");
   private static final Pattern MULTIPLE_UNDERSCORES = Pattern.compile("_+");
 
   private static final String EXTRACT_SUBDIRECTORY = "tm-extracts";
@@ -313,22 +316,28 @@ public class CreateLayerExtractService {
           DataUtilities.createSubType(inputFeatureSource.getSchema(), attributes.toArray(new String[0]));
 
       FeatureEntry entry = new FeatureEntry();
-      entry.setTableName(fType.getTypeName());
       entry.setDescription(fType.getTypeName());
 
+      // GeoPackage ignores the table name of the entry and uses the type name of the collection, so rename the
+      // type when needed (ReTypingFeatureCollection does not accept an unchanged type)
+      SimpleFeatureCollection features = inputFeatureSource.getFeatures(q);
+      String tableName = sanitizeName(fType.getTypeName());
+      if (!tableName.equals(fType.getTypeName())) {
+        SimpleFeatureTypeBuilder typeBuilder = new SimpleFeatureTypeBuilder();
+        typeBuilder.init(features.getSchema());
+        typeBuilder.setName(tableName);
+        features = new ReTypingFeatureCollection(features, typeBuilder.buildFeatureType());
+      }
+
       AtomicInteger lastProgress = new AtomicInteger(0);
-      geopkg.add(
-          entry,
-          new ProgressReportingFeatureCollection(
-              inputFeatureSource.getFeatures(q), progressReportInterval, processed -> {
-                int progress = hasKnownFeatureCount ? (int) ((processed / (double) featCount) * 99) : 0;
-                lastProgress.set(progress);
-                String progressMessage = hasKnownFeatureCount
-                    ? "Extracting geopackage: %d/%d features processed"
-                        .formatted(processed, featCount)
-                    : "Extracting geopackage: %d features processed".formatted(processed);
-                this.emitProgress(clientId, outputFileName, progress, false, progressMessage);
-              }));
+      geopkg.add(entry, new ProgressReportingFeatureCollection(features, progressReportInterval, processed -> {
+        int progress = hasKnownFeatureCount ? (int) ((processed / (double) featCount) * 99) : 0;
+        lastProgress.set(progress);
+        String progressMessage = hasKnownFeatureCount
+            ? "Extracting geopackage: %d/%d features processed".formatted(processed, featCount)
+            : "Extracting geopackage: %d features processed".formatted(processed);
+        this.emitProgress(clientId, outputFileName, progress, false, progressMessage);
+      }));
 
       this.emitProgress(
           clientId,
@@ -552,7 +561,7 @@ public class CreateLayerExtractService {
       AtomicInteger lastProgress = new AtomicInteger(0);
 
       dumper.dump(
-          sanitizeFilename(inputTmFeatureType.getName()),
+          sanitizeName(inputTmFeatureType.getName()),
           new ProgressReportingFeatureCollection(
               inputFeatureSource.getFeatures(q), progressReportInterval, processed -> {
                 int progress = hasKnownFeatureCount ? (int) ((processed / (double) featCount) * 99) : 0;
@@ -721,12 +730,15 @@ public class CreateLayerExtractService {
 
   private record FileWithAttributes(File file, Instant timestamp, String clientId) {}
 
-  /** Create a filename without an extension that is valid on all platforms, including Windows. */
-  static String sanitizeFilename(@NonNull String input) {
+  /**
+   * Create a name that is valid as a filename (without extension) on all platforms, including Windows, and that is
+   * also used as GeoPackage table name.
+   */
+  static String sanitizeName(@NonNull String input) {
     // Replace accented characters with their base character (e.g. "résumé" -> "resume")
     String clean = Normalizer.normalize(input, Normalizer.Form.NFD);
     clean = DIACRITICS.matcher(clean).replaceAll("");
-    clean = UNSAFE_FILENAME_CHARACTERS.matcher(clean).replaceAll("_");
+    clean = UNSAFE_CHARACTERS.matcher(clean).replaceAll("_");
     clean = MULTIPLE_UNDERSCORES.matcher(clean).replaceAll("_");
     // Windows does not allow trailing dots
     clean = StringUtils.stripEnd(clean, ".");
