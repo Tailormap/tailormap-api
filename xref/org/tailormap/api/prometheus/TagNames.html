@@ -13,22 +13,26 @@
 <a class="jxr_linenumber" name="L5" href="#L5">5</a>   <em class="jxr_comment"> */</em>
 <a class="jxr_linenumber" name="L6" href="#L6">6</a>   <strong class="jxr_keyword">package</strong> org.tailormap.api.prometheus;
 <a class="jxr_linenumber" name="L7" href="#L7">7</a>   
-<a class="jxr_linenumber" name="L8" href="#L8">8</a>   <em class="jxr_javadoccomment">/** Interface defining tag names used in Micrometer / Prometheus metrics for the Tailormap API. */</em>
-<a class="jxr_linenumber" name="L9" href="#L9">9</a>   <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">interface</strong> <a name="TagNames" href="../../../../org/tailormap/api/prometheus/TagNames.html#TagNames">TagNames</a> {
-<a class="jxr_linenumber" name="L10" href="#L10">10</a>    <em class="jxr_comment">// Metric names</em>
-<a class="jxr_linenumber" name="L11" href="#L11">11</a>    String METRICS_APP_REQUEST_COUNTER_NAME = <span class="jxr_string">"tailormap_app_request"</span>;
-<a class="jxr_linenumber" name="L12" href="#L12">12</a>  
-<a class="jxr_linenumber" name="L13" href="#L13">13</a>    <em class="jxr_comment">// Tags for the counters</em>
-<a class="jxr_linenumber" name="L14" href="#L14">14</a>    String METRICS_APP_NAME_TAG = <span class="jxr_string">"appName"</span>;
-<a class="jxr_linenumber" name="L15" href="#L15">15</a>    String METRICS_APP_TYPE_TAG = <span class="jxr_string">"appType"</span>;
-<a class="jxr_linenumber" name="L16" href="#L16">16</a>    String METRICS_APP_ID_TAG = <span class="jxr_string">"appId"</span>;
-<a class="jxr_linenumber" name="L17" href="#L17">17</a>    String METRICS_APP_LAYER_ID_TAG = <span class="jxr_string">"appLayerId"</span>;
-<a class="jxr_linenumber" name="L18" href="#L18">18</a>    String METRICS_APP_LAYER_NAME_TAG = <span class="jxr_string">"appLayerName"</span>;
-<a class="jxr_linenumber" name="L19" href="#L19">19</a>    String METRICS_APP_LAYER_TITLE_TAG = <span class="jxr_string">"appLayerTitle"</span>;
-<a class="jxr_linenumber" name="L20" href="#L20">20</a>  
-<a class="jxr_linenumber" name="L21" href="#L21">21</a>    String APP_ID_REPLACE_TOKEN = <span class="jxr_string">"#APP_ID#"</span>;
-<a class="jxr_linenumber" name="L22" href="#L22">22</a>    String NUMBER_OF_DAYS_REPLACE_TOKEN = <span class="jxr_string">"#NUMBER_OF_DAYS#"</span>;
-<a class="jxr_linenumber" name="L23" href="#L23">23</a>  }
+<a class="jxr_linenumber" name="L8" href="#L8">8</a>   <em class="jxr_javadoccomment">/** Defines tag names used in Micrometer / Prometheus metrics for the Tailormap API. */</em>
+<a class="jxr_linenumber" name="L9" href="#L9">9</a>   <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">class</strong> <a name="TagNames" href="../../../../org/tailormap/api/prometheus/TagNames.html#TagNames">TagNames</a> {
+<a class="jxr_linenumber" name="L10" href="#L10">10</a>    <strong class="jxr_keyword">private</strong> <a name="TagNames" href="../../../../org/tailormap/api/prometheus/TagNames.html#TagNames">TagNames</a>() {
+<a class="jxr_linenumber" name="L11" href="#L11">11</a>      <em class="jxr_comment">// constants class</em>
+<a class="jxr_linenumber" name="L12" href="#L12">12</a>    }
+<a class="jxr_linenumber" name="L13" href="#L13">13</a>  
+<a class="jxr_linenumber" name="L14" href="#L14">14</a>    <em class="jxr_comment">// Metric names</em>
+<a class="jxr_linenumber" name="L15" href="#L15">15</a>    <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> String METRICS_APP_REQUEST_COUNTER_NAME = <span class="jxr_string">"tailormap_app_request"</span>;
+<a class="jxr_linenumber" name="L16" href="#L16">16</a>  
+<a class="jxr_linenumber" name="L17" href="#L17">17</a>    <em class="jxr_comment">// Tags for the counters</em>
+<a class="jxr_linenumber" name="L18" href="#L18">18</a>    <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> String METRICS_APP_NAME_TAG = <span class="jxr_string">"appName"</span>;
+<a class="jxr_linenumber" name="L19" href="#L19">19</a>    <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> String METRICS_APP_TYPE_TAG = <span class="jxr_string">"appType"</span>;
+<a class="jxr_linenumber" name="L20" href="#L20">20</a>    <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> String METRICS_APP_ID_TAG = <span class="jxr_string">"appId"</span>;
+<a class="jxr_linenumber" name="L21" href="#L21">21</a>    <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> String METRICS_APP_LAYER_ID_TAG = <span class="jxr_string">"appLayerId"</span>;
+<a class="jxr_linenumber" name="L22" href="#L22">22</a>    <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> String METRICS_APP_LAYER_NAME_TAG = <span class="jxr_string">"appLayerName"</span>;
+<a class="jxr_linenumber" name="L23" href="#L23">23</a>    <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> String METRICS_APP_LAYER_TITLE_TAG = <span class="jxr_string">"appLayerTitle"</span>;
+<a class="jxr_linenumber" name="L24" href="#L24">24</a>  
+<a class="jxr_linenumber" name="L25" href="#L25">25</a>    <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> String APP_ID_REPLACE_TOKEN = <span class="jxr_string">"#APP_ID#"</span>;
+<a class="jxr_linenumber" name="L26" href="#L26">26</a>    <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> String NUMBER_OF_DAYS_REPLACE_TOKEN = <span class="jxr_string">"#NUMBER_OF_DAYS#"</span>;
+<a class="jxr_linenumber" name="L27" href="#L27">27</a>  }
 </pre>
 <hr/>
 <div id="footer">© 2021–2026 <a href="https://www.b3partners.nl/">B3Partners B.V.</a></div>
