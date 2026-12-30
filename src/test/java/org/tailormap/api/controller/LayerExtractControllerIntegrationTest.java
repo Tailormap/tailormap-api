@@ -64,6 +64,7 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junitpioneer.jupiter.Issue;
 import org.junitpioneer.jupiter.Stopwatch;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -342,6 +343,7 @@ class LayerExtractControllerIntegrationTest extends SseParsingUtils {
    * The name of a WFS feature type has a namespace prefix with a colon, which is not allowed in Windows filenames:
    * the shapefile zip could not be extracted with Windows Explorer (HTM-2485).
    */
+  @Issue("https://b3partners.atlassian.net/browse/HTM-2485")
   @Test
   void should_export_wfs_to_shape_with_valid_windows_filenames() throws Exception {
     final byte[] zip = extract(
@@ -371,6 +373,7 @@ class LayerExtractControllerIntegrationTest extends SseParsingUtils {
   }
 
   /** The table name must not have the colon of the WFS feature type name, like the shapefile names (HTM-2485). */
+  @Issue("https://b3partners.atlassian.net/browse/HTM-2485")
   @Test
   void should_export_wfs_to_geopackage_with_sanitized_table_name() throws Exception {
     final byte[] geopackageBytes = extract(

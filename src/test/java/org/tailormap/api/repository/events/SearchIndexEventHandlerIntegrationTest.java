@@ -37,7 +37,7 @@ class SearchIndexEventHandlerIntegrationTest {
    * Spring Data REST.
    */
   @Test
-  @Issue("HTM-1258")
+  @Issue("https://b3partners.atlassian.net/browse/HTM-1258")
   void before_save_search_index_event_handler() {
     SearchIndex existingSearchIndexWithSchedule =
         searchIndexRepository.findById(1L).orElse(null);
