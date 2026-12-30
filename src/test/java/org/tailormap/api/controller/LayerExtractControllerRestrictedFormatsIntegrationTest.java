@@ -21,6 +21,7 @@ import static org.tailormap.api.controller.TestUrls.layerProxiedWithAuthInPublic
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
@@ -60,7 +61,7 @@ class LayerExtractControllerRestrictedFormatsIntegrationTest {
 
   @Test
   void invalid_output_format_should_return_bad_request_on_extract() throws Exception {
-    final String validClientId = "invalid_output_format-" + System.nanoTime();
+    final String validClientId = "invalid_output_format-" + UUID.randomUUID();
     final String sseUrl = apiBasePath + "/events/" + validClientId;
     mockMvc.perform(get(sseUrl)
             .accept(MediaType.TEXT_EVENT_STREAM)
@@ -87,7 +88,7 @@ class LayerExtractControllerRestrictedFormatsIntegrationTest {
 
   @Test
   void invalid_client_id_should_return_bad_request_on_extract() throws Exception {
-    final String invalidClientId = "invalid-te$t-" + System.nanoTime();
+    final String invalidClientId = "invalid-te$t-" + UUID.randomUUID();
     final String extractUrl = apiBasePath + layerBegroeidTerreindeelPostgis + extractPath + invalidClientId;
     mockMvc.perform(post(extractUrl)
             .accept(MediaType.APPLICATION_JSON)
@@ -125,7 +126,7 @@ class LayerExtractControllerRestrictedFormatsIntegrationTest {
 
   @Test
   void wms_secured_proxy_not_in_public_app_should_be_forbidden() throws Exception {
-    final String validClientId = "format-test-" + System.nanoTime();
+    final String validClientId = "format-test-" + UUID.randomUUID();
     final String extractUrl = apiBasePath + layerProxiedWithAuthInPublicApp + extractPath + validClientId;
 
     mockMvc.perform(post(extractUrl)

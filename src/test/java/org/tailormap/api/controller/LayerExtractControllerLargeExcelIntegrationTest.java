@@ -25,6 +25,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -57,7 +58,7 @@ class LayerExtractControllerLargeExcelIntegrationTest extends SseParsingUtils {
   private static final String downloadPath = "/extract/download/";
   // Use a unique clientId per test instance to avoid cross-test interference
   // when running concurrently.
-  private final String sseClientId = "testcase-" + System.nanoTime();
+  private final String sseClientId = "testcase-" + UUID.randomUUID();
 
   @Autowired
   private MockMvc mockMvc;
