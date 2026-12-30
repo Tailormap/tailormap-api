@@ -315,6 +315,8 @@ public class CreateLayerExtractService {
 
       // GeoPackage ignores the table name of the entry and uses the type name of the collection, so rename the
       // type when needed
+      // TODO remove renaming the type and set the table name of the entry when this is fixed in GeoTools, see
+      //   https://osgeo-org.atlassian.net/browse/GEOT-8061
       SimpleFeatureCollection features = inputFeatureSource.getFeatures(q);
       String tableName = sanitizeName(fType.getTypeName());
       if (!tableName.equals(fType.getTypeName())) {
