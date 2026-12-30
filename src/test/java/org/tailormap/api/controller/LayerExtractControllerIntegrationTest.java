@@ -370,6 +370,35 @@ class LayerExtractControllerIntegrationTest extends SseParsingUtils {
         fileNames);
   }
 
+  /** The table name must not have the colon of the WFS feature type name, like the shapefile names (HTM-2485). */
+  @Test
+  void should_export_wfs_to_geopackage_with_sanitized_table_name() throws Exception {
+    final byte[] geopackageBytes = extract(
+        layerBegroeidTerreindeelWfs20, GEOPACKAGE, "identificatie = 'G0344.96db69933eb9484786910579fa11715f'");
+    final Path tempFile = Files.createTempFile("tm-extract-", ".gpkg");
+    try {
+      Files.write(tempFile, geopackageBytes);
+      final Set<String> tableNames = new HashSet<>();
+      try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + tempFile);
+          PreparedStatement contents = connection.prepareStatement("SELECT table_name FROM gpkg_contents");
+          ResultSet contentsResult = contents.executeQuery()) {
+        while (contentsResult.next()) {
+          tableNames.add(contentsResult.getString("table_name"));
+        }
+        assertEquals(Set.of("postgis_begroeidterreindeel"), tableNames);
+
+        try (PreparedStatement count =
+                connection.prepareStatement("SELECT COUNT(*) FROM postgis_begroeidterreindeel");
+            ResultSet countResult = count.executeQuery()) {
+          assertTrue(countResult.next(), "Expected COUNT(*) query to return a row"); // NOPMD
+          assertEquals(1, countResult.getInt(1));
+        }
+      }
+    } finally {
+      Files.deleteIfExists(tempFile);
+    }
+  }
+
   /** Extract without the attributes parameter and return the downloaded file. */
   private byte[] extract(String appLayerUrl, LayerExtractController.ExtractOutputFormat outputFormat, String filter)
       throws Exception {
