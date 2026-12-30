@@ -569,6 +569,7 @@ public class FeaturesController {
     FeatureTypeTemplate ftt = tmFeatureType.getSettings().getTemplate();
     if (ftt != null) {
       featuresResponse.setTemplate(ftt.getTemplate());
+      featuresResponse.setAttributesCollapsed(ftt.getAttributesCollapsed());
     }
     if (addFields) {
       configuredAttributes.values().stream()

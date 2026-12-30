@@ -299,6 +299,11 @@ components:
           type: string
         templateLanguage:
           type: string
+        attributesCollapsed:
+          description: Whether the list of attributes in the feature info below the template is initially collapsed
+          type: boolean
+          nullable: false
+          default: false
 
     AttributeSettings:
       properties:
