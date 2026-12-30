@@ -46,7 +46,13 @@ public class TMFeatureSource extends AuditMetadata {
   public enum Protocol {
     WFS("wfs"),
 
-    JDBC("jdbc");
+    JDBC("jdbc"),
+
+    /**
+     * OGC API - Features. The URL is the landing page. The viewer reads the service from the browser, so the
+     * backend loads no capabilities or feature types.
+     */
+    OGC_API_FEATURES("ogc_api_features");
 
     private final String value;
 

@@ -181,6 +181,20 @@ components:
           type: array
           items:
             $ref: './common-schemas.yaml#/components/schemas/WMSStyle'
+        ogcApiFeatures:
+          $ref: '#/components/schemas/OgcApiFeaturesLayerSource'
+
+    OgcApiFeaturesLayerSource:
+      description: 'An OGC API - Features collection the viewer reads the features of this layer from, directly from
+        the browser. The backend has no feature type for such a layer, so hasAttributes is false.'
+      type: object
+      required: [url, collectionId]
+      properties:
+        url:
+          description: 'Landing page URL of the OGC API - Features service, without a trailing slash.'
+          type: string
+        collectionId:
+          type: string
 
 
     LayerTreeNode:
