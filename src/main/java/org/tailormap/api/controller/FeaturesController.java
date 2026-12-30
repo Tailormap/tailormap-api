@@ -72,7 +72,6 @@ import org.tailormap.api.persistence.json.GeoServiceLayer;
 import org.tailormap.api.persistence.json.TMAttributeDescriptor;
 import org.tailormap.api.persistence.json.TMAttributeType;
 import org.tailormap.api.repository.FeatureSourceRepository;
-import org.tailormap.api.util.Constants;
 import org.tailormap.api.viewer.model.AttachmentMetadata;
 import org.tailormap.api.viewer.model.ColumnMetadata;
 import org.tailormap.api.viewer.model.Feature;
@@ -83,7 +82,7 @@ import org.tailormap.api.viewer.model.FeaturesResponse;
 @RequestMapping(
     path = "${tailormap-api.base-path}/{viewerKind}/{viewerName}/layer/{appLayerId}/features",
     produces = MediaType.APPLICATION_JSON_VALUE)
-public class FeaturesController implements Constants {
+public class FeaturesController {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 

@@ -5,6 +5,12 @@
  */
 package org.tailormap.api.controller.admin;
 
+import static org.tailormap.api.prometheus.TagNames.APP_ID_REPLACE_TOKEN;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_LAYER_ID_TAG;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_LAYER_NAME_TAG;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_LAYER_TITLE_TAG;
+import static org.tailormap.api.prometheus.TagNames.NUMBER_OF_DAYS_REPLACE_TOKEN;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -29,7 +35,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.tailormap.api.prometheus.PrometheusResultProcessor;
 import org.tailormap.api.prometheus.PrometheusService;
-import org.tailormap.api.prometheus.TagNames;
 import org.tailormap.api.repository.ApplicationRepository;
 import org.tailormap.api.scheduling.PrometheusPingTask;
 import org.tailormap.api.scheduling.TMJobDataMap;
@@ -42,7 +47,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 @RestController
-public class PrometheusDataController implements TagNames, InitializingBean {
+public class PrometheusDataController implements InitializingBean {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private final PrometheusService prometheusService;

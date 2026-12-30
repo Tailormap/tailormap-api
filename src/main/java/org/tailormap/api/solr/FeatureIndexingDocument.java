@@ -5,10 +5,17 @@
  */
 package org.tailormap.api.solr;
 
-import org.apache.solr.client.solrj.beans.Field;
-import org.tailormap.api.util.Constants;
+import static org.tailormap.api.util.Constants.INDEX_DISPLAY_FIELD;
+import static org.tailormap.api.util.Constants.INDEX_FID_FIELD;
+import static org.tailormap.api.util.Constants.INDEX_GEOM_FIELD;
+import static org.tailormap.api.util.Constants.INDEX_SEARCH_FIELD;
+import static org.tailormap.api.util.Constants.INDEX_SOURCE_GEOM_FIELD;
+import static org.tailormap.api.util.Constants.SEARCH_ID_FIELD;
+import static org.tailormap.api.util.Constants.SEARCH_LAYER;
 
-public class FeatureIndexingDocument implements Constants {
+import org.apache.solr.client.solrj.beans.Field;
+
+public class FeatureIndexingDocument {
   /** Unique for each search index, because a feature type can have more than one. */
   @Field(value = SEARCH_ID_FIELD)
   @SuppressWarnings("unused")

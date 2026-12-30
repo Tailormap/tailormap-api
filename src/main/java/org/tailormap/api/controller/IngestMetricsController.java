@@ -5,6 +5,11 @@
  */
 package org.tailormap.api.controller;
 
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_ID_TAG;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_LAYER_ID_TAG;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_NAME_TAG;
+import static org.tailormap.api.prometheus.TagNames.METRICS_APP_TYPE_TAG;
+
 import io.micrometer.core.instrument.Metrics;
 import io.swagger.v3.oas.annotations.Operation;
 import java.io.Serializable;
@@ -22,12 +27,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.tailormap.api.annotation.AppRestController;
 import org.tailormap.api.persistence.Application;
-import org.tailormap.api.prometheus.TagNames;
 import org.tailormap.api.viewer.model.ViewerResponse;
 
 @AppRestController
 @Validated
-public class IngestMetricsController implements TagNames {
+public class IngestMetricsController {
   private static final Logger logger =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 

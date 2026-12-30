@@ -90,7 +90,7 @@ specific to this project.
 
 ## Testing
 
-- **Tests**: Add tests for new features and bug fixes. For a bug fix, write a test that fails first.
+- **Tests**: Add tests for new features and bug fixes. For a bug fix, write a test that fails first. If a test is specific for a bugreport annotate it with the `org.junitpioneer.jupiter.Issue` eg. `@Issue("https://b3partners.atlassian.net/browse/JIRA-1234")` (replace with the actual issue key).
 - **Test data**: When a new feature or integration test needs configuration (a service, feature source, layer, app or
   drawing), suggest adding it to `PopulateTestData`, so the test runs against the real configuration and services
   instead of mocks.
