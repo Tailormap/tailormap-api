@@ -18,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.tailormap.api.TestRequestProcessor.setServletPath;
+import static org.tailormap.api.util.Constants.INDEX_GEOM_FIELD;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
@@ -32,7 +33,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.tailormap.api.annotation.PostgresIntegrationTest;
-import org.tailormap.api.util.Constants;
 
 @AutoConfigureMockMvc
 @PostgresIntegrationTest
@@ -40,7 +40,7 @@ import org.tailormap.api.util.Constants;
 @Stopwatch
 // Searches the Solr indexes that other tests clear and reindex
 @ResourceLock("solr-search-index-documents")
-class SearchControllerIntegrationTest implements Constants, TestUrls {
+class SearchControllerIntegrationTest implements TestUrls {
   @Value("${tailormap-api.base-path}")
   private String apiBasePath;
 
