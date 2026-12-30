@@ -18,6 +18,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.tailormap.api.TestRequestProcessor.setServletPath;
+import static org.tailormap.api.controller.TestUrls.layerBegroeidTerreindeelPostgis;
+import static org.tailormap.api.controller.TestUrls.layerKadastraalPerceel;
+import static org.tailormap.api.controller.TestUrls.layerOsmPolygonPostgis;
+import static org.tailormap.api.controller.TestUrls.layerOsmPolygonPostgisEuropeApp;
+import static org.tailormap.api.controller.TestUrls.layerWaterdeelOracle;
+import static org.tailormap.api.controller.TestUrls.layerWegdeelSqlServer;
 import static org.tailormap.api.util.Constants.INDEX_GEOM_FIELD;
 
 import org.junit.jupiter.api.Test;
@@ -40,7 +46,7 @@ import org.tailormap.api.annotation.PostgresIntegrationTest;
 @Stopwatch
 // Searches the Solr indexes that other tests clear and reindex
 @ResourceLock("solr-search-index-documents")
-class SearchControllerIntegrationTest implements TestUrls {
+class SearchControllerIntegrationTest {
   @Value("${tailormap-api.base-path}")
   private String apiBasePath;
 
