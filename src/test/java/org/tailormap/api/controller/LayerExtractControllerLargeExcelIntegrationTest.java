@@ -51,7 +51,7 @@ import org.tailormap.api.annotation.PostgresIntegrationTest;
 @PostgresIntegrationTest
 @AutoConfigureMockMvc
 @Execution(ExecutionMode.CONCURRENT)
-@Issue("HTM-2017: Large Excel export takes long time")
+@Issue("https://b3partners.atlassian.net/browse/HTM-2017")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class LayerExtractControllerLargeExcelIntegrationTest extends SseParsingUtils {
   private static final String extractPath = "/extract/";
