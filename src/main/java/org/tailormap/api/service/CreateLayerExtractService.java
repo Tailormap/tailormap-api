@@ -15,7 +15,6 @@ import java.lang.invoke.MethodHandles;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.text.Normalizer;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -82,7 +81,6 @@ public class CreateLayerExtractService {
   private final ZipService zipService;
   private final FilterFactory ff = CommonFactoryFinder.getFilterFactory(GeoTools.getDefaultHints());
 
-  private static final Pattern DIACRITICS = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
   private static final Pattern UNSAFE_CHARACTERS = Pattern.compile("[^a-zA-Z0-9._-]");
   private static final Pattern MULTIPLE_UNDERSCORES = Pattern.compile("_+");
 
@@ -229,14 +227,11 @@ public class CreateLayerExtractService {
 
     this.validateClientId(clientId);
 
-    String cleanFTName = sourceFT.getName();
-    if (cleanFTName.contains(":")) {
-      // clip off the WFS namespace part
-      cleanFTName = cleanFTName.substring(cleanFTName.lastIndexOf(":") + 1);
-      // remove: '.' and '_' which are used as separators in the filename and could cause issues when parsing the
-      // filename later on
-      cleanFTName = cleanFTName.replaceAll("[._]", "");
-    }
+    // clip off the WFS namespace part
+    String cleanFTName = sourceFT.getName().substring(sourceFT.getName().lastIndexOf(":") + 1);
+    // remove '.' and '_', which are used as separators in the filename: cleanupExpiredExtracts() would read the
+    // wrong part as client id and delete the extract
+    cleanFTName = cleanFTName.replaceAll("[._]", "");
     return "%s_%s_%s%s".formatted(cleanFTName, clientId, UUIDv7.randomV7(), outputFormat.getExtension());
   }
 
@@ -319,7 +314,7 @@ public class CreateLayerExtractService {
       entry.setDescription(fType.getTypeName());
 
       // GeoPackage ignores the table name of the entry and uses the type name of the collection, so rename the
-      // type when needed (ReTypingFeatureCollection does not accept an unchanged type)
+      // type when needed
       SimpleFeatureCollection features = inputFeatureSource.getFeatures(q);
       String tableName = sanitizeName(fType.getTypeName());
       if (!tableName.equals(fType.getTypeName())) {
@@ -631,8 +626,9 @@ public class CreateLayerExtractService {
     List<FileWithAttributes> oldDownloadFilesOnDisk = new ArrayList<>();
     Set<String> validClientIds = eventBus.getAllClientIds();
 
-    // list download files in export location and delete those that are not bound to an active sse stream client
-    try (Stream<Path> stream = Files.walk(Path.of(exportFilesLocation))) {
+    // list download files in export location and delete those that are not bound to an active sse stream client,
+    // but not the files in the working directories of shapefile extracts, which may still be in progress
+    try (Stream<Path> stream = Files.list(Path.of(exportFilesLocation))) {
       stream.filter(Files::isRegularFile).forEach(path -> {
         File file = path.toFile();
         String filename = file.getName();
@@ -736,8 +732,7 @@ public class CreateLayerExtractService {
    */
   static String sanitizeName(@NonNull String input) {
     // Replace accented characters with their base character (e.g. "résumé" -> "resume")
-    String clean = Normalizer.normalize(input, Normalizer.Form.NFD);
-    clean = DIACRITICS.matcher(clean).replaceAll("");
+    String clean = StringUtils.stripAccents(input);
     clean = UNSAFE_CHARACTERS.matcher(clean).replaceAll("_");
     clean = MULTIPLE_UNDERSCORES.matcher(clean).replaceAll("_");
     // Windows does not allow trailing dots
